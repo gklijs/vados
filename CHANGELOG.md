@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.0-rc.1 - 2026-12-10
+
 ### Added
 
 - Contact forms (#93): `contact` in `main.json` publishes a real HTML form at `/contact`, with fields from a fixed
@@ -16,10 +18,11 @@
 
 - `--check-links` no longer follows the `action` of a form that posts.
 - `vados init` also refuses to run when `wrangler.jsonc` or `worker/contact.js` already exists.
-- Updated dependencies, closing the open Dependabot pull requests: jiff 1.1, minifier 0.5, walkdir 3, clap 4.6.10
-  and every compatible update; jsonschema 0.65, mermaid 12.4.1, playwright-core 1.65.2 and sass 1.109.0 for tests.
-  Generated sites are byte-for-byte unchanged. Pages with diagrams load Mermaid 12.4.1 by default, and the
-  `package.json` that `vados init` writes asks for sass 1.109.0 or later.
+- Updated dependencies: jiff 1.1, minifier 0.5, walkdir 3, clap 4.6.10 and every compatible update; jsonschema 0.65,
+  mermaid 12.4.1, playwright-core 1.65.2 and sass 1.109.0 for tests. Generated sites are byte-for-byte unchanged.
+  Pages with diagrams load Mermaid 12.4.1 by default, and the `package.json` that `vados init` writes asks for sass
+  1.109.0 or later.
+- Luma support has been tried against a real event (#50), so the README no longer warns that it hasn't.
 
 ## 0.6.0 - 2026-11-14
 
