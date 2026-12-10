@@ -1002,7 +1002,7 @@ guarantee. Check the colours of your diagrams before publishing.
 `codeHighlight`. HTML content is left alone. Atom feeds keep ordinary Mermaid
 code blocks, and Markdown alternates keep the diagram source.
 
-By default, diagram pages import Mermaid **12.3.0** from jsDelivr. Visitors to those
+By default, diagram pages import Mermaid **12.4.1** from jsDelivr. Visitors to those
 pages make requests to that CDN, which receives their IP address. To self-host,
 copy the Mermaid npm package's complete `dist` directory (including its chunks)
 into `staticDir`, for example `root/static/vendor/mermaid`, then set:

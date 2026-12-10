@@ -578,7 +578,7 @@ fn write_package_manifest(dir: &Path, site_title: &str) -> io::Result<()> {
          \x20\x20\x20\x20\"bulma\": \"^1.0.4\"\n\
          \x20\x20}},\n\
          \x20\x20\"devDependencies\": {{\n\
-         \x20\x20\x20\x20\"sass\": \"^1.77.6\"\n\
+         \x20\x20\x20\x20\"sass\": \"^1.109.0\"\n\
          \x20\x20}}\n\
          }}\n"
     );
@@ -660,7 +660,7 @@ fn write_wrangler_config(
     contact: Option<(&ContactConfig, &InitContact)>,
 ) -> io::Result<()> {
     let today = jiff::Timestamp::now()
-        .to_zoned(jiff::tz::TimeZone::UTC)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .date()
         .to_string();
     fs::write(
