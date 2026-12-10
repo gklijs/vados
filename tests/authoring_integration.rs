@@ -316,6 +316,8 @@ impl TestProject {
                 favicon: None,
                 site_url: None,
                 socials: vec![],
+                hosting: init::Hosting::Netlify,
+                contact: None,
             },
         )
         .unwrap();

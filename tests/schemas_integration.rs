@@ -107,6 +107,14 @@ fn a_freshly_scaffolded_project_points_to_its_schemas_and_validates() {
             favicon: None,
             site_url: Some("https://example.com".to_string()),
             socials: vec![],
+            // With a contact form, so its settings are validated too.
+            hosting: init::Hosting::Cloudflare,
+            contact: Some(init::InitContact {
+                to: Some("me@example.org".to_string()),
+                from: Some("contact@example.com".to_string()),
+                turnstile_site_key: Some("0x4AAAAAAA".to_string()),
+                ..Default::default()
+            }),
         },
     )
     .unwrap();

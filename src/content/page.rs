@@ -67,8 +67,8 @@ fn get_event_details(item: &Item, generic_content: &GenericContent) -> Option<St
     Some(details.render().unwrap())
 }
 
-/// What vados adds to a page's main area itself: its agenda, and the search
-/// at the search page. The scripts that go with them are for this page only.
+/// What vados adds to a page's main area itself: its agenda, the search at
+/// the search page and the contact form at its page. The scripts that go with them are for this page only.
 fn get_page_extra(
     path: &str,
     item: &Item,
@@ -114,6 +114,20 @@ fn get_page_extra(
         };
         extra.push_str(&template.render().unwrap());
         scripts.push(SEARCH_SCRIPT_HREF);
+    }
+    if let Some(contact) = generic_content
+        .contact
+        .as_ref()
+        .filter(|c| c.page_path() == path)
+    {
+        if let Some(form) = crate::contact::render_form(contact, ui, &generic_content.language) {
+            extra.push_str(&form);
+            // Turnstile's script only where its widget is; see vados.allium's
+            // `ThirdPartyCodeOnlyWhereUsed`.
+            if contact.turnstile_site_key().is_some() {
+                scripts.push(crate::contact::TURNSTILE_SCRIPT_URL);
+            }
+        }
     }
     (Some(extra).filter(|e| !e.is_empty()), scripts)
 }

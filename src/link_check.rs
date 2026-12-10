@@ -165,7 +165,15 @@ fn collect_references(name: &str, attributes: &[(String, String)], page: &mut Sc
                 add(url, true);
             }
         }
-        "form" => attribute("action").into_iter().for_each(|t| add(t, false)),
+        // A form that posts sends data to its action rather than linking to
+        // it: a contact form's endpoint is no page to check.
+        "form"
+            if !attribute("method")
+                .unwrap_or_default()
+                .eq_ignore_ascii_case("post") =>
+        {
+            attribute("action").into_iter().for_each(|t| add(t, false))
+        }
         "meta" if attribute("property") == Some("og:image") => {
             attribute("content").into_iter().for_each(|t| add(t, true));
         }
@@ -892,6 +900,17 @@ mod tests {
             "https://example.com/lost",
         );
         assert_eq!(found.len(), 6);
+    }
+
+    #[test]
+    fn a_posting_forms_action_is_not_a_link_but_a_get_forms_is() {
+        let site = Output::new(&[(
+            "index.html",
+            r#"<form action=/api/contact method=post></form><form action="https://forms.example/f" method="POST"></form><form action=/gone></form>"#,
+        )]);
+        let found = site.findings();
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].2, "/gone");
     }
 
     #[test]

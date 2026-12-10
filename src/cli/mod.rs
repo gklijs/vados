@@ -2,6 +2,7 @@
 //! group's `clap` types and the functions that run its commands.
 
 pub mod check;
+pub mod contact;
 pub mod footer;
 pub mod generate;
 pub mod image;

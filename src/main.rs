@@ -1,6 +1,7 @@
 mod cli;
 
 use clap::{Parser, Subcommand};
+use cli::contact::ContactCommand;
 use cli::footer::FooterCommand;
 use cli::image::ImageCommand;
 use cli::menu::MenuCommand;
@@ -62,8 +63,9 @@ enum Command {
     },
     /// Scaffold a fresh vados project in the current directory: gathers a
     /// few basics interactively and creates a starting source tree, image
-    /// tree and Netlify deployment setup. Refuses to run if anything it
-    /// would create already exists.
+    /// tree and a deployment setup for Netlify or Cloudflare, optionally
+    /// with a contact form. Refuses to run if anything it would create
+    /// already exists.
     Init,
     /// Create or attach an image to a page in an existing project.
     Page {
@@ -94,6 +96,11 @@ enum Command {
     Search {
         #[command(subcommand)]
         command: SearchCommand,
+    },
+    /// Turn the contact form of an existing project on or off.
+    Contact {
+        #[command(subcommand)]
+        command: ContactCommand,
     },
     /// Set the block of links that fills spare cells next to child tiles.
     SpareTile {
@@ -126,6 +133,7 @@ fn main() -> ExitCode {
         Command::Init => cli::init::run_init(),
         Command::Page { command } => cli::page::run(command),
         Command::Search { command } => cli::search::run(command),
+        Command::Contact { command } => cli::contact::run(command),
         Command::SpareTile { command } => cli::spare_tile::run(command),
         Command::Navbar { command } => cli::navbar::run(command),
         Command::Image { command } => cli::image::run(command),

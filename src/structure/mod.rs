@@ -330,6 +330,7 @@ impl Structure {
         menu_config: &MenuConfig,
         dropdown_limit: usize,
         search_entry: bool,
+        contact_entry: Option<&str>,
     ) -> Result<Vec<MenuItem>, String> {
         let mut result = vec![];
         for item in &menu_config.main_menu {
@@ -370,6 +371,15 @@ impl Structure {
             if let Some(search) = self.by_path.get(SEARCH_PATH) {
                 let icon = search.icon.clone().or(Some(String::from("magnify")));
                 result.push(search.to_main_menu_item(None, icon, None));
+            }
+        }
+        // The contact form's page the same way, after the search.
+        if let Some(contact_path) = contact_entry {
+            if !menu_config.main_menu.iter().any(|i| i.url == contact_path) {
+                if let Some(contact) = self.by_path.get(contact_path) {
+                    let icon = contact.icon.clone().or(Some(String::from("email-outline")));
+                    result.push(contact.to_main_menu_item(None, icon, None));
+                }
             }
         }
         Ok(result)

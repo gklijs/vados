@@ -1080,3 +1080,128 @@ fn a_failed_generation_keeps_the_previous_manifest_and_stale_files() {
     site.generate();
     assert!(!site.exists("gone.html"));
 }
+
+/// Whether minified `html` has the attribute, quoted or not.
+fn has_attribute(html: &str, name: &str, value: &str) -> bool {
+    html.contains(&format!(r#"{name}="{value}""#))
+        || html.contains(&format!("{name}={value} "))
+        || html.contains(&format!("{name}={value}>"))
+}
+
+#[test]
+fn a_netlify_contact_form_survives_minifying_with_its_pages_and_menu_entry() {
+    let site = Site::new(
+        r#","markdown":true,"contact":{"backend":"netlify","fields":["firstName","lastName","email","phone","message"]}"#,
+    );
+    assert!(site.check().passed(), "{:?}", kinds(&site.check()));
+    site.generate();
+    let contact = site.published("contact.html");
+    for (name, value) in [
+        ("action", "/contact/thanks"),
+        ("method", "post"),
+        ("name", "contact"),
+        ("data-netlify", "true"),
+        ("netlify-honeypot", "bot-field"),
+        ("name", "form-name"),
+        ("name", "bot-field"),
+        ("type", "email"),
+        ("type", "tel"),
+        ("autocomplete", "given-name"),
+        ("name", "message"),
+    ] {
+        assert!(
+            has_attribute(&contact, name, value),
+            "{name}={value} in {contact}"
+        );
+    }
+    for label in [
+        "Voornaam",
+        "Achternaam",
+        "E-mailadres",
+        "Telefoon",
+        "Vraag of opmerking",
+        "Versturen",
+    ] {
+        assert!(contact.contains(label), "{label}");
+    }
+    assert!(!contact.contains("challenges.cloudflare.com"));
+    let thanks = site.published("contact/thanks.html");
+    assert!(thanks.contains("Je bericht is verstuurd"));
+    assert!(thanks.contains("noindex, follow"));
+    assert!(!site.exists("contact/error.html"));
+    assert!(site.published("index.html").contains("/contact"));
+    let markdown = site.published("contact.md");
+    assert!(
+        markdown.contains("Het contactformulier staat op de HTML-versie"),
+        "{markdown}"
+    );
+    assert!(!markdown.contains("Versturen"));
+    // Unlisted like any page vados makes, so out of the sitemap, but the menu
+    // links it and it isn't noindexed.
+    assert!(!site.published("sitemap.xml").contains("contact"));
+    assert!(!contact.contains("noindex"));
+    site.assert_links_are_fine();
+}
+
+#[test]
+fn a_cloudflare_contact_form_loads_turnstile_only_on_its_page() {
+    let site = Site::new(
+        r#","contact":{"backend":"cloudflare","page":"/over/contact","turnstileSiteKey":"0x4AAAAAAA","menu":false}"#,
+    );
+    site.write("over/page.json", &page("Over ons", ""));
+    site.write(
+        "over/contact/page.json",
+        &page("Schrijf ons", r#","listed":false"#),
+    );
+    site.generate();
+    let contact = site.published("over/contact.html");
+    assert!(contact.contains("Schrijf ons"));
+    assert!(
+        has_attribute(&contact, "action", "/api/contact"),
+        "{contact}"
+    );
+    assert!(has_attribute(&contact, "data-sitekey", "0x4AAAAAAA"));
+    assert!(contact.contains("https://challenges.cloudflare.com/turnstile/v0/api.js"));
+    assert!(!site
+        .published("index.html")
+        .contains("challenges.cloudflare.com"));
+    assert!(!site.published("index.html").contains("/over/contact"));
+    assert!(site
+        .published("over/contact/thanks.html")
+        .contains("Bedankt"));
+    assert!(site
+        .published("over/contact/error.html")
+        .contains("Niet verstuurd"));
+    site.assert_links_are_fine();
+}
+
+#[test]
+fn a_custom_contact_form_posts_to_its_service_and_makes_no_thank_you_page() {
+    let site = Site::new(
+        r#","contact":{"backend":"custom","endpoint":"https://formsubmit.co/abc","honeypotField":"_honey","hiddenFields":{"_next":"https://example.com/"}}"#,
+    );
+    assert!(site.check().passed());
+    site.generate();
+    let contact = site.published("contact.html");
+    assert!(
+        has_attribute(&contact, "action", "https://formsubmit.co/abc"),
+        "{contact}"
+    );
+    assert!(has_attribute(&contact, "name", "_honey"));
+    assert!(has_attribute(&contact, "name", "_next"));
+    assert!(!contact.contains("data-netlify"));
+    assert!(!site.exists("contact/thanks.html"));
+    site.assert_links_are_fine();
+}
+
+#[test]
+fn an_unusable_custom_endpoint_is_an_error_and_leaves_the_form_off() {
+    let site = Site::new(r#","contact":{"backend":"custom","endpoint":"http://x.example"}"#);
+    assert!(kinds(&site.check()).contains(&FindingKind::ContactEndpointInvalid));
+    let report = site.try_generate().unwrap();
+    assert!(report
+        .warnings
+        .iter()
+        .any(|w| w.message.contains("no usable endpoint")));
+    assert!(!site.published("contact.html").contains("<form"));
+}

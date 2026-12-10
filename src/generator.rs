@@ -255,6 +255,15 @@ fn generate_inner(
         structure.add_item(generated_search_page(ui));
         all_paths.push(String::from(SEARCH_PATH));
     }
+    // So do the contact form's pages.
+    if let Some(contact) = main_config.get_contact() {
+        for page in crate::contact::generated_pages(contact, ui) {
+            if structure.find_item(&page.path).is_none() {
+                all_paths.push(page.path.clone());
+                structure.add_item(page);
+            }
+        }
+    }
     structure.sort();
 
     let generic_content = GenericContent::new(source, destination, &main_config, &menu_config)?;

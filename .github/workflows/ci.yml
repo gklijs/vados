@@ -68,3 +68,5 @@ jobs:
       - name: Test
         working-directory: tests/browser
         run: npm test
+      - name: Contact form Worker
+        run: node --test tests/worker/contact.test.mjs
