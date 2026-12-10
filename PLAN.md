@@ -9,6 +9,9 @@
   the source package build pass locally.
 - [ ] Maintainer commit, push, PR and CI; tag `v0.7.0-rc.1`; release workflow.
 - [ ] Downloaded archives, checksums, notices and tagged schema URLs.
+- [ ] Publish `0.7.0-rc.1` to crates.io by hand after the release workflow
+  passes, so crates.io's own checks run before 0.7.0. `cargo publish
+  --dry-run --locked` on `a177b1c` passed (104 files, 1.1 MiB compressed).
 - [ ] proneurodiversiteit.nl contact form on Cloudflare with the released
   candidate: real email, thank-you and error pages, Turnstile, rate limit.
 - Handoff, PR text and release sequence: `docs/release-0.7.0-rc.1.md`.
