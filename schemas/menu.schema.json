@@ -57,7 +57,7 @@
           ]
         },
         "url": {
-          "description": "The profile address or mailto: email link. Common providers are recognised by host (with or without www.); see the README for the supported list.",
+          "description": "The profile address or mailto: email link, or a page of the site itself such as `/contact`. Common providers are recognised by host (with or without www.); see the README for the supported list.",
           "type": "string"
         }
       },

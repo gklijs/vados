@@ -326,7 +326,7 @@ and block authoring rewrites that would lose them.
 | `socials[].color` | string | Provider default; required for custom URL | The icon's colour, in hex with or without `#`, such as `6364FF`. Required for a site vados doesn't recognise; it also overrides a recognised site's own colour. [Details](#the-navbar). |
 | `socials[].icon` | string | Provider default; required for custom URL | A bundled icon name (Material Design Icons plus extra social logos). Required for a site vados doesn't recognise. [Details](#the-navbar). |
 | `socials[].label` | string | Provider default; required for custom URL | What screen readers announce for the link, which has no visible text. Required for a site vados doesn't recognise. [Details](#the-navbar). |
-| `socials[].url` | string | Required | The profile address or mailto: email link. Common providers are recognised by host (with or without www.); see the README for the supported list. [Details](#the-navbar). |
+| `socials[].url` | string | Required | The profile address or mailto: email link, or a page of the site itself such as `/contact`. Common providers are recognised by host (with or without www.); see the README for the supported list. [Details](#the-navbar). |
 
 ### `page.json`
 
@@ -536,6 +536,9 @@ Two optional `main.json` settings describe the site to search engines and browse
   site title and home page), with the social links as their other profiles. A page's optional `updated` date (same
   form as `date`) becomes its modified date there and in feeds. `check` warns about a dated page without a `summary`.
 - Social links carry `rel="me"`, so Mastodon can verify the site as yours (the green checkmark on your profile).
+  A social link to a page of the site itself, such as `"url": "/contact"` for an envelope that opens the
+  [contact form](#contact-form), opens in the same tab without `rel="me"`, isn't named as one of your profiles, and
+  needs its own `icon`, `color` and `label`; `check` warns when it matches no page.
   Every page also names your fediverse handle as `fediverse:creator`, which Mastodon shows as the author under link
   previews: `main.json`'s `"fediverseCreator": "@you@instance"`, or else taken from a social link with the
   `mastodon` icon. `vados social add --source root --provider mastodon --handle you@hachyderm.io` adds such a link.

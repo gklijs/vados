@@ -380,6 +380,12 @@ pub struct SocialItem {
     label: String,
 }
 
+/// Whether a social link's address is a path on the site itself: it starts
+/// with one `/`.
+pub(crate) fn is_site_path_link(url: &str) -> bool {
+    url.starts_with('/') && !url.starts_with("//")
+}
+
 impl SocialItem {
     pub(crate) fn new(raw: &RawSocialItem) -> Result<SocialItem, String> {
         let provider = classify_social_provider(&raw.url);
@@ -404,6 +410,13 @@ impl SocialItem {
     }
     pub(crate) fn get_url(&self) -> &str {
         &self.url
+    }
+
+    /// Whether the link goes to a page of the site itself, such as its
+    /// contact form, rather than to a profile elsewhere. See `vados.allium`'s
+    /// `SocialLinksOnTheSiteStayOnIt`.
+    pub(crate) fn is_on_site(&self) -> bool {
+        is_site_path_link(&self.url)
     }
 
     pub(crate) fn get_icon(&self) -> &str {

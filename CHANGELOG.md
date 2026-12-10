@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.7.0-rc.1 - 2026-12-10
+## 0.7.0 - 2026-12-10
 
 ### Added
 
@@ -23,6 +23,14 @@
   Pages with diagrams load Mermaid 12.4.1 by default, and the `package.json` that `vados init` writes asks for sass
   1.109.0 or later.
 - Luma support has been tried against a real event (#50), so the README no longer warns that it hasn't.
+- A social link can point at a page of the site itself, such as `/contact` for an envelope that opens the contact
+  form. It opens in the same tab without `rel="me"`, stays out of the structured data's list of the author's profiles,
+  and `check` warns when it matches no page.
+
+## 0.7.0-rc.1 - 2026-12-10
+
+- Release candidate for 0.7.0, with the changes listed above except social links to the site's own pages,
+  which 0.7.0 added after testing the contact form on a real site.
 
 ## 0.6.0 - 2026-11-14
 

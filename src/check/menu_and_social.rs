@@ -45,6 +45,17 @@ pub(super) fn check_menu(
         }
     }
     for social in &menu_config.socials {
+        // A social link to a page of the site, such as its contact form,
+        // must find that page, like a main menu entry.
+        if crate::structure::is_site_path_link(&social.url)
+            && !page_paths.contains(social.url.as_str())
+        {
+            findings.push(Finding {
+                kind: FindingKind::UnresolvedMenuLink,
+                location: social.url.clone(),
+                detail: None,
+            });
+        }
         if !is_recognized_social_provider(&social.url)
             && (social.icon.is_none() || social.color.is_none() || social.label.is_none())
         {
