@@ -20,6 +20,7 @@ use std::path::Path;
 
 mod bulma;
 mod config;
+mod contact;
 mod content_links;
 mod events;
 mod feeds_and_latest;
@@ -125,6 +126,15 @@ pub enum FindingKind {
     OutputUnreadable,
     SelectionDepthOfZero,
     CalendarFileCollision,
+    ContactEndpointInvalid,
+    ContactPathInvalid,
+    ContactSettingIgnored,
+    DuplicateContactField,
+    ContactNameTwice,
+    ContactRedirectNotAbsolute,
+    ContactPageNoindexed,
+    ContactWithoutTurnstile,
+    ContactWorkerNotSetUp,
 }
 
 impl FindingKind {
@@ -155,6 +165,8 @@ impl FindingKind {
             | BrokenInternalLink
             | MissingLinkFragment
             | MissingAsset
+            | ContactEndpointInvalid
+            | ContactPathInvalid
             | OutputUnreadable => Severity::Error,
             EmptyMermaidDiagram
             | MermaidWithoutAlternativeText
@@ -188,7 +200,14 @@ impl FindingKind {
             | BrokenContentLink
             | HeadersFileProblem
             | SelectionDepthOfZero
-            | CalendarFileCollision => Severity::Warning,
+            | CalendarFileCollision
+            | ContactSettingIgnored
+            | DuplicateContactField
+            | ContactNameTwice
+            | ContactRedirectNotAbsolute
+            | ContactPageNoindexed
+            | ContactWithoutTurnstile
+            | ContactWorkerNotSetUp => Severity::Warning,
         }
     }
 }
@@ -288,6 +307,21 @@ impl fmt::Display for FindingKind {
             CalendarFileCollision => {
                 "event page's calendar file has the same address as an agenda's, which replaces it"
             }
+            ContactEndpointInvalid => {
+                "contact form has no usable endpoint, so it is left off its page"
+            }
+            ContactPathInvalid => "contact form page is not a path on the site, such as /contact",
+            ContactSettingIgnored => "contact form setting doesn't apply to its backend and is ignored",
+            DuplicateContactField => "contact form lists the same field twice; it is shown once",
+            ContactNameTwice => "contact form asks for a name and for first or last name",
+            ContactRedirectNotAbsolute => {
+                "contact form hidden field holds a site path where form services expect a full address"
+            }
+            ContactPageNoindexed => "contact form page is kept out of search engines",
+            ContactWithoutTurnstile => {
+                "Cloudflare contact form has no Turnstile site key, so only the honeypot and rate limit stop spam"
+            }
+            ContactWorkerNotSetUp => "Cloudflare contact form's Worker doesn't look set up",
             DatedPageWithoutSummary => {
                 "dated page has no summary, so search engines and feeds have no description of it"
             }
@@ -398,6 +432,20 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
     let search = main_config.as_ref().and_then(MainConfig::get_search);
     if search.is_some() {
         page_paths.insert(SEARCH_PATH);
+    }
+    // And the contact form's pages, when the site has none of its own there.
+    let contact = main_config.as_ref().and_then(MainConfig::get_contact);
+    let contact_paths: Vec<String> = contact
+        .map(|c| {
+            std::iter::once(c.page_path())
+                .chain(c.success_path())
+                .chain(c.error_path())
+                .collect()
+        })
+        .unwrap_or_default();
+    page_paths.extend(contact_paths.iter().map(String::as_str));
+    if let Some(contact) = contact {
+        contact::check_contact(source, contact, &pages, &mut findings);
     }
 
     // What a content link can point at: a page, or a static file, some of which

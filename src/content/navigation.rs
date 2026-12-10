@@ -35,6 +35,11 @@ pub(super) fn get_navigation(
             menu_config,
             main_config.get_menu_dropdown_limit(),
             main_config.get_search().is_some_and(|s| s.shows_in_menu()),
+            main_config
+                .get_contact()
+                .filter(|c| c.shows_in_menu())
+                .map(|c| c.page_path())
+                .as_deref(),
         )?,
         socials: &menu_config
             .socials

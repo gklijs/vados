@@ -122,6 +122,14 @@ function allPastAgendaSite() {
   });
 }
 
+function contactSite() {
+  return generate("contact", {
+    "main.json": mainJson({ contact: { backend: "netlify", fields: ["firstName", "lastName", "email", "phone", "message"] } }),
+    "menu.json": { mainMenu: [], socials: [] },
+    "page.json": { title: "Home", content: "<p>x</p>" },
+  });
+}
+
 // New provider defaults are brand colours; the documented monochrome override
 // is how authors keep those icons readable on every standard navbar colour.
 const socialAddresses = [
@@ -562,6 +570,66 @@ async function checkMermaid(browser) {
   }
 }
 
+// --- The contact form ---
+
+async function checkContactForm(browser, root) {
+  const server = await serve(root);
+  for (const colorScheme of ["light", "dark"]) {
+    const context = await browser.newContext({ colorScheme, viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${server.url}/contact`);
+    await page.addStyleTag({ content: "*{transition:none!important}" });
+    const label = `contact form in ${colorScheme}`;
+    check(`${label}: the menu links it`, (await page.locator('#flex-main-menu a[href="/contact"]').count()) === 1);
+    const fields = [["Voornaam", "firstName"], ["Achternaam", "lastName"], ["E-mailadres", "email"], ["Telefoon", "phone"], ["Vraag of opmerking", "message"]];
+    for (const [name, key] of fields) {
+      const input = page.getByLabel(name);
+      check(`${label}: ${name} is labelled`, (await input.count()) === 1 && (await input.getAttribute("name")) === key);
+    }
+    const required = await page.evaluate(() =>
+      [...document.querySelectorAll("#contact-form [name]")].filter((e) => e.required).map((e) => e.name),
+    );
+    check(`${label}: email and message are required`, JSON.stringify(required) === '["email","message"]', JSON.stringify(required));
+    const snapshot = await page.locator("#contact-form").ariaSnapshot();
+    check(`${label}: the honeypot is hidden from the accessibility tree`, !snapshot.includes("Laat dit veld leeg"), snapshot);
+    check(`${label}: the honeypot is hidden`, await page.locator('input[name="bot-field"]').isHidden());
+    await page.focus("#contact-firstName");
+    for (let i = 0; i < fields.length - 1; i++) {
+      await page.keyboard.press("Tab");
+    }
+    check(`${label}: Tab goes field by field`, await page.evaluate(() => document.activeElement.id === "contact-message"));
+    await page.keyboard.press("Tab");
+    check(`${label}: then to the send button`, await page.evaluate(() => document.activeElement.textContent.trim() === "Versturen"));
+    const colours = await page.evaluate(() => {
+      const rgb = (value) => {
+        const parts = value.match(/[\d.]+/g).map(Number);
+        return value.startsWith("color(") ? parts.slice(0, 3).map((v) => v * 255) : parts.slice(0, 3);
+      };
+      const box = rgb(getComputedStyle(document.getElementById("contact")).backgroundColor);
+      return {
+        box,
+        label: rgb(getComputedStyle(document.querySelector('label[for="contact-firstName"]')).color),
+        optional: rgb(getComputedStyle(document.querySelector('label[for="contact-firstName"] span')).color),
+      };
+    });
+    for (const [name, colour] of [["label", colours.label], ["optional note", colours.optional]]) {
+      const ratio = contrast(colour, colours.box);
+      check(`${label}: ${name} reaches 4.5:1`, ratio >= 4.5, ratio.toFixed(2));
+    }
+    await page.click("text=Versturen");
+    check(`${label}: an empty form isn't sent`, new URL(page.url()).pathname === "/contact");
+    await page.fill("#contact-email", "ada@example.net");
+    await page.fill("#contact-message", "Hallo");
+    await Promise.all([page.waitForURL("**/contact/thanks"), page.click("text=Versturen")]);
+    check(`${label}: a filled-in form posts to the thank-you page`, (await page.textContent("main")).includes("Je bericht is verstuurd"));
+    check(`${label}: no script errors`, errors.length === 0, errors.join("; "));
+    await context.close();
+  }
+  server.close();
+}
+
 // --- Run ---
 
 const stylesheet = compiledStylesheet();
@@ -577,6 +645,7 @@ try {
   await checkMermaid(browser);
   await checkSearchScriptFailing(browser, featureSite());
   await checkSideMenuEscape(browser, sectionMenuSite());
+  await checkContactForm(browser, contactSite());
 } finally {
   await browser.close();
   fs.rmSync(work, { recursive: true, force: true });

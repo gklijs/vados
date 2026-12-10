@@ -339,6 +339,22 @@ enum FindingKind {
     output_unreadable        -- the generated site's directory can't be read
     selection_depth_of_zero  -- selects nothing below its sources
     calendar_file_collision  -- an agenda's calendar replaces an event page's
+
+    -- The contact form; see ContactForm.
+    contact_endpoint_invalid    -- a custom form without an https:// endpoint,
+                                -- or a Worker path that isn't a site path;
+                                -- the form is left off its page
+    contact_path_invalid        -- page or success_page isn't a site path
+    contact_setting_ignored     -- a setting for another backend
+    duplicate_contact_field     -- shown once
+    contact_name_twice          -- name together with first or last name
+    contact_redirect_not_absolute  -- a hidden field holds a site path where
+                                   -- form services expect a full address
+    contact_page_noindexed
+    contact_without_turnstile   -- a Cloudflare form relies on its honeypot and
+                                -- rate limit alone
+    contact_worker_not_set_up   -- no Wrangler configuration next to the source
+                                -- names the Worker and routes the form to it
 }
 
 -- How someone attends an event.
@@ -390,7 +406,22 @@ enum ScaffoldArtifactKind {
     static_dir        -- the static directory, configured as main.json's
                       -- staticDir and holding only a .gitkeep, so git keeps
                       -- it while it is still empty
+    wrangler_config   -- wrangler.jsonc, for a Worker serving the site
+    contact_worker    -- the contact form's Worker, for Cloudflare
 }
+
+-- Where `init` is told the site will be hosted. It decides the deployment
+-- files init writes and, with a contact form, the form's backend.
+enum Hosting { netlify | cloudflare | elsewhere }
+
+-- Where a contact form sends what visitors fill in: Netlify Forms, a
+-- Cloudflare Worker next to the site's static files, or a form service the
+-- site names.
+enum ContactBackend { netlify | cloudflare | custom }
+
+-- A contact form's fields: a fixed list, so every label exists in each
+-- interface language and the Worker knows every name a form can post.
+enum ContactField { name | first_name | last_name | email | phone | subject | message }
 
 -- Why a `page new` request couldn't proceed. Recorded rather than raised, so
 -- every problem with the request is found in one pass -- the same judgement
@@ -579,6 +610,9 @@ entity SiteConfig {
     -- Whether the site publishes a search; see SiteSearch.
     search: SiteSearch?
 
+    -- Whether the site publishes a contact form; see ContactForm.
+    contact: ContactForm?
+
     -- main.json's markdown: true publishes static Markdown alternates.
     -- Every HTML page (including unlisted/noindex pages) has an alternate:
     -- /index.md for /, otherwise the page path plus .md. Alternate links
@@ -734,6 +768,37 @@ value SiteSearch {
     selection: PageSelection
     -- Whether the main menu gets an entry, when it names none of its own.
     shows_in_menu: Boolean
+}
+
+-- A contact form: a real HTML form posting its fields, on one page, "/contact"
+-- unless `page` says otherwise. Like the search, the page vados makes for it
+-- when the site has none there is unlisted, but it isn't noindexed; the main
+-- menu gets an entry unless told otherwise. After sending, visitors land on
+-- success_page, page + "/thanks" unless set, except for custom, where the form
+-- service decides. vados makes that page, and for cloudflare page + "/error",
+-- unlisted and noindexed, when the site has none there. See
+-- ContactFormIsPlainHtml.
+value ContactForm {
+    backend: ContactBackend
+    page: String?
+    fields: List<ContactField>?   -- name, email and message when absent
+    success_page: String?
+    shows_in_menu: Boolean
+    netlify_name: String?         -- netlify only; "contact" when absent
+    endpoint: String?             -- custom: required https:// address;
+                                  -- cloudflare: the Worker's path,
+                                  -- "/api/contact" when absent
+    honeypot_field: String?       -- custom only
+    hidden_fields: Set<String>?   -- custom only, as name=value; public
+    turnstile_site_key: String?   -- cloudflare only
+}
+
+-- What a contact form asked for during `init` needs, by backend.
+value InitContact {
+    endpoint: String?             -- elsewhere: the form service's address
+    to: String?                   -- cloudflare: a verified destination
+    from: String?                 -- cloudflare: an address on the domain
+    turnstile_site_key: String?   -- cloudflare, when there is one yet
 }
 
 -- An event as a page. Only `start` and `time_zone` are required. Nothing is
@@ -1245,6 +1310,14 @@ entity InitializationRun {
     -- Every entry is a recognised provider; see WizardOnlyGathersRecognizedProviders.
     given_socials: List<SocialHandle> when status = scaffolded
 
+    -- Where the site will be hosted: netlify_config for Netlify,
+    -- wrangler_config for Cloudflare, neither elsewhere.
+    given_hosting: Hosting when status = scaffolded
+
+    -- A contact form, when asked for. Its backend follows the hosting:
+    -- netlify, cloudflare (with contact_worker), or custom elsewhere.
+    given_contact: InitContact? when status = scaffolded
+
     -- Whether init performed each of these, or found it already done and left
     -- it alone. Exposed so the maintainer knows what happened without having
     -- to go check for themselves.
@@ -1717,7 +1790,9 @@ config {
         broken_internal_link,
         missing_link_fragment,
         missing_asset,
-        output_unreadable
+        output_unreadable,
+        contact_endpoint_invalid,
+        contact_path_invalid
     }
 
     -- The two severities themselves. Neither is adjustable; they are named here
@@ -1731,8 +1806,10 @@ config {
     default_primary_color: String = "#00d1b2"
     default_footer_text: String = "Built with vados."
 
-    -- Every artifact init creates in one run. Fixed policy, not something a
-    -- site configures: this is the exact set the conflict check tests.
+    -- Every artifact init may create. Fixed policy, not something a site
+    -- configures: this is the exact set the conflict check tests, before
+    -- the host is asked, so every hosting-specific artifact is checked too.
+    -- A run creates the ones its hosting and contact form need.
     scaffold_artifact_kinds: Set<ScaffoldArtifactKind> = {
         site_config,
         menu_config,
@@ -1742,7 +1819,9 @@ config {
         package_manifest,
         netlify_config,
         readme,
-        static_dir
+        static_dir,
+        wrangler_config,
+        contact_worker
     }
 
     -- The providers init prompts a handle for, one skippable prompt each.
@@ -2549,7 +2628,7 @@ rule DetectScaffoldConflicts {
 rule ScaffoldProject {
     when: ProjectBasicsProvided(
         run, site_title, home_intro?, primary_color?, footer_text?, language?, favicon?,
-        site_url?, socials
+        site_url?, socials, hosting, contact?
     )
     requires: run.status = init_requested
     ensures:
@@ -2561,10 +2640,12 @@ rule ScaffoldProject {
         run.given_favicon = favicon
         run.given_site_url = site_url
         run.given_socials = socials
+        run.given_hosting = hosting
+        run.given_contact = contact
         run.repository_initialized = not git_repository_present()
         run.gitignore_created = not gitignore_present()
         run.status = scaffolded
-        ProjectScaffolded(run: run, kinds: config.scaffold_artifact_kinds)
+        ProjectScaffolded(run: run, kinds: scaffolded_artifact_kinds(hosting, contact))
         if favicon != null:
             FaviconScaffolded(run: run, source_file: favicon)
         if run.repository_initialized:
@@ -3408,8 +3489,8 @@ surface InitInvocation {
         -- GeneratorInvocation and CheckInvocation are surfaces of.
 
     @guarantee DeployableWithoutFurtherSetup
-        -- The scaffolded project is deployable to Netlify by connecting the
-        -- repository alone: its Netlify build configuration downloads a
+        -- Hosted on Netlify, the scaffolded project is deployable by
+        -- connecting the repository alone: its Netlify build configuration downloads a
         -- released `vados` binary, builds the stylesheet, and runs
         -- `generate`. No Rust toolchain is installed.
 
@@ -3434,8 +3515,15 @@ surface InitBasics {
     provides:
         ProjectBasicsProvided(
             run, site_title, home_intro?, primary_color?, footer_text?, language?, favicon?,
-            site_url?, socials
+            site_url?, socials, hosting, contact?
         )
+
+    @guarantee InitContactIsUsable
+        -- A contact form is only provided with what its backend needs: for
+        -- Cloudflare the address messages go to and the one on the site's
+        -- domain they come from, elsewhere a form service's https:// address.
+        -- Anything else is asked about again. The Turnstile site key can be
+        -- left for later.
 
     @guarantee InitFaviconIsUsable
         -- A favicon is only provided once it names an existing SVG, PNG or
@@ -4216,7 +4304,20 @@ surface PublishedPage {
     @guarantee ThirdPartyCodeOnlyWhereUsed
         -- Luma's register-button script is loaded only by pages that show a
         -- register button, once per page however many they show. Pages
-        -- without a Luma event make no request to Luma at all.
+        -- without a Luma event make no request to Luma at all. Likewise
+        -- Turnstile's script is loaded only by a Cloudflare contact form's
+        -- page, and only with a site key.
+
+    @guarantee ContactFormIsPlainHtml
+        -- The contact form is HTML that posts without any script of vados's
+        -- own: labelled fields from the fixed list in the site's language,
+        -- email and message required, the others marked optional, each with
+        -- its autocomplete value, and one send button. Netlify and Cloudflare
+        -- forms always carry a honeypot field, a custom form when it names
+        -- one; it is hidden from everyone, assistive technology included.
+        -- vados never points a custom form at a page of its own: the form
+        -- service decides where visitors land. The Markdown version of the
+        -- page says the form is on the HTML page.
 
     @guarantee PagesPreviewWell
         -- Every page tells link previews (Open Graph, X cards) what kind of
@@ -4411,7 +4512,8 @@ surface PublishedPage {
 ------------------------------------------------------------
 
 -- `page set-event` and its siblings (`page enable-agenda`, `page set-noindex`,
--- `search enable`, `spare-tile set`/`remove`, `navbar set`) are plain settings
+-- `search enable`, `contact enable`/`disable`, `spare-tile set`/`remove`,
+-- `navbar set`) are plain settings
 -- without a Run entity of their own, unlike the older authoring commands.
 open question "Do the simple settings commands need Run entities, or is a validated write enough?"
 

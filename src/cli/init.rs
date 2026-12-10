@@ -1,7 +1,9 @@
 use super::prompt::{prompt_favicon, prompt_optional, prompt_optional_site_url, prompt_required};
 use std::path::Path;
 use std::process::ExitCode;
-use vados::init::{self, ProjectBasics, RecognizedSocialProvider, SocialHandle};
+use vados::init::{
+    self, Hosting, InitContact, ProjectBasics, RecognizedSocialProvider, SocialHandle,
+};
 
 pub fn run_init() -> ExitCode {
     let dir = Path::new(".");
@@ -60,6 +62,10 @@ pub fn run_init() -> ExitCode {
         }
     }
 
+    println!();
+    let hosting = prompt_hosting();
+    let contact = prompt_contact(hosting, site_url.as_deref());
+
     let basics = ProjectBasics {
         site_title,
         home_intro,
@@ -69,6 +75,8 @@ pub fn run_init() -> ExitCode {
         favicon,
         site_url,
         socials,
+        hosting,
+        contact,
     };
 
     match init::scaffold(dir, basics) {
@@ -86,6 +94,11 @@ pub fn run_init() -> ExitCode {
             println!(
                 "  site URL:      {}",
                 outcome.site_url.as_deref().unwrap_or("none yet")
+            );
+            println!("  hosting:       {}", outcome.hosting);
+            println!(
+                "  contact form:  {}",
+                outcome.contact_page.as_deref().unwrap_or("none")
             );
             if outcome.socials.is_empty() {
                 println!("  socials:       none");
@@ -117,5 +130,76 @@ pub fn run_init() -> ExitCode {
             eprintln!("init failed while writing the project: {e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+/// Asks where the site will be hosted; Netlify when left blank.
+fn prompt_hosting() -> Hosting {
+    loop {
+        let answer =
+            prompt_optional("Hosting: netlify, cloudflare or elsewhere [default: netlify]");
+        match answer.as_deref().map(str::to_ascii_lowercase).as_deref() {
+            None | Some("netlify") => return Hosting::Netlify,
+            Some("cloudflare") => return Hosting::Cloudflare,
+            Some("elsewhere") | Some("other") => return Hosting::Elsewhere,
+            Some(_) => println!("  Answer netlify, cloudflare or elsewhere."),
+        }
+    }
+}
+
+fn prompt_yes_no(prompt: &str) -> bool {
+    loop {
+        match prompt_optional(prompt)
+            .map(|a| a.to_ascii_lowercase())
+            .as_deref()
+        {
+            None | Some("n") | Some("no") => return false,
+            Some("y") | Some("yes") => return true,
+            Some(_) => println!("  Answer y or n."),
+        }
+    }
+}
+
+/// Asks whether to add a contact form and what its backend needs.
+fn prompt_contact(hosting: Hosting, site_url: Option<&str>) -> Option<InitContact> {
+    if !prompt_yes_no("Add a contact form? [y/N]") {
+        return None;
+    }
+    match hosting {
+        Hosting::Netlify => Some(InitContact::default()),
+        Hosting::Cloudflare => {
+            let to =
+                prompt_required("Address messages go to (verify it in Cloudflare Email Routing)");
+            let domain = site_url
+                .and_then(|u| u.split("://").nth(1))
+                .map(|rest| rest.split(['/', ':']).next().unwrap_or(rest))
+                .map(|host| host.trim_start_matches("www.").to_string());
+            let from = match &domain {
+                Some(domain) => prompt_optional(&format!(
+                    "Address on your domain they are sent from [default: contact@{domain}]"
+                ))
+                .unwrap_or_else(|| format!("contact@{domain}")),
+                None => prompt_required("Address on your domain they are sent from"),
+            };
+            let turnstile_site_key =
+                prompt_optional("Turnstile site key [leave blank to add later]");
+            Some(InitContact {
+                to: Some(to),
+                from: Some(from),
+                turnstile_site_key,
+                ..InitContact::default()
+            })
+        }
+        Hosting::Elsewhere => loop {
+            let endpoint =
+                prompt_required("The form service's address, e.g. https://formspree.io/f/...");
+            if endpoint.starts_with("https://") {
+                break Some(InitContact {
+                    endpoint: Some(endpoint),
+                    ..InitContact::default()
+                });
+            }
+            println!("  That isn't an https:// address; try again.");
+        },
     }
 }

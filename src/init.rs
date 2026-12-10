@@ -9,7 +9,7 @@
 //! spec excludes the prompt sequence itself from the domain while keeping
 //! the bundle of basics gathered as a first-class type here.
 
-use crate::config_files::{favicon_media_type, schema_url};
+use crate::config_files::{favicon_media_type, schema_url, ContactBackend, ContactConfig};
 use crate::content::escape_html;
 use crate::files::GITKEEP;
 use crate::json_files::write_json_pretty;
@@ -57,10 +57,14 @@ pub enum ScaffoldArtifactKind {
     NetlifyConfig,
     Readme,
     StaticDir,
+    WranglerConfig,
+    ContactWorker,
 }
 
 impl ScaffoldArtifactKind {
-    pub fn all() -> [ScaffoldArtifactKind; 9] {
+    /// Everything `init` might create. Checked before anything is asked, so
+    /// the hosting-specific files are checked whichever host is chosen.
+    pub fn all() -> [ScaffoldArtifactKind; 11] {
         use ScaffoldArtifactKind::*;
         [
             SiteConfig,
@@ -72,6 +76,8 @@ impl ScaffoldArtifactKind {
             NetlifyConfig,
             Readme,
             StaticDir,
+            WranglerConfig,
+            ContactWorker,
         ]
     }
 
@@ -88,6 +94,8 @@ impl ScaffoldArtifactKind {
             ScaffoldArtifactKind::NetlifyConfig => String::from("netlify.toml"),
             ScaffoldArtifactKind::Readme => String::from("README.md"),
             ScaffoldArtifactKind::StaticDir => format!("{SOURCE_DIR}/{STATIC_DIR}"),
+            ScaffoldArtifactKind::WranglerConfig => String::from("wrangler.jsonc"),
+            ScaffoldArtifactKind::ContactWorker => crate::contact::WORKER_PATH.to_string(),
         }
     }
 }
@@ -104,6 +112,8 @@ impl fmt::Display for ScaffoldArtifactKind {
             ScaffoldArtifactKind::NetlifyConfig => "Netlify build configuration (netlify.toml)",
             ScaffoldArtifactKind::Readme => "README",
             ScaffoldArtifactKind::StaticDir => "static directory",
+            ScaffoldArtifactKind::WranglerConfig => "Cloudflare configuration (wrangler.jsonc)",
+            ScaffoldArtifactKind::ContactWorker => "contact form Worker",
         })
     }
 }
@@ -139,6 +149,46 @@ pub struct SocialHandle {
     pub handle: String,
 }
 
+/// Where the site will be hosted, which decides the deployment files `init`
+/// writes and, with a contact form, where the form sends. See
+/// vados.allium's `Hosting`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Hosting {
+    /// `netlify.toml`, and Netlify Forms for a contact form.
+    #[default]
+    Netlify,
+    /// `wrangler.jsonc` for a Worker serving the site, and the contact
+    /// form's Worker.
+    Cloudflare,
+    /// No deployment files; a contact form posts to a form service.
+    Elsewhere,
+}
+
+impl fmt::Display for Hosting {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Hosting::Netlify => "Netlify",
+            Hosting::Cloudflare => "Cloudflare",
+            Hosting::Elsewhere => "elsewhere",
+        })
+    }
+}
+
+/// A contact form asked for during `init`. Its backend follows the
+/// hosting; these are what that backend needs.
+#[derive(Debug, Clone, Default)]
+pub struct InitContact {
+    /// Elsewhere: the form service's `https://` address.
+    pub endpoint: Option<String>,
+    /// Cloudflare: where messages go, a verified destination address in
+    /// Email Routing.
+    pub to: Option<String>,
+    /// Cloudflare: the address on the site's own domain they are sent from.
+    pub from: Option<String>,
+    /// Cloudflare: the Turnstile widget's site key, when there is one yet.
+    pub turnstile_site_key: Option<String>,
+}
+
 /// The bundle of basics gathered by `InitBasics`, all at once -- mirroring
 /// how `SiteConfigurationDeclared` already bundles main.json's fields.
 /// `site_title` is the one basic with no default; the rest are `None` when
@@ -161,6 +211,9 @@ pub struct ProjectBasics {
     /// `page enable-feed`.
     pub site_url: Option<String>,
     pub socials: Vec<SocialHandle>,
+    pub hosting: Hosting,
+    /// A contact form, when the maintainer asked for one.
+    pub contact: Option<InitContact>,
 }
 
 /// Why a favicon given to `init` can't be used. See vados.allium's
@@ -207,6 +260,9 @@ pub struct InitOutcome {
     pub favicon: Option<String>,
     pub site_url: Option<String>,
     pub socials: Vec<SocialHandle>,
+    pub hosting: Hosting,
+    /// Where the contact form is, when there is one.
+    pub contact_page: Option<String>,
     pub repository_initialized: bool,
     pub gitignore_created: bool,
 }
@@ -216,6 +272,12 @@ pub struct InitOutcome {
 /// `ScaffoldProject`'s `requires: run.status = init_requested`, reachable
 /// only once `DetectScaffoldConflicts` found nothing occupied.
 pub fn scaffold(dir: &Path, basics: ProjectBasics) -> io::Result<InitOutcome> {
+    // Refused before anything is written.
+    let contact = basics
+        .contact
+        .as_ref()
+        .map(|c| contact_config(basics.hosting, c))
+        .transpose()?;
     let home_intro = basics
         .home_intro
         .clone()
@@ -256,14 +318,27 @@ pub fn scaffold(dir: &Path, basics: ProjectBasics) -> io::Result<InitOutcome> {
         &language,
         favicon.as_deref(),
         basics.site_url.as_deref(),
+        contact.as_ref(),
     )?;
     write_menu_config(dir, &basics.socials)?;
     write_home_page(dir, &basics.site_title, &home_intro)?;
     fs::create_dir_all(dir.join(IMAGE_DIR))?;
     write_stylesheet_entry(dir, &primary_color)?;
     write_package_manifest(dir, &basics.site_title)?;
-    write_netlify_config(dir)?;
-    write_readme(dir, &basics.site_title)?;
+    match basics.hosting {
+        Hosting::Netlify => write_netlify_config(dir)?,
+        Hosting::Cloudflare => {
+            let worker = contact.as_ref().zip(basics.contact.as_ref());
+            write_wrangler_config(dir, &basics.site_title, worker)?;
+            if worker.is_some() {
+                let path = dir.join(crate::contact::WORKER_PATH);
+                fs::create_dir_all(path.parent().expect("the Worker path has a directory"))?;
+                fs::write(path, crate::contact::WORKER_SOURCE)?;
+            }
+        }
+        Hosting::Elsewhere => {}
+    }
+    write_readme(dir, &basics.site_title, basics.hosting, contact.as_ref())?;
     // Holds only a .gitkeep, so git keeps it and generate and check find it
     // on a fresh clone; no robots.txt, since the generated one keeps up with
     // siteUrl.
@@ -283,6 +358,8 @@ pub fn scaffold(dir: &Path, basics: ProjectBasics) -> io::Result<InitOutcome> {
         favicon,
         site_url: basics.site_url,
         socials: basics.socials,
+        hosting: basics.hosting,
+        contact_page: contact.as_ref().map(ContactConfig::page_path),
         repository_initialized,
         gitignore_created,
     })
@@ -307,7 +384,46 @@ struct MainJson {
     #[serde(skip_serializing_if = "Option::is_none")]
     site_url: Option<String>,
     static_dir: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    contact: Option<ContactConfig>,
     footer_content: String,
+}
+
+fn invalid(problem: impl Into<String>) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidInput, problem.into())
+}
+
+/// main.json's contact form for what `init` was told.
+fn contact_config(hosting: Hosting, given: &InitContact) -> io::Result<ContactConfig> {
+    let trimmed = |v: &Option<String>| {
+        v.as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(String::from)
+    };
+    match hosting {
+        Hosting::Netlify => Ok(ContactConfig::new(ContactBackend::Netlify)),
+        Hosting::Cloudflare => {
+            if trimmed(&given.to).is_none() || trimmed(&given.from).is_none() {
+                return Err(invalid(
+                    "a Cloudflare contact form needs the address messages go to and the one they come from",
+                ));
+            }
+            let mut config = ContactConfig::new(ContactBackend::Cloudflare);
+            config.turnstile_site_key = trimmed(&given.turnstile_site_key);
+            Ok(config)
+        }
+        Hosting::Elsewhere => match trimmed(&given.endpoint) {
+            Some(endpoint) if crate::contact::is_https_endpoint(&endpoint) => {
+                let mut config = ContactConfig::new(ContactBackend::Custom);
+                config.endpoint = Some(endpoint);
+                Ok(config)
+            }
+            _ => Err(invalid(
+                "a contact form hosted elsewhere needs the form service's https:// address",
+            )),
+        },
+    }
 }
 
 fn write_site_config(
@@ -317,6 +433,7 @@ fn write_site_config(
     language: &str,
     favicon: Option<&str>,
     site_url: Option<&str>,
+    contact: Option<&ContactConfig>,
 ) -> io::Result<()> {
     // Bulma is compiled locally instead of taken from the default CDN link,
     // so `$primary` can be overridden. Icons are inlined, so need no
@@ -334,6 +451,7 @@ fn write_site_config(
         favicon: favicon.map(String::from),
         site_url: site_url.map(String::from),
         static_dir: STATIC_DIR.to_string(),
+        contact: contact.cloned(),
         footer_content: format!("<p>{}</p>", escape_html(footer_text)),
     };
     write_json_pretty(dir.join(SOURCE_DIR).join("main.json"), &json)
@@ -507,7 +625,104 @@ fn netlify_config_contents() -> String {
     )
 }
 
-fn write_readme(dir: &Path, site_title: &str) -> io::Result<()> {
+/// The Cloudflare configuration: a Worker serving the generated site, plus,
+/// with a contact form, the Worker receiving it and its bindings.
+fn wrangler_config_contents(
+    site_title: &str,
+    compatibility_date: &str,
+    contact: Option<(&ContactConfig, &InitContact)>,
+) -> String {
+    let name = slugify(site_title);
+    let directory = format!("./{DESTINATION_DIR}");
+    let settings = match contact {
+        Some((config, given)) => crate::contact::wrangler_settings(
+            config,
+            &directory,
+            given.to.as_deref().unwrap_or_default().trim(),
+            given.from.as_deref().unwrap_or_default().trim(),
+        ),
+        None => format!("  \"assets\": {{ \"directory\": \"{directory}\" }}"),
+    };
+    format!(
+        "// Generated by `vados init`: `npx wrangler deploy` uploads {DESTINATION_DIR}/ as a\n\
+         // Worker that serves the site. See README.md.\n\
+         {{\n\
+         \x20\x20\"name\": \"{name}\",\n\
+         \x20\x20\"compatibility_date\": \"{compatibility_date}\",\n\
+         {settings}\n\
+         }}\n"
+    )
+}
+
+fn write_wrangler_config(
+    dir: &Path,
+    site_title: &str,
+    contact: Option<(&ContactConfig, &InitContact)>,
+) -> io::Result<()> {
+    let today = jiff::Timestamp::now()
+        .to_zoned(jiff::tz::TimeZone::UTC)
+        .date()
+        .to_string();
+    fs::write(
+        dir.join("wrangler.jsonc"),
+        wrangler_config_contents(site_title, &today, contact),
+    )
+}
+
+/// The README's deployment section for the chosen host and contact form.
+fn deployment_section(hosting: Hosting, contact: Option<&ContactConfig>) -> String {
+    let local_build = format!(
+        "```\n\
+         npm install\n\
+         npm run build\n\
+         vados generate --source {SOURCE_DIR} --img-source {IMAGE_DIR} --destination {DESTINATION_DIR} --check-links\n\
+         ```\n"
+    );
+    let mut text = String::from(
+        "## Deployment\n\n\
+         The generated site in `public/` is plain files, so any static host can serve it.\n\n",
+    );
+    match hosting {
+        Hosting::Netlify => text.push_str(
+            "**Netlify:** connect the repository, and `netlify.toml` downloads `vados`, checks it against the release's checksum, and runs the Sass build and `generate`. It uses the vados version set as `VADOS_VERSION` in `netlify.toml`, the one that created this site; change it there to upgrade.\n",
+        ),
+        Hosting::Cloudflare => text.push_str(&format!(
+            "**Cloudflare:** build locally or in CI, then deploy with Wrangler. `wrangler.jsonc` uploads `{DESTINATION_DIR}/` as a Worker that serves the site.\n\n\
+             {local_build}\n\
+             ```\n\
+             npx wrangler login\n\
+             npx wrangler deploy\n\
+             ```\n\n\
+             The first deploy creates the Worker. Then add your domain under the Worker's Settings, Domains & Routes, as a custom domain.\n"
+        )),
+        Hosting::Elsewhere => text.push_str(&format!(
+            "Build it, then upload `{DESTINATION_DIR}/` to your host:\n\n{local_build}"
+        )),
+    }
+    if let Some(contact) = contact {
+        let page = contact.page_path();
+        text.push_str(&format!("\n## Contact form\n\nThe contact form is at `{page}`, set up in `main.json`'s `contact`. "));
+        text.push_str(match contact.backend {
+            ContactBackend::Netlify => "Netlify Forms receives it. In Netlify's dashboard, turn on form detection under the project's Forms settings, then deploy again; set up email notifications for the `contact` form there as well. Netlify finds the form in the generated HTML, so there's nothing else to install.\n",
+            ContactBackend::Cloudflare => "`worker/contact.js` receives it and emails each message; `wrangler.jsonc` routes the form to it. Before the first deploy:\n\n\
+                1. Turn on Email Routing for your domain in the Cloudflare dashboard and verify the address messages go to (`CONTACT_TO` and `destination_address` in `wrangler.jsonc`). `CONTACT_FROM` must be an address on that domain.\n\
+                2. Sending to a verified address of your own is free on every Workers plan, including the free one. The Workers Paid plan (from $5 a month, checked in December 2026) is only needed to send to other addresses.\n\
+                3. Make a Turnstile widget for your domain in the dashboard. Put its site key in `main.json` as `contact.turnstileSiteKey`, and its secret key in the Worker with `npx wrangler secret put TURNSTILE_SECRET_KEY`. Without them the form relies on its honeypot and rate limit alone.\n\
+                4. The rate limit's `namespace_id` in `wrangler.jsonc` must be unique within your Cloudflare account.\n\n\
+                `worker/contact.js` is yours: vados doesn't change it again.\n",
+            ContactBackend::Custom => "It posts to the form service in `contact.endpoint`; where visitors land afterwards is set there, or with a redirect in `contact.hiddenFields`.\n",
+        });
+    }
+    text
+}
+
+fn write_readme(
+    dir: &Path,
+    site_title: &str,
+    hosting: Hosting,
+    contact: Option<&ContactConfig>,
+) -> io::Result<()> {
+    let deployment = deployment_section(hosting, contact);
     let contents = format!(
         "# {site_title}\n\
          \n\
@@ -534,19 +749,7 @@ fn write_readme(dir: &Path, site_title: &str) -> io::Result<()> {
          \n\
          `--check-links` fails the build when a page links to something that wasn't generated, naming the page and the target. Leave it out if you'd rather deploy anyway.\n\
          \n\
-         ## Deployment\n\
-         \n\
-         The generated site in `{DESTINATION_DIR}/` is plain files, so any static host can serve it.\n\
-         \n\
-         **Netlify:** connect the repository, and `netlify.toml` downloads `vados`, checks it against the release's checksum, and runs the Sass build and `generate`. It uses the vados version set as `VADOS_VERSION` in `netlify.toml`, the one that created this site; change it there to upgrade.\n\
-         \n\
-         **Cloudflare Pages:** build locally or in CI, then upload the result. Delete `netlify.toml` if you don't need it.\n\
-         \n\
-         ```\n\
-         npx wrangler login\n\
-         npx wrangler pages project create <project-name> --production-branch main\n\
-         npx wrangler pages deploy {DESTINATION_DIR} --project-name <project-name>\n\
-         ```\n"
+         {deployment}"
     );
     fs::write(dir.join("README.md"), contents)
 }
@@ -663,6 +866,117 @@ mod tests {
             favicon: None,
             site_url: None,
             socials: vec![],
+            hosting: Hosting::Netlify,
+            contact: None,
+        }
+    }
+
+    fn hosted(hosting: Hosting, contact: Option<InitContact>) -> ProjectBasics {
+        ProjectBasics {
+            site_url: Some(String::from("https://www.example.com")),
+            language: Some(String::from("nl")),
+            hosting,
+            contact,
+            ..basics("Mijn Site")
+        }
+    }
+
+    fn cloudflare_contact() -> InitContact {
+        InitContact {
+            to: Some(String::from("me@example.org")),
+            from: Some(String::from("contact@example.com")),
+            ..InitContact::default()
+        }
+    }
+
+    #[test]
+    fn cloudflare_with_a_contact_form_writes_the_worker_and_its_configuration() {
+        let dir = TestDir::new("cloudflare_contact");
+        let outcome = scaffold(
+            &dir.path,
+            hosted(Hosting::Cloudflare, Some(cloudflare_contact())),
+        )
+        .unwrap();
+        assert_eq!(outcome.contact_page.as_deref(), Some("/contact"));
+        assert!(!dir.path.join("netlify.toml").exists());
+        assert_eq!(
+            fs::read_to_string(dir.path.join(crate::contact::WORKER_PATH)).unwrap(),
+            crate::contact::WORKER_SOURCE
+        );
+        let wrangler = fs::read_to_string(dir.path.join("wrangler.jsonc")).unwrap();
+        assert!(wrangler.contains(r#""name": "mijn-site""#), "{wrangler}");
+        assert!(wrangler.contains(r#""compatibility_date": "20"#));
+        assert!(wrangler.contains(r#""directory": "./public""#));
+        assert!(wrangler.contains(r#""destination_address": "me@example.org""#));
+        let main = fs::read_to_string(dir.path.join(SOURCE_DIR).join("main.json")).unwrap();
+        assert!(main.contains(r#""backend": "cloudflare""#), "{main}");
+        let readme = fs::read_to_string(dir.path.join("README.md")).unwrap();
+        assert!(readme.contains("npx wrangler deploy"));
+        assert!(readme.contains("Email Routing"));
+        assert!(readme.contains("$5 a month"));
+        // What init writes, check accepts, apart from the Turnstile key that
+        // can only come later.
+        let report = crate::check::check(
+            dir.path.join(SOURCE_DIR).to_str().unwrap(),
+            dir.path.join(IMAGE_DIR).to_str().unwrap(),
+        );
+        let found: Vec<_> = report.findings.iter().map(|f| f.kind).collect();
+        assert_eq!(found, [crate::check::FindingKind::ContactWithoutTurnstile]);
+    }
+
+    #[test]
+    fn cloudflare_without_a_contact_form_only_serves_the_site() {
+        let dir = TestDir::new("cloudflare_plain");
+        scaffold(&dir.path, hosted(Hosting::Cloudflare, None)).unwrap();
+        let wrangler = fs::read_to_string(dir.path.join("wrangler.jsonc")).unwrap();
+        assert!(
+            wrangler.contains(r#""assets": { "directory": "./public" }"#),
+            "{wrangler}"
+        );
+        assert!(!wrangler.contains("main"));
+        assert!(!dir.path.join(crate::contact::WORKER_PATH).exists());
+    }
+
+    #[test]
+    fn netlify_and_elsewhere_contact_forms() {
+        let dir = TestDir::new("netlify_contact");
+        scaffold(
+            &dir.path,
+            hosted(Hosting::Netlify, Some(InitContact::default())),
+        )
+        .unwrap();
+        assert!(dir.path.join("netlify.toml").exists());
+        let readme = fs::read_to_string(dir.path.join("README.md")).unwrap();
+        assert!(readme.contains("form detection"));
+
+        let dir = TestDir::new("elsewhere_contact");
+        let contact = InitContact {
+            endpoint: Some(String::from("https://formspree.io/f/abc")),
+            ..InitContact::default()
+        };
+        scaffold(&dir.path, hosted(Hosting::Elsewhere, Some(contact))).unwrap();
+        assert!(!dir.path.join("netlify.toml").exists());
+        assert!(!dir.path.join("wrangler.jsonc").exists());
+        let main = fs::read_to_string(dir.path.join(SOURCE_DIR).join("main.json")).unwrap();
+        assert!(main.contains(r#""endpoint": "https://formspree.io/f/abc""#));
+    }
+
+    #[test]
+    fn a_contact_form_missing_what_its_backend_needs_writes_nothing() {
+        for (hosting, contact) in [
+            (Hosting::Elsewhere, InitContact::default()),
+            (
+                Hosting::Cloudflare,
+                InitContact {
+                    to: Some(String::from("a@b.nl")),
+                    ..InitContact::default()
+                },
+            ),
+        ] {
+            let dir = TestDir::new("contact_incomplete");
+            let error = scaffold(&dir.path, hosted(hosting, Some(contact))).unwrap_err();
+            assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+            assert!(!dir.path.join(SOURCE_DIR).join("main.json").exists());
         }
     }
 
@@ -686,12 +1000,15 @@ mod tests {
         fs::write(dir.path.join("netlify.toml"), "").unwrap();
         fs::write(dir.path.join("README.md"), "").unwrap();
         fs::create_dir_all(dir.path.join(SOURCE_DIR).join(STATIC_DIR)).unwrap();
+        fs::write(dir.path.join("wrangler.jsonc"), "").unwrap();
+        fs::create_dir_all(dir.path.join("worker")).unwrap();
+        fs::write(dir.path.join(crate::contact::WORKER_PATH), "").unwrap();
 
         let conflicts = detect_conflicts(&dir.path);
 
         assert_eq!(
             conflicts.len(),
-            9,
+            11,
             "expected every kind to conflict, got {:?}",
             conflicts
         );

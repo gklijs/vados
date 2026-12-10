@@ -96,6 +96,7 @@ pub(crate) fn unknown_keys(path: &Path, value: &Value) -> Vec<String> {
             inspect::<MainConfig>(value, "", &mut findings);
             inspect::<AuthorConfig>(&value["author"], "/author", &mut findings);
             inspect::<SearchConfig>(&value["search"], "/search", &mut findings);
+            inspect::<ContactConfig>(&value["contact"], "/contact", &mut findings);
             inspect::<SpareTile>(&value["spareTile"], "/spareTile", &mut findings);
             list::<SpareTileLink>(
                 &value["spareTile"]["links"],

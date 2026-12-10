@@ -5,6 +5,7 @@ mod bulma_modules;
 pub mod check;
 mod config_files;
 mod config_keys;
+pub mod contact;
 mod content;
 mod event;
 pub mod feed;

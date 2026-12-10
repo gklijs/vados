@@ -81,6 +81,8 @@ pub(crate) struct GenericContent {
     spare_tile: Option<SpareTile>,
     /// Whether the site publishes a search.
     search: bool,
+    /// The contact form, when the site publishes one.
+    contact: Option<crate::config_files::ContactConfig>,
 }
 
 /// The site icon as pages link it: where it was published, and its media
@@ -182,6 +184,7 @@ impl GenericContent {
                 .clone()
                 .filter(|s| !s.links.is_empty()),
             search: main_config.get_search().is_some(),
+            contact: main_config.get_contact().cloned(),
         })
     }
 }
@@ -304,6 +307,12 @@ impl ContentHelper<'_> {
             if !rendered.is_empty() {
                 main = main.replacen(&rendered, &marker, 1);
             }
+        }
+        // The form itself has no Markdown form; say where it is instead.
+        if generic.contact.as_ref().is_some_and(|c| {
+            c.page_path() == self.path && crate::contact::publishable_action(c).is_some()
+        }) {
+            main.push_str(&format!("<p>{}</p>", generic.ui.contact_markdown_note));
         }
         let page = self.get_page("", &main, generic);
         crate::markdown::render(

@@ -10,9 +10,20 @@
   compilation and stable release-notes/archive
   smoke checks pass. Host smoke confirms normal-release classification;
   static Linux builds remain tag-triggered CI checks.
-- [ ] Maintainer commit/push; verify full candidate CI before tagging `v0.6.0`.
-- [ ] Maintainer pushes stable tag; verify both musl archive jobs and the
-  published GitHub release, checksums and stable schema URLs.
+- [x] Maintainer pushed stable commit `c347570` and tag `v0.6.0`.
+  [CI](https://github.com/gklijs/vados/actions/runs/43616569655) and
+  [Audit](https://github.com/gklijs/vados/actions/runs/43616569557) passed.
+- [x] [Release workflow](https://github.com/gklijs/vados/actions/runs/43616569561)
+  passed; normal GitHub release published. Both downloaded archive checksums
+  and icon notices match; x86_64 binary reports 0.6.0. All four stable public
+  schema URLs resolve and match source.
+- [x] crates.io rejected the original overlong `static-site-generator` keyword.
+  Replaced it with `static-site` in `a763890`; all five keywords pass local
+  length/character checks and a registry-connected publish dry run passes.
+- [x] Metadata-fix [CI](https://github.com/gklijs/vados/actions/runs/43616723849)
+  and [Audit](https://github.com/gklijs/vados/actions/runs/43616723871) pass.
+  `cargo info vados@0.6.0 --registry crates-io` downloaded the published crate
+  and confirmed the corrected keywords. Stable release publication is complete.
 - The two sandbox-blocked downstream swamp_sites checks remain documented
   follow-ups; vados's own full suite and browser CI passed for the RC.
 - Release handoff and proposed PR text: `docs/release-0.6.0.md`.
@@ -90,8 +101,13 @@ and pushes remain with the maintainer.
    once configuration and installation details settle. Each earlier change
    still updates its own documentation.
 
-**#50 real Luma verification** is independent: do it whenever a suitable real
-event is available, including embed, registration button and CSP checks.
+6. **#93 contact form**, with Netlify, Cloudflare and custom-endpoint backends.
+   Land it in three focused steps: the form and `custom`, then `netlify`,
+   then `cloudflare` with `init`.
+
+**#50 real Luma verification**: done. The maintainer tested it against a real
+event (2026-12-09). The README's "not yet tried" note is removed; close #50
+once that change is committed.
 
 ## Decisions for #55
 
@@ -410,3 +426,185 @@ event is available, including embed, registration button and CSP checks.
   and 2,000 Markdown pages recorded in the prepared PR.
 - [ ] Maintainer commit and push, focused PR; full suite, browser and minimum
   Rust version checks in GitHub CI.
+
+## Decisions for #93
+
+Confirmed by the maintainer (2026-12-09): all three backends, Cloudflare
+included (needed for a real site); a fixed field list is enough; no privacy
+consent checkbox; `init` offers the form.
+
+- Follow the site-search pattern: `contact` in `main.json` publishes one form
+  on a fixed page, `/contact` by default (`page` changes it). A
+  `root/contact/page.json` of your own gives the title and text, with the form
+  below them; without one vados makes the page. One form per site.
+- `backend` (`netlify`, `cloudflare` or `custom`) is required, with no default:
+  a form posted to the wrong host just fails. `vados contact enable --backend
+  ...` and `contact disable` set it, like `search`.
+- Fields from a fixed list, in the order given: `name`, `firstName`,
+  `lastName`, `email`, `phone`, `subject`, `message`. Default `["name",
+  "email", "message"]`. The maintainer's reference form uses `["firstName",
+  "lastName", "email", "phone", "message"]`, which the README shows as its
+  example. Labels and the single submit button come from `UiText` in all five
+  languages. Dutch follows the reference form: Voornaam, Achternaam,
+  E-mailadres, Telefoon, Vraag of opmerking, button Versturen (plus Naam and
+  Onderwerp). `email` uses `type="email"` and `phone` `type="tel"`; `email` and
+  `message` are `required`; `autocomplete` is set for each (`name`,
+  `given-name`, `family-name`, `email`, `tel`). `check` warns when `name` is
+  combined with `firstName`/`lastName`.
+- The form is real HTML with `method="post"`. A honeypot field, hidden with
+  Bulma's `is-hidden` (also from screen readers), is always present for
+  `netlify` and `cloudflare`, and for `custom` only when `honeypotField` is set.
+- `successPage` (default `/contact/thanks` for `netlify` and `cloudflare`):
+  vados makes it, unlisted and noindex with localized thank-you text, unless the
+  site has its own page there.
+- `netlify`: form `name` (default `contact`), `data-netlify="true"`,
+  `netlify-honeypot="bot-field"` and the hidden `form-name` field; the success
+  page is the form's `action`. No script, no outside requests.
+- `custom`: `endpoint` (absolute `https://`) becomes the `action`. The
+  provider decides where the browser lands after the POST, so vados never
+  points the `action` at a local page. `honeypotField` is optional and names
+  the trap (Formspree `_gotcha`, FormSubmit `_honey`, Web3Forms `botcheck`).
+  `hiddenFields`, a name-to-value object, covers redirects and public access
+  keys (FormSubmit `_next`, Web3Forms `access_key`, `redirect`). Redirects
+  take a full URL, which also works for sites under a subpath such as GitHub
+  Pages project sites. `successPage` has no default here: when set, vados
+  makes that page so a provider redirect has somewhere to land, and the README
+  says to put its full URL in the provider's redirect field. Some providers
+  allow redirects only on paid plans and show their own confirmation page
+  otherwise. README examples for each; nothing secret belongs in
+  `hiddenFields`, since it ends up in public HTML.
+  (From a comment on #93, 2026-12-09, by someone who works on FormVoxo.)
+- `cloudflare` targets **Workers static assets**, not Pages Functions:
+  Pages Functions support only a subset of bindings, without `send_email` and
+  `ratelimits`, and Cloudflare now points new projects at Workers. The
+  maintainer's own Cloudflare site (proneurodiversiteit.nl) already runs as a
+  static-assets Worker. The README says how a Pages project can move.
+  - The form posts to `/api/contact` (`endpoint` can change the path). The
+    Worker runs only for that path (`assets.run_worker_first`); every other
+    request is served as a static file, as today.
+  - Turnstile: `turnstileSiteKey` in `main.json` (public). The widget script
+    from `challenges.cloudflare.com` loads only on the form page
+    (`ThirdPartyCodeOnlyWhereUsed`), in the site's language; the page says when
+    JavaScript is needed, like the search. The secret is a Worker secret
+    (`wrangler secret put TURNSTILE_SECRET_KEY`), never in vados config.
+  - The Worker accepts only `POST` with form data. It checks the honeypot,
+    rate-limits per client IP with a `ratelimits` binding (per location and
+    approximate, so a brake rather than a guarantee), verifies the Turnstile
+    token with Siteverify, accepts only the known field names, requires
+    `email` and `message`, caps lengths, then sends one plain-text email with
+    the `send_email` binding: to the binding's `destination_address`, from an
+    address on the site's domain, with `replyTo` set to the sender. Success
+    and failure both answer `303` to a page: `successPage`, or an error page
+    vados makes (`/contact/error`, unlisted and noindex, localized, with "try
+    again" text).
+  - No D1 storage: the email is the record. It can be added later if asked for.
+  - The Worker is TypeScript without dependencies (Wrangler bundles it),
+    embedded in the vados binary and written by `init` or `contact enable`.
+    vados never rewrites an existing Worker file or `wrangler.jsonc`; it
+    prints the lines to add instead.
+- `init` asks where the site will be hosted (Netlify, Cloudflare, elsewhere)
+  and whether to add a contact form. Netlify keeps today's `netlify.toml`.
+  Cloudflare writes a `wrangler.jsonc` like proneurodiversiteit.nl's
+  (`assets.directory`, `html_handling`, `not_found_handling: "404-page"`),
+  plus, with a contact form, `main`, `run_worker_first`, the `send_email` and
+  `ratelimits` bindings and the Worker file. Elsewhere writes neither. A
+  contact form on Netlify uses `netlify`, on Cloudflare `cloudflare`, and
+  elsewhere asks for a `custom` endpoint. The scaffolded README gets the setup
+  steps.
+- `check`: errors for a missing/invalid `backend`, keys used with the wrong
+  backend, a `custom` without a valid `endpoint`, a `cloudflare` without
+  `turnstileSiteKey`, an unknown or duplicate field and a `successPage` that
+  isn't a site path. Warnings when the form page is noindex or unlisted, when
+  `hiddenFields` holds a relative redirect URL, and for `cloudflare` when the
+  Worker file or a `wrangler.jsonc` naming it is missing next to the source.
+- The Markdown alternate and the search index leave the form out; the form
+  page's Markdown alternate says the form is on the HTML page.
+- Bulma: `form/tools` and `form/input-textarea` are already in the module list;
+  the "only for the site search" comment changes, and the existing test keeps
+  the list in step with the new template.
+- README: a "Contact form" section per backend; configuration reference rows
+  (checked by the existing test); Content-Security-Policy notes (`form-action
+  'self'`; for Cloudflare also `script-src`/`frame-src
+  https://challenges.cloudflare.com`; the endpoint's origin for `custom`);
+  enabling Netlify's form detection in its dashboard; for Cloudflare, Email
+  Routing with a verified destination address and the Turnstile widget setup.
+  Schema, `vados.allium`, CHANGELOG.
+
+## Cloudflare costs for #93
+
+- Checked in Cloudflare's docs on 2026-12-10: sending to verified destination
+  addresses is free on all plans, including Workers Free with only Email
+  Routing set up, and doesn't count toward the paid quota. Workers Paid
+  (from $5 a month) is only needed to send to arbitrary recipients, so a
+  contact form that mails the site owner works on the free plan.
+- The README's Cloudflare contact form section says so: the free plan is
+  enough, the destination address must be verified in Email Routing, and
+  Workers Paid starts at $5 a month for anyone who outgrows it. It adds the
+  date the pricing was checked, since prices change.
+- Still to confirm when implementing: that the `ratelimits` binding is
+  available on Workers Free; if it isn't, the README says so and the Worker
+  skips rate limiting when the binding is missing.
+
+## Progress for #93
+
+Implemented on branch `contact-form` (uncommitted), 2026-12-10.
+
+- [x] Plan drafted; scope, init and field decisions confirmed; Dutch labels
+  from the reference form; the custom-backend comment on #93 folded in.
+- [x] `ContactConfig` in `main.json` (`src/config_files.rs`), regenerated
+  schema, unknown-key inspection, configuration reference rows.
+- [x] `src/contact.rs`: form template (`templates/contact_form.html`), UiText
+  in en/nl/de/fr/es, vados-made form, thank-you and (Cloudflare) error pages,
+  main menu entry, Markdown-alternate note, Turnstile script on the form page
+  only.
+- [x] Netlify (`name`, `data-netlify`, `netlify-honeypot`, `form-name`),
+  Cloudflare (`/api/contact`, Turnstile widget) and custom (`endpoint`,
+  optional `honeypotField`, `hiddenFields`) markup. Integration tests read the
+  minified output for each backend.
+- [x] `check` findings in `src/check/contact.rs`; `--check-links` no longer
+  follows a posting form's `action`.
+- [x] `vados contact enable|disable` (`src/authoring/contact.rs`,
+  `src/cli/contact.rs`): keeps `$schema`, refuses unknown keys and invalid
+  input without writing, drops the old backend's settings on a switch, writes
+  the Worker once and prints the `wrangler.jsonc` settings when missing.
+- [x] Worker `assets/cloudflare/contact-worker.js` with 16 Node tests
+  (`tests/worker/contact.test.mjs`, stubbed bindings and Siteverify), added as
+  a step in the CI browser job.
+- [x] `init` asks for hosting (Netlify, Cloudflare, elsewhere) and a contact
+  form; writes `netlify.toml`, or `wrangler.jsonc` plus the Worker, or
+  neither; the scaffolded README covers deployment, the contact form setup
+  and Cloudflare costs. A scaffolded Cloudflare project passes `check` apart
+  from the Turnstile key that comes later.
+- [x] Browser checks: labels, required fields, honeypot out of the
+  accessibility tree, keyboard order, label contrast in both colour schemes,
+  an empty form not sent, a filled one posting to the thank-you page.
+- [x] README (Getting started, authoring commands, Contact form section,
+  Hosting, Bulma comment), CHANGELOG, `vados.allium` (`allium check`: no
+  errors, the same four warnings as before).
+- [x] Locally: formatting, Clippy with default and no default features
+  (`-D warnings`), the full test suite, `cargo +1.88.0 check --all-targets
+  --locked`, the Worker tests and all 974 browser checks (with the system
+  Chromium).
+- [ ] Maintainer commit and push, focused PR; CI.
+- [ ] Maintainer: one test submission through a `custom` provider; a draft
+  Netlify deploy with form detection on receives a submission;
+  proneurodiversiteit.nl (or a test Worker) sends a real email and redirects,
+  with Turnstile and the rate limit active.
+- [ ] Confirm the `ratelimits` binding is available on Workers Free (docs
+  search gave no answer); the Worker skips rate limiting without it.
+- [ ] Follow-up: a `contact` method in vados-swamp.
+
+Deviations from the decisions above:
+
+- The Worker is plain JavaScript with JSDoc types, not TypeScript: it needs no
+  build step, and the local Node has no TypeScript support.
+- Settings for another backend are warnings (they are ignored), not errors.
+  A missing or unknown `backend` or field fails reading `main.json` as a whole,
+  like any other enum, rather than having a finding of its own.
+- `turnstileSiteKey` is optional (a warning without it), so `init` can
+  scaffold before a widget exists; the Worker verifies tokens only when
+  `TURNSTILE_SECRET_KEY` is set.
+- The page vados makes for the form is unlisted, so it stays out of the
+  sitemap; the main menu entry links it and it isn't noindexed.
+- The init conflict check now also covers `wrangler.jsonc` and
+  `worker/contact.js`, whichever host is chosen.

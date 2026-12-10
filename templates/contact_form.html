@@ -1,0 +1,34 @@
+<section class="box p-2" id="contact">
+    {% if let Some(_) = turnstile_site_key %}
+    <noscript><p class="mb-4">{{ ui.contact_needs_script }}</p></noscript>
+    {% endif %}
+    <form id="contact-form" aria-label="{{ ui.contact_title }}" action="{{ action }}" method="post"{% for (name, value) in form_attributes %} {{ name }}="{{ value }}"{% endfor %}>
+        {% for (name, value) in hidden_fields %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
+        {% if let Some(h) = honeypot %}
+        {# Hidden from everyone, screen readers included; only bots fill it in. #}
+        <p class="is-hidden"><label>{{ ui.contact_honeypot }} <input name="{{ h }}" tabindex="-1" autocomplete="off"></label></p>
+        {% endif %}
+        {% for field in fields %}
+        <div class="field">
+            <label class="label" for="contact-{{ field.key }}">{{ field.label }}{% if !field.required %} <span class="has-text-weight-normal">{{ ui.contact_optional }}</span>{% endif %}</label>
+            <div class="control">
+                {% if field.multiline %}
+                <textarea class="textarea" id="contact-{{ field.key }}" name="{{ field.key }}" rows="6"{% if field.required %} required{% endif %}></textarea>
+                {% else %}
+                <input class="input" id="contact-{{ field.key }}" name="{{ field.key }}" type="{{ field.input_type }}" autocomplete="{{ field.autocomplete }}"{% if field.required %} required{% endif %}>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% if let Some(key) = turnstile_site_key %}
+        <div class="cf-turnstile mb-4" data-sitekey="{{ key }}" data-language="{{ language }}"></div>
+        {% endif %}
+        <div class="field">
+            <div class="control">
+                <button class="button is-primary" type="submit">{{ ui.contact_submit }}</button>
+            </div>
+        </div>
+    </form>
+</section>

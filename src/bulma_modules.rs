@@ -71,7 +71,7 @@ const MODULES: &[(&str, &[&str])] = &[
         &["title", "subtitle", "is-1", "is-3", "is-4", "is-5"],
     ),
     ("form/shared", &[]),
-    ("form/input-textarea", &["input"]),
+    ("form/input-textarea", &["input", "textarea"]),
     (
         "form/tools",
         &["field", "label", "control", "has-addons", "is-expanded"],
@@ -106,7 +106,10 @@ const MODULES: &[(&str, &[&str])] = &[
             "mb-0", "mb-1", "mb-2", "mb-4", "ml-0", "mt-4", "m-0", "p-1", "p-2",
         ],
     ),
-    ("helpers/typography", &["is-size-5", "is-size-7"]),
+    (
+        "helpers/typography",
+        &["is-size-5", "is-size-7", "has-text-weight-normal"],
+    ),
     (
         "helpers/visibility",
         &[
@@ -136,6 +139,7 @@ const OWN_CLASSES: &[&str] = &[
     "nav-more",
     "is-enhanced",
     "luma-checkout--button",
+    "cf-turnstile",
 ];
 
 /// Every class in a template's `class="..."` attributes, whichever branch of

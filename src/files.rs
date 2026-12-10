@@ -7,6 +7,17 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use walkdir::WalkDir;
 
+/// The directory the site's build files (`package.json`, `sass/`,
+/// `wrangler.jsonc`) are in: the source directory's parent, or the working
+/// directory when that has none.
+pub(crate) fn project_dir(source: &str) -> PathBuf {
+    Path::new(source)
+        .canonicalize()
+        .ok()
+        .and_then(|source| source.parent().map(Path::to_path_buf))
+        .unwrap_or_default()
+}
+
 /// Relative paths owned by the last completed run. Keep this alongside the
 /// output so moving or deleting the destination also moves or clears its state.
 const MANIFEST: &str = ".vados-manifest.json";

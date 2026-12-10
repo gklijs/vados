@@ -47,6 +47,126 @@
       ],
       "type": "string"
     },
+    "ContactBackend": {
+      "description": "Where a contact form sends what visitors fill in.",
+      "oneOf": [
+        {
+          "const": "netlify",
+          "description": "Netlify Forms: Netlify collects submissions and can email them.",
+          "type": "string"
+        },
+        {
+          "const": "cloudflare",
+          "description": "A Cloudflare Worker next to the site's static files, which emails each submission; `vados init` and `vados contact enable` write it.",
+          "type": "string"
+        },
+        {
+          "const": "custom",
+          "description": "A form service or endpoint of your own, given as `endpoint`.",
+          "type": "string"
+        }
+      ]
+    },
+    "ContactConfig": {
+      "additionalProperties": false,
+      "description": "A contact form: where it is published and where it sends.",
+      "properties": {
+        "backend": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ContactBackend"
+            }
+          ],
+          "description": "Where submissions go: `netlify`, `cloudflare` or `custom`."
+        },
+        "endpoint": {
+          "description": "`custom`: the form service's full `https://` address (required). `cloudflare`: the path the Worker answers; `/api/contact` when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields": {
+          "description": "The fields, in this order: `name`, `firstName`, `lastName`, `email`, `phone`, `subject`, `message`. `[\"name\", \"email\", \"message\"]` when absent. `email` and `message` are required.",
+          "items": {
+            "$ref": "#/definitions/ContactField"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "hiddenFields": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "`custom` only: hidden fields sent with every submission, such as a redirect address or a public access key. They end up in the page's HTML, so nothing secret belongs here.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "honeypotField": {
+          "description": "`custom` only: the name of a hidden field that people leave empty and spam bots fill in, as your form service expects it (`_gotcha`, `_honey`, `botcheck`). No such field when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "menu": {
+          "description": "Whether the main menu gets an entry for the form's page. On when absent.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "`netlify` only: the form's name in Netlify's dashboard; `contact` when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "description": "The page that shows the form; `/contact` when absent. A page of your own there gives the title and text above the form.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "successPage": {
+          "description": "The page visitors see after sending; vados makes it when the site has none there. `page` + `/thanks` when absent, except for `custom`, where the form service decides.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "turnstileSiteKey": {
+          "description": "`cloudflare` only: the site key of a Cloudflare Turnstile widget, which the Worker checks with its secret key. No widget when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "backend"
+      ],
+      "type": "object"
+    },
+    "ContactField": {
+      "description": "One field of a contact form. Its label comes in the site's language.",
+      "enum": [
+        "name",
+        "firstName",
+        "lastName",
+        "email",
+        "phone",
+        "subject",
+        "message"
+      ],
+      "type": "string"
+    },
     "NavbarTheme": {
       "description": "The Bulma theme on the navbar: `light` or `dark`.",
       "enum": [
@@ -207,6 +327,17 @@
         }
       ],
       "description": "Pins every page to Bulma's light or dark theme. Without it, pages follow the reader's colour-scheme preference."
+    },
+    "contact": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ContactConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Publishes a contact form, at `/contact` unless `page` says otherwise."
     },
     "cssFiles": {
       "default": [],

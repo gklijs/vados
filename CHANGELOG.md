@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added
+
+- Contact forms (#93): `contact` in `main.json` publishes a real HTML form at `/contact`, with fields from a fixed
+  list (`name`, `firstName`, `lastName`, `email`, `phone`, `subject`, `message`) labelled in the site's language, a
+  honeypot, a main menu entry and a thank-you page. Three backends: Netlify Forms; a Cloudflare Worker next to the
+  site's static files that checks Turnstile, rate-limits by IP and emails each message; or a form service of your own,
+  with its honeypot field and hidden fields. `vados contact enable` and `disable` set it up, `check` reports what
+  doesn't fit, and `vados init` asks where the site is hosted (writing `netlify.toml` or a `wrangler.jsonc` for a
+  Cloudflare Worker) and whether to add a contact form.
+
+### Changed
+
+- `--check-links` no longer follows the `action` of a form that posts.
+- `vados init` also refuses to run when `wrangler.jsonc` or `worker/contact.js` already exists.
+
 ## 0.6.0 - 2026-11-14
 
 ### Added

@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use crate::files::project_dir;
 
 /// Whether a stylesheet link names Bulma before 1.0, as a CDN link carries
 /// it (`bulma@0.9.4`, `bulma@~0.9`, `bulma/0.9.4`). Only the version right
@@ -33,17 +33,6 @@ pub(super) fn outdated_bulma_dependency(source: &str) -> Option<(String, String)
         }
     }
     None
-}
-
-/// The directory the site's build files (`package.json`, `sass/`) are in:
-/// the source directory's parent, or the working directory when that has
-/// none.
-pub(super) fn project_dir(source: &str) -> PathBuf {
-    Path::new(source)
-        .canonicalize()
-        .ok()
-        .and_then(|source| source.parent().map(Path::to_path_buf))
-        .unwrap_or_default()
 }
 
 /// The first line of the project's `sass/main.scss` that loads Bulma with

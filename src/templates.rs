@@ -71,6 +71,31 @@ pub(crate) struct LinkPreviewImage {
     pub(crate) alt: String,
 }
 
+/// One field of a contact form as the page shows it.
+pub(crate) struct ContactFieldView {
+    pub(crate) key: &'static str,
+    pub(crate) label: &'static str,
+    pub(crate) required: bool,
+    pub(crate) multiline: bool,
+    pub(crate) input_type: &'static str,
+    pub(crate) autocomplete: &'static str,
+}
+
+#[derive(Template)]
+#[template(path = "contact_form.html")]
+pub(crate) struct ContactFormTemplate<'a> {
+    pub(crate) ui: &'a UiText,
+    pub(crate) action: String,
+    /// What the backend needs on the `<form>` itself, such as Netlify's.
+    pub(crate) form_attributes: Vec<(&'static str, String)>,
+    pub(crate) hidden_fields: Vec<(String, String)>,
+    pub(crate) honeypot: Option<&'a str>,
+    pub(crate) fields: Vec<ContactFieldView>,
+    pub(crate) turnstile_site_key: Option<&'a str>,
+    /// The widget's language: the site's primary language subtag.
+    pub(crate) language: String,
+}
+
 /// One Luma event as the page shows it, its Luma addresses already built.
 pub(crate) struct LumaEventView<'a> {
     pub(crate) event_id: &'a str,
