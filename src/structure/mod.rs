@@ -22,7 +22,7 @@ pub use social::{
     canonical_brand_color, canonical_icon, canonical_label, classify_social_provider,
     normalize_brand_color, RecognizedSocialProvider, SocialItem, SocialProviderKind,
 };
-pub(crate) use social::{is_recognized_social_provider, resolve_metadata};
+pub(crate) use social::{is_recognized_social_provider, is_site_path_link, resolve_metadata};
 
 /// The path one level up from `path`, or `None` for the root itself. Public
 /// (rather than crate-private) because the content-authoring commands need

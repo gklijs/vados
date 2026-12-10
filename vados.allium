@@ -1162,6 +1162,8 @@ entity MenuLink {
 }
 
 -- A link to the maintainer's presence on another site, rendered site-wide.
+-- It can also point at a page of the site itself, such as its contact form;
+-- see SocialLinksOnTheSiteStayOnIt.
 entity SocialLink {
     run: GenerationRun
     position: Integer
@@ -4307,6 +4309,13 @@ surface PublishedPage {
         -- without a Luma event make no request to Luma at all. Likewise
         -- Turnstile's script is loaded only by a Cloudflare contact form's
         -- page, and only with a site key.
+
+    @guarantee SocialLinksOnTheSiteStayOnIt
+        -- A social link whose url is a path on the site opens in the same
+        -- tab, without rel="me", and isn't named among the author's other
+        -- profiles in structured data: it is the site's own page, not a
+        -- profile elsewhere. check reports one matching no page as an
+        -- unresolved_menu_link.
 
     @guarantee ContactFormIsPlainHtml
         -- The contact form is HTML that posts without any script of vados's

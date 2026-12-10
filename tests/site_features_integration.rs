@@ -1205,3 +1205,36 @@ fn an_unusable_custom_endpoint_is_an_error_and_leaves_the_form_off() {
         .any(|w| w.message.contains("no usable endpoint")));
     assert!(!site.published("contact.html").contains("<form"));
 }
+
+#[test]
+fn a_social_link_to_a_page_of_the_site_stays_on_it_and_is_no_profile() {
+    let site = Site::new(r#","contact":{"backend":"netlify"}"#);
+    site.write(
+        "menu.json",
+        r#"{"mainMenu":[],"socials":[{"url":"https://github.com/someone"},{"url":"/contact","icon":"email","color":"000000","label":"Contactformulier"}]}"#,
+    );
+    assert_eq!(kinds(&site.check()), vec![]);
+    site.generate();
+    let home = site.published("index.html");
+    let to_contact: Vec<&str> = home
+        .split("<a ")
+        .filter(|a| a.contains(r#"href="/contact""#) && a.contains("Contactformulier"))
+        .collect();
+    assert!(!to_contact.is_empty(), "{home}");
+    for link in to_contact {
+        let tag = link.split('>').next().unwrap();
+        assert!(!tag.contains("target=") && !tag.contains("rel="), "{tag}");
+    }
+    assert!(home.contains(r#"href="https://github.com/someone" target="_blank" rel="me noopener""#));
+    let same_as = home.split("\"sameAs\"").nth(1).unwrap_or_default();
+    let same_as = same_as.split(']').next().unwrap_or_default();
+    assert!(same_as.contains("github.com/someone"), "{same_as}");
+    assert!(!same_as.contains("/contact"), "{same_as}");
+    site.assert_links_are_fine();
+
+    site.write(
+        "menu.json",
+        r#"{"mainMenu":[],"socials":[{"url":"/kontakt","icon":"email","color":"000000","label":"Contact"}]}"#,
+    );
+    assert!(kinds(&site.check()).contains(&FindingKind::UnresolvedMenuLink));
+}

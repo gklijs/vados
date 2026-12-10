@@ -71,7 +71,8 @@ pub(crate) struct GenericContent {
     default_image: Option<String>,
     author_name: String,
     author_url: Option<String>,
-    /// The social links' URLs: the site owner's own profiles elsewhere.
+    /// The social links' URLs: the site owner's own profiles elsewhere, so
+    /// not the links to pages of the site itself.
     social_urls: Vec<String>,
     fediverse_creator: Option<String>,
     options: MarkdownOptions,
@@ -171,7 +172,12 @@ impl GenericContent {
             default_image: main_config.default_image.clone(),
             author_name: main_config.get_author_name().to_string(),
             author_url: main_config.author.as_ref().and_then(|a| a.url.clone()),
-            social_urls: menu_config.socials.iter().map(|s| s.url.clone()).collect(),
+            social_urls: menu_config
+                .socials
+                .iter()
+                .map(|s| s.url.clone())
+                .filter(|url| !crate::structure::is_site_path_link(url))
+                .collect(),
             fediverse_creator: fediverse_creator(main_config, menu_config),
             options: MarkdownOptions {
                 highlight: publish_highlight_stylesheet(destination, main_config)?,

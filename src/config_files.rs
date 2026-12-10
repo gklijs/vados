@@ -1033,8 +1033,9 @@ pub(crate) const HEX_COLOR_PATTERN: &str =
 #[cfg_attr(test, schemars(deny_unknown_fields))]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RawSocialItem {
-    /// The profile address or mailto: email link. Common providers are recognised
-    /// by host (with or without www.); see the README for the supported list.
+    /// The profile address or mailto: email link, or a page of the site
+    /// itself such as `/contact`. Common providers are recognised by host
+    /// (with or without www.); see the README for the supported list.
     pub(crate) url: String,
     /// A bundled icon name (Material Design Icons plus extra social logos). Required for a site vados doesn't
     /// recognise.

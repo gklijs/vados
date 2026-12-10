@@ -1,5 +1,20 @@
 # Open issue implementation plan
 
+## 0.7.0 release
+
+- [x] Social links to the site's own pages (for the contact form's envelope)
+  on branch `internal-social-links`, with the release: version `0.7.0`,
+  changelog section with a short rc.1 entry.
+- [x] Formatting, Clippy (both feature sets), full suite, 1.88.0 check,
+  974 browser checks, release archive steps with the host binary,
+  release-notes extraction and `cargo publish --dry-run` pass locally.
+- [ ] Maintainer commit, push, PR and CI; tag `v0.7.0`; release workflow.
+- [ ] Downloaded archives, checksums, notices; `v0.7.0` schema URLs.
+- [ ] `cargo publish --locked`; confirm with `cargo info`.
+- [ ] proneurodiversiteit.nl on 0.7.0, once the release is published and the
+  site's `main` (`eb2bd4e`) is pulled locally.
+- Handoff, PR text and release sequence: `docs/release-0.7.0.md`.
+
 ## 0.7.0-rc.1 preparation
 
 - [x] Set the package and lockfile version to `0.7.0-rc.1`; dated the
@@ -7,13 +22,38 @@
 - [x] Formatting, Clippy (both feature sets), full suite, 1.88.0 check, the
   release workflow's packaging and archive steps with the host binary, and
   the source package build pass locally.
-- [ ] Maintainer commit, push, PR and CI; tag `v0.7.0-rc.1`; release workflow.
-- [ ] Downloaded archives, checksums, notices and tagged schema URLs.
-- [ ] Publish `0.7.0-rc.1` to crates.io by hand after the release workflow
-  passes, so crates.io's own checks run before 0.7.0. `cargo publish
-  --dry-run --locked` on `a177b1c` passed (104 files, 1.1 MiB compressed).
+- [x] Merged as `a177b1c`; tag `v0.7.0-rc.1` on `971a287`; CI, Audit and the
+  release workflow passed and the GitHub prerelease has both Linux archives.
+- [x] Tagged schema URLs resolve and match source. The downloaded
+  archives are checked for 0.7.0 instead.
+- [x] Not published to crates.io (`cargo publish --dry-run --locked` on
+  `a177b1c` passed); 0.7.0 is published instead.
 - [ ] proneurodiversiteit.nl contact form on Cloudflare with the released
   candidate: real email, thank-you and error pages, Turnstile, rate limit.
+  - [x] Branch `contact-form` in `vados_pro_neurodiversity`: `build.sh` pins
+    `0.7.0-rc.1` (builds with the downloaded static binary, no warnings),
+    `contact` in `main.json` with the reference form's fields and the
+    Turnstile site key, Worker settings in `wrangler.jsonc`, README section.
+    Wrangler dry run bundles the Worker with all bindings.
+  - [x] Cloudflare (2026-12-10, via the API with the maintainer's approval):
+    Email Routing on, SPF `v=spf1 include:_spf.mx.cloudflare.net -all`,
+    destination RoodGroenNeurodiversiteit@protonmail.com added, Turnstile
+    widget created, `TURNSTILE_SECRET_KEY` set on the Worker.
+  - [x] Destination address verified by the mailbox owner (14:24 UTC).
+  - [x] Checked before deploying with `wrangler dev` (local bindings,
+    Turnstile test keys): form, 405 on GET, honeypot, valid and empty
+    submissions, rate limit after five, Turnstile failures, Dutch pages.
+  - [x] Site: Dutch email labels in its `worker/contact.js`; the Protonmail
+    address removed from the footer and home page in favour of links to the
+    form; the envelope social link now points at `/contact`.
+  - [x] vados branch `internal-social-links`: a social link to a site path
+    opens in the same tab without `rel="me"`, stays out of `sameAs`, and is
+    checked against the pages. Full suite, Clippy, fmt and 974 browser checks
+    pass. No rc.2 for it: it goes into 0.7.0, and the site deploys on rc.1
+    meanwhile, where the envelope opens in a new tab and `sameAs` lists
+    `/contact`.
+  - [x] Maintainer merged the site branch (deploy `eb2bd4e`); a real message
+    arrived as intended. The live Worker has the `ratelimit` binding.
 - Handoff, PR text and release sequence: `docs/release-0.7.0-rc.1.md`.
 
 ## Dependency updates (2026-12-10)
