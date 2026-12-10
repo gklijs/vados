@@ -1,5 +1,27 @@
 # Open issue implementation plan
 
+## Dependency updates (2026-12-10)
+
+Branch `update-dependencies`, before the next release; replaces Dependabot
+PRs #85, #89, #90, #91 and #92.
+
+- [x] `cargo update`, plus majors: jiff 1.1 (`Zoned` renamed to
+  `ZonedDateTime`, `to_zoned` to `to_zoned_datetime`), minifier 0.5 (default
+  features off: its `clap` feature is only for its own binary), walkdir 3,
+  jsonschema 0.65 (tests only). No dependency is behind its latest version.
+  walkdir 2 (via syntect) and syn 2 remain as transitive duplicates.
+- [x] Browser tests: mermaid 12.4.1, playwright-core 1.65.2, sass 1.109.0;
+  `npm audit fix` raised mermaid's DOMPurify to 3.5.1 (high-severity
+  advisory, test-only). The default `mermaidScript` follows to 12.4.1 (checked
+  on jsDelivr); init's `package.json` asks for sass `^1.109.0`.
+- [x] GitHub Actions already on their latest major versions.
+- [x] The `vados_bass` fixture and proneurodiversiteit.nl generate
+  byte-identical output with `main` and with this branch (release builds).
+- [x] Locally: formatting, Clippy (default and no default features), full
+  suite, `cargo +1.88.0 check --all-targets --locked`, `cargo deny check
+  advisories licenses`, 16 Worker tests and 974 browser checks.
+- [ ] Maintainer commit and push, PR; CI. Close the five Dependabot PRs.
+
 ## 0.6.0 stable release
 
 - [x] Promote the validated RC to `0.6.0` in Cargo.toml, Cargo.lock and the
@@ -585,7 +607,8 @@ Implemented on branch `contact-form` (uncommitted), 2026-12-10.
   (`-D warnings`), the full test suite, `cargo +1.88.0 check --all-targets
   --locked`, the Worker tests and all 974 browser checks (with the system
   Chromium).
-- [ ] Maintainer commit and push, focused PR; CI.
+- [x] [PR #94](https://github.com/gklijs/vados/pull/94) merged as `5202606`;
+  build, browser (with the Worker tests) and minimum-Rust-version checks passed in CI.
 - [ ] Maintainer: one test submission through a `custom` provider; a draft
   Netlify deploy with form detection on receives a submission;
   proneurodiversiteit.nl (or a test Worker) sends a real email and redirects,

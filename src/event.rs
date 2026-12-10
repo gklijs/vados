@@ -13,7 +13,7 @@ use crate::structure::{Item, Structure};
 use crate::ui_text::UiText;
 use jiff::civil::DateTime;
 use jiff::tz::TimeZone;
-use jiff::{Timestamp, Zoned};
+use jiff::{Timestamp, ZonedDateTime};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
@@ -161,7 +161,7 @@ fn read_moment(field: &str, text: &str, zone: Option<&TimeZone>) -> Result<Times
         .unwrap_or(text)
         .parse()
         .map_err(|_| format!("{field} `{text}` could not be read as a date and time"))?;
-    if moment.to_zoned(zone.clone()).datetime() != wall {
+    if moment.to_zoned_datetime(zone.clone()).datetime() != wall {
         return Err(format!(
             "{field} `{text}` is not a time that {} shows at that moment: check the UTC offset for that date",
             zone.iana_name().unwrap_or("the event's time zone")
@@ -239,8 +239,8 @@ fn known(value: &Option<String>) -> Option<&str> {
 }
 
 impl Event {
-    fn zoned(&self, moment: Timestamp) -> Zoned {
-        moment.to_zoned(self.time_zone.clone())
+    fn zoned(&self, moment: Timestamp) -> ZonedDateTime {
+        moment.to_zoned_datetime(self.time_zone.clone())
     }
 
     /// When the event is over, as far as anyone knows: its end, or its start.
@@ -248,7 +248,7 @@ impl Event {
         self.end.unwrap_or(self.start)
     }
 
-    fn written_date(&self, moment: &Zoned, ui: &UiText) -> String {
+    fn written_date(&self, moment: &ZonedDateTime, ui: &UiText) -> String {
         moment
             .strftime("%Y-%m-%d")
             .to_string()

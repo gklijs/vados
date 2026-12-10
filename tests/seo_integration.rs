@@ -594,7 +594,7 @@ fn mermaid_is_loaded_only_where_displayed_and_feeds_keep_source() {
     );
     // The production HTML minifier must preserve line-based diagram syntax.
     assert!(post.contains("flowchart LR\n    accTitle: Publishing\n    accDescr: Markdown becomes a site\n    Markdown --&gt; vados --&gt; Site\n"), "{post}");
-    assert!(post.contains("data-mermaid-script=\"https://cdn.jsdelivr.net/npm/mermaid@12.3.0/"));
+    assert!(post.contains("data-mermaid-script=\"https://cdn.jsdelivr.net/npm/mermaid@12.4.1/"));
     assert!(post.contains("src=\"/js/vados-mermaid.js\""));
     assert!(!site.published("index.html").contains("data-mermaid-script"));
     assert!(!site.published("blog.html").contains("data-mermaid-script"));

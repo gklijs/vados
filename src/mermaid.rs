@@ -3,7 +3,7 @@ use crate::content::escape_html;
 use pulldown_cmark::{CodeBlockKind, CowStr, Event, Tag, TagEnd};
 
 pub(crate) const DEFAULT_SCRIPT: &str =
-    "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs";
+    "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs";
 pub(crate) const LOADER_PATH: &str = "/js/vados-mermaid.js";
 pub(crate) const MARKER: &str = "<div class=\"vados-mermaid\">";
 
