@@ -1,5 +1,18 @@
 # Open issue implementation plan
 
+## 0.7.0-rc.1 preparation
+
+- [x] Set the package and lockfile version to `0.7.0-rc.1`; dated the
+  changelog section, leaving `Unreleased` empty. No other code changes.
+- [x] Formatting, Clippy (both feature sets), full suite, 1.88.0 check, the
+  release workflow's packaging and archive steps with the host binary, and
+  the source package build pass locally.
+- [ ] Maintainer commit, push, PR and CI; tag `v0.7.0-rc.1`; release workflow.
+- [ ] Downloaded archives, checksums, notices and tagged schema URLs.
+- [ ] proneurodiversiteit.nl contact form on Cloudflare with the released
+  candidate: real email, thank-you and error pages, Turnstile, rate limit.
+- Handoff, PR text and release sequence: `docs/release-0.7.0-rc.1.md`.
+
 ## Dependency updates (2026-12-10)
 
 Branch `update-dependencies`, before the next release; replaces Dependabot
@@ -20,7 +33,9 @@ PRs #85, #89, #90, #91 and #92.
 - [x] Locally: formatting, Clippy (default and no default features), full
   suite, `cargo +1.88.0 check --all-targets --locked`, `cargo deny check
   advisories licenses`, 16 Worker tests and 974 browser checks.
-- [ ] Maintainer commit and push, PR; CI. Close the five Dependabot PRs.
+- [x] [PR #95](https://github.com/gklijs/vados/pull/95) merged as `a0e646b`; build,
+  browser, minimum Rust version and cargo-deny passed in CI.
+- [ ] Close the five Dependabot PRs.
 
 ## 0.6.0 stable release
 
