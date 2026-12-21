@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added
+
+- An organization as the site's author (#98): `"type": "organization"` in `main.json`'s `author` describes it as an
+  `Organization` instead of a `Person` in structured data, with an optional `logo` (an image reference) and
+  `parentOrganization`. `check` warns about a logo that matches no image, and about either setting on a person.
+- More event details for Google's event rich results (#100), all optional: `address` in parts (`street`,
+  `postalCode`, `locality`, `region`, `country`) as a `PostalAddress`, `price` and `currency`, `availability`,
+  `validFrom`, `performers` (shown under "With") and `organiserUrl`. A text `address` keeps working, and `cost` stays
+  what readers see. `page set-event` takes them all, and `check` warns about a price without a currency or a currency
+  without a price, and about a `validFrom` after the start. The event's offer is published whenever one of these or a
+  registration link is given, with the page as its URL when there is no registration link.
+
+### Changed
+
+- `og:locale` is now `language_TERRITORY`, as Open Graph defines it (#99): the region in `language` when it has one
+  (`nl-BE` gives `nl_BE`), or else the territory the language is usually published from (`nl` gives `nl_NL`, `en`
+  gives `en_US`). For a language vados has no territory for, pages leave `og:locale` out and `check` warns,
+  suggesting a region. `<html lang>` is unchanged.
+
 ## 0.7.0 - 2026-12-10
 
 ### Added

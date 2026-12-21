@@ -3,18 +3,21 @@
 use super::tiles::{in_reading_order, latest_tiles};
 use super::{get_content, GenericContent, MarkdownOptions, PageHelper, AGENDA_SCRIPT_HREF};
 use crate::bulma::ImageType;
+use crate::config_files::AuthorType;
 use crate::event::{agenda_calendar_href, event_calendar_href};
 use crate::feed::{feed_href, feed_title, page_url};
 use crate::highlight::{self, HIGHLIGHTED_MARKER};
 use crate::luma::BUTTON_SCRIPT_URL;
 use crate::search::{SEARCH_INDEX_HREF, SEARCH_PATH, SEARCH_SCRIPT_HREF};
 use crate::structure::{Item, Structure};
-use crate::structured_data::{structured_data, PageFacts, SiteFacts};
+use crate::structured_data::{
+    structured_data, Logo, OrganizationFacts, PageFacts, ParentFacts, SiteFacts,
+};
 use crate::templates::{
     AgendaEntry, AgendaTemplate, ContentTemplate, DisplayDate, EventDetailsTemplate, FeedLink,
     LinkPreview, LinkPreviewImage, LumaEventView, LumaEventsTemplate, PageTemplate, SearchTemplate,
 };
-use crate::ui_text::UiText;
+use crate::ui_text::{og_locale, UiText};
 use askama::Template;
 
 pub(super) fn get_main_content(
@@ -211,6 +214,7 @@ pub(super) fn get_page(
             site_url: generic_content.site_url.as_deref(),
             author_name: &generic_content.author_name,
             author_url: generic_content.author_url.as_deref(),
+            organization: organization_facts(generic_content, structure),
             same_as: generic_content
                 .social_urls
                 .iter()
@@ -301,11 +305,40 @@ fn link_preview(
         } else {
             "website"
         },
-        locale: generic_content.language.replace('-', "_"),
+        locale: og_locale(&generic_content.language),
         published_time: item.date.map(|d| d.to_rfc3339()),
         url: site_url.map(|u| page_url(u, path)),
         image,
     }
+}
+
+/// What structured data says about an organization behind the site, or
+/// `None` when the author is a person. The logo needs the site URL, since
+/// structured data names it in full.
+fn organization_facts<'a>(
+    generic_content: &'a GenericContent,
+    structure: &Structure,
+) -> Option<OrganizationFacts<'a>> {
+    let author = generic_content
+        .author
+        .as_ref()
+        .filter(|a| a.author_type == Some(AuthorType::Organization))?;
+    let logo = author.logo.as_deref().and_then(|reference| {
+        let site_url = generic_content.site_url.as_deref()?;
+        let image = structure.get_image(reference)?;
+        Some(Logo {
+            url: format!("{site_url}{}", image.src),
+            width: image.src_width,
+            height: image.src_height,
+        })
+    });
+    Some(OrganizationFacts {
+        logo,
+        parent: author.parent_organization.as_ref().map(|p| ParentFacts {
+            name: p.name.trim(),
+            url: p.url.as_deref().map(str::trim).filter(|u| !u.is_empty()),
+        }),
+    })
 }
 
 /// A page's `<title>`: its own title followed by the site's, so browser tabs

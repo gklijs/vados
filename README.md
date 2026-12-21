@@ -183,9 +183,10 @@ fails fast with a clear message instead of hanging.
   `main.json` has no `siteUrl` yet, `--site-url https://example.com` is required (or asked for) and written there.
   `--from`, `--depth`, `--include-unlisted` and `--summaries-only` choose its entries.
 - **`vados page set-event --source root --path /agenda/jam --start 2026-11-05T14:00:00+01:00 --time-zone Europe/Amsterdam`**
-  -- makes a page an event; see [Events](#events). Takes `--end`, `--attendance`, `--status`, `--venue`, `--address`,
-  `--organiser`, `--cost`, `--registration-url` and `--virtual-url`, and replaces any event the page has. An invalid
-  event is refused. Changing an event raises its calendar `sequence`, unless `--sequence` sets it.
+  -- makes a page an event; see [Events](#events). Takes `--end`, `--attendance`, `--status`, `--venue`, `--address`
+  (or its parts: `--street`, `--postal-code`, `--locality`, `--region`, `--country`), `--organiser`,
+  `--organiser-url`, `--performer` (repeated), `--cost`, `--price`, `--currency`, `--availability`, `--valid-from`,
+  `--registration-url` and `--virtual-url`, and replaces any event the page has. An invalid event is refused. Changing an event raises its calendar `sequence`, unless `--sequence` sets it.
 - **`vados page enable-agenda --source root --path /agenda`** -- lists events on a page. `--from`, `--depth` and
   `--include-unlisted` choose which.
 - **`vados page set-noindex --source root --path /check-your-email`** -- keeps a page out of search results and the
@@ -265,7 +266,12 @@ and block authoring rewrites that would lose them.
 | --- | --- | --- | --- |
 | `$schema` | string | Absent | The JSON Schema this file follows, so editors can complete and check it. vados itself ignores it. [Details](#editor-support). |
 | `author` | object | Site title | Who writes the site, named in structured data and feeds. The site title when absent. [Details](#search-engines-and-browser-tabs). |
+| `author.logo` | string | Absent | An organization's logo, as an image reference such as `/logo`, at least 112×112 pixels. [Details](#search-engines-and-browser-tabs). |
 | `author.name` | string | Required | The author's name. [Details](#search-engines-and-browser-tabs). |
+| `author.parentOrganization` | object | Absent | The larger organization this one is part of, such as a party for one of its networks. [Details](#search-engines-and-browser-tabs). |
+| `author.parentOrganization.name` | string | Required | Its name. [Details](#search-engines-and-browser-tabs). |
+| `author.parentOrganization.url` | string | Absent | Its website. [Details](#search-engines-and-browser-tabs). |
+| `author.type` | `person`, `organization` | `person` | Whether a person or an organization (a club, network, association or company) runs the site. [Details](#search-engines-and-browser-tabs). |
 | `author.url` | string | Absent | The author's own page, when it isn't the site's home page. [Details](#search-engines-and-browser-tabs). |
 | `backgroundClass` | string | `has-background-light-soft` | The CSS class(es) on the page's background; `has-background-light-soft` when absent. [Details](#bulma-and-dark-mode). |
 | `codeHighlight` | boolean | `true` (with highlight feature) | Whether fenced Markdown code blocks that name a language are highlighted. On when absent. [Details](#code-blocks). |
@@ -341,16 +347,27 @@ and block authoring rewrites that would lose them.
 | `content` | string | Required | The page's content: inline HTML, or the name of a `.md` or `.html` file in the page's directory. [Details](#blogs-and-dated-pages). |
 | `date` | string | Absent | When the page was published: `YYYY-MM-DD`, optionally with a time, such as `2026-10-22T09:30`. [Details](#blogs-and-dated-pages). |
 | `event` | object | Absent | Makes the page an event. [Details](#events). |
-| `event.address` | string | Absent | The venue's address. [Details](#events). |
+| `event.address` | string / object | Absent | The venue's address: a line of text, or its parts, which search engines read best. [Details](#events). |
+| `event.address.country` | string | Absent | The country: a two-letter code such as `NL`, or its name. [Details](#events). |
+| `event.address.locality` | string | Absent | The town or city. [Details](#events). |
+| `event.address.postalCode` | string | Absent | The postal code, such as `1234 AB`. [Details](#events). |
+| `event.address.region` | string | Absent | The province, state or region. [Details](#events). |
+| `event.address.street` | string | Absent | The street and number, such as `Street 1`. [Details](#events). |
 | `event.attendance` | `online`, `inPerson`, `mixed` | Not confirmed | How people attend. [Details](#events). |
+| `event.availability` | `inStock`, `soldOut`, `preOrder` | Absent | Whether tickets or places are still to be had. [Details](#events). |
 | `event.cost` | string | Absent | What it costs, as the organiser states it. Leaving it out means unknown, never free. [Details](#events). |
+| `event.currency` | string | Absent | The currency of `price`, as an ISO 4217 code such as `EUR`. [Details](#events). |
 | `event.end` | string | Absent | When it ends, in the same form as `start`. [Details](#events). |
 | `event.organiser` | string | Absent | Who organises it. [Details](#events). |
+| `event.organiserUrl` | string | Absent | The organiser's website, as an http(s) URL. [Details](#events). |
+| `event.performers` | array of strings | Absent | Who performs or speaks, by name. [Details](#events). |
+| `event.price` | number | Absent | The price as a number, `0` when free, for search engines; `cost` stays what readers see. Needs `currency`. [Details](#events). |
 | `event.registrationUrl` | string | Absent | Where to register, as an http(s) URL. [Details](#events). |
 | `event.sequence` | unsigned integer | `0` | Raise it whenever the event changes, so calendar subscribers take the change. `vados page set-event` does so for you. [Details](#events). |
 | `event.start` | string | Required | When it starts, with the UTC offset `timeZone` shows at that moment: `2026-11-05T14:00:00-05:00`. [Details](#events). |
 | `event.status` | `scheduled`, `cancelled`, `postponed`, `rescheduled` | Not confirmed | Whether it goes ahead. [Details](#events). |
 | `event.timeZone` | string | Required | The IANA time zone it happens in, such as `America/New_York`. [Details](#events). |
+| `event.validFrom` | string | Absent | When registration or ticket sales open, in the same form as `start`. [Details](#events). |
 | `event.venue` | string | Absent | Where it happens: the venue's name. [Details](#events). |
 | `event.virtualUrl` | string | Absent | Where to attend online, as an http(s) URL. Never taken from `registrationUrl`. [Details](#events). |
 | `feed` | boolean / object | Disabled | Publishes an Atom feed of the page's dated children at the page's path plus `/feed.xml`: `true`, or the feed's settings. Needs main.json's `siteUrl`. [Details](#feeds). |
@@ -525,16 +542,34 @@ Two optional `main.json` settings describe the site to search engines and browse
 - Every page's `<title>` is its own title followed by the site title (`My post · My site`), so browser tabs and
   search results say whose site it is; the home page's is just the site title. `titleSeparator` changes the ` · `
   in between. Link previews get the bare page title, plus the site title as `og:site_name`.
-- Link previews (LinkedIn, Mastodon, Slack, X, ...) get the page's type (`article` for a dated page), language and,
+- Link previews (LinkedIn, Mastodon, Slack, X, ...) get the page's type (`article` for a dated page), locale and,
   with a `siteUrl`, its canonical URL and an image: the page's hero `image`, or else `main.json`'s `defaultImage`
   (an image reference, like a page's). vados publishes a 1200×630 JPEG crop of every image used this way next to its
   WebP variants (e.g. `/img/photos/batman-og.jpg`), since LinkedIn doesn't reliably show WebP. `check` warns when
   pages have images but there's no `siteUrl` to point previews at them.
+- The locale (`og:locale`) is the site `language` as `language_TERRITORY`: its region when it has one (`nl-BE` gives
+  `nl_BE`), or else where the language is usually published from (`nl` gives `nl_NL`, `en` gives `en_US`, `pt` gives
+  `pt_BR`). Give a region for another (`pt-PT`, `en-GB`). For a language vados knows no territory for, pages leave
+  `og:locale` out and `check` warns.
 - Every dated page carries [schema.org](https://schema.org/BlogPosting) structured data for search engines: a
   `BlogPosting` with its title, `summary`, date, preview image and author; the home page describes the site and its
   author. The author is `main.json`'s `"author": { "name": "...", "url": "..." }` (both optional, defaulting to the
   site title and home page), with the social links as their other profiles. A page's optional `updated` date (same
   form as `date`) becomes its modified date there and in feeds. `check` warns about a dated page without a `summary`.
+- A site run by a club, network, association or company describes its author as an organization instead of a person:
+
+  ```json
+  "author": {
+    "name": "Example Network",
+    "type": "organization",
+    "logo": "/logo",
+    "parentOrganization": { "name": "Example Party", "url": "https://party.example" }
+  }
+  ```
+
+  `logo` is an image reference, at least 112×112 pixels, which search engines may show with the site; with a
+  `siteUrl` its `src` variant is named in full. `parentOrganization` names the larger organization it belongs to.
+  `check` warns about a logo that matches no image, and about a `logo` or `parentOrganization` on a person.
 - Social links carry `rel="me"`, so Mastodon can verify the site as yours (the green checkmark on your profile).
   A social link to a page of the site itself, such as `"url": "/contact"` for an envelope that opens the
   [contact form](#contact-form), opens in the same tab without `rel="me"`, isn't named as one of your profiles, and
@@ -847,6 +882,26 @@ Only `start` and `timeZone` are required. `attendance` is `online`, `inPerson` o
   in `check`, and `generate` leaves it off the page and publishes the rest.
 - **Search engines** get schema.org `Event` data instead of `BlogPosting`. Its identity is the page's address plus
   `#event`, so keep the path when you reschedule or cancel.
+- **Rich results.** Google shows an event more readily with a few more details, all optional and never guessed:
+
+  ```json
+  "event": {
+    "start": "2026-11-05T19:30:00+01:00",
+    "timeZone": "Europe/Amsterdam",
+    "address": { "street": "Street 1", "postalCode": "1234 AB", "locality": "Utrecht", "country": "NL" },
+    "organiser": "Example Network",
+    "organiserUrl": "https://example.org",
+    "performers": ["Alice", "Bob"],
+    "cost": "Free",
+    "price": 0, "currency": "EUR", "availability": "inStock",
+    "validFrom": "2026-10-01T09:00:00+02:00"
+  }
+  ```
+
+  An address in parts becomes a `PostalAddress`, and readers and calendars see it on one line; a text `address` keeps
+  working. `price` and `currency` go to search engines only, while readers see `cost`; `check` warns when only one of
+  them is given. Performers are shown under "With" and named as `performer`s. `validFrom` is when registration or
+  ticket sales open; `check` warns when it's after the start.
 - **Calendars:** with a `siteUrl`, each event gets a calendar file next to its page, `/agenda/jam.ics`, linked from the
   page. Raise `sequence` whenever an event changes, so subscribers take the change; `vados page set-event` does that for
   you. Serve `.ics` files as `text/calendar`, with short caching. `check` warns about events without a `siteUrl`.

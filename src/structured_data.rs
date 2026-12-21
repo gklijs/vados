@@ -1,6 +1,6 @@
 //! Structured data (schema.org JSON-LD) for search engines: a dated page is
 //! described as a `BlogPosting`, the home page as the `WebSite` and the
-//! `Person` behind it. See `vados.allium`'s `PagesCarryStructuredData`.
+//! `Person` or `Organization` behind it. See `vados.allium`'s `PagesCarryStructuredData`.
 
 use crate::structure::Item;
 use serde_json::{json, Map, Value};
@@ -15,6 +15,26 @@ pub(crate) struct SiteFacts<'a> {
     pub(crate) author_url: Option<&'a str>,
     /// The site owner's own profiles elsewhere: the social links.
     pub(crate) same_as: Vec<&'a str>,
+    /// Set when the author is an organization rather than a person.
+    pub(crate) organization: Option<OrganizationFacts<'a>>,
+}
+
+/// What an organization adds to the author's description.
+pub(crate) struct OrganizationFacts<'a> {
+    /// Only with a site URL and a known image.
+    pub(crate) logo: Option<Logo>,
+    pub(crate) parent: Option<ParentFacts<'a>>,
+}
+
+pub(crate) struct Logo {
+    pub(crate) url: String,
+    pub(crate) width: u32,
+    pub(crate) height: u32,
+}
+
+pub(crate) struct ParentFacts<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) url: Option<&'a str>,
 }
 
 /// The page-specific facts, already resolved.
@@ -43,7 +63,7 @@ pub(crate) fn structured_data(item: &Item, page: &PageFacts, site: &SiteFacts) -
         if let Some(image) = page.image_url {
             posting.insert("image".into(), json!([image]));
         }
-        posting.insert("author".into(), person(site));
+        posting.insert("author".into(), author(site));
         insert_some(&mut posting, "mainEntityOfPage", page.url);
         Value::Object(posting)
     } else if item.path == "/" {
@@ -54,7 +74,7 @@ pub(crate) fn structured_data(item: &Item, page: &PageFacts, site: &SiteFacts) -
         insert_some(&mut website, "url", page.url);
         json!({
             "@context": "https://schema.org",
-            "@graph": [Value::Object(website), person(site)],
+            "@graph": [Value::Object(website), author(site)],
         })
     } else {
         return None;
@@ -63,16 +83,43 @@ pub(crate) fn structured_data(item: &Item, page: &PageFacts, site: &SiteFacts) -
     Some(value.to_string().replace("</", "<\\/"))
 }
 
-fn person(site: &SiteFacts) -> Value {
-    let mut person = Map::new();
-    person.insert("@type".into(), json!("Person"));
-    person.insert("name".into(), json!(site.author_name));
+/// The site's author: a `Person`, or an `Organization` with its logo and
+/// the organization it is part of.
+fn author(site: &SiteFacts) -> Value {
+    let mut author = Map::new();
+    let kind = if site.organization.is_some() {
+        "Organization"
+    } else {
+        "Person"
+    };
+    author.insert("@type".into(), json!(kind));
+    author.insert("name".into(), json!(site.author_name));
     let home = site.site_url.map(|u| format!("{u}/"));
-    insert_some(&mut person, "url", site.author_url.or(home.as_deref()));
-    if !site.same_as.is_empty() {
-        person.insert("sameAs".into(), json!(site.same_as));
+    insert_some(&mut author, "url", site.author_url.or(home.as_deref()));
+    if let Some(organization) = &site.organization {
+        if let Some(logo) = &organization.logo {
+            author.insert(
+                "logo".into(),
+                json!({
+                    "@type": "ImageObject",
+                    "url": logo.url,
+                    "width": logo.width,
+                    "height": logo.height,
+                }),
+            );
+        }
+        if let Some(parent) = organization.parent.as_ref().filter(|p| !p.name.is_empty()) {
+            let mut value = Map::new();
+            value.insert("@type".into(), json!("Organization"));
+            value.insert("name".into(), json!(parent.name));
+            insert_some(&mut value, "url", parent.url);
+            author.insert("parentOrganization".into(), Value::Object(value));
+        }
     }
-    Value::Object(person)
+    if !site.same_as.is_empty() {
+        author.insert("sameAs".into(), json!(site.same_as));
+    }
+    Value::Object(author)
 }
 
 fn insert_some(map: &mut Map<String, Value>, key: &str, value: Option<&str>) {
@@ -94,6 +141,7 @@ mod tests {
             author_name: "Jo",
             author_url: None,
             same_as: vec!["https://github.com/jo"],
+            organization: None,
         }
     }
 
@@ -143,6 +191,45 @@ mod tests {
         assert_eq!(value["@graph"][0]["@type"], "WebSite");
         assert_eq!(value["@graph"][0]["url"], "https://example.com/");
         assert_eq!(value["@graph"][1]["@type"], "Person");
+    }
+
+    #[test]
+    fn an_organization_author_has_its_logo_and_parent() {
+        let mut site = site();
+        site.organization = Some(OrganizationFacts {
+            logo: Some(Logo {
+                url: String::from("https://example.com/img/logo-w300.webp"),
+                width: 300,
+                height: 300,
+            }),
+            parent: Some(ParentFacts {
+                name: "The Party",
+                url: Some("https://party.example"),
+            }),
+        });
+        let page = PageFacts {
+            url: Some("https://example.com/"),
+            description: None,
+            image_url: None,
+        };
+        let json = structured_data(&item("/", None, None), &page, &site).unwrap();
+        let value: Value = serde_json::from_str(&json).unwrap();
+        let author = &value["@graph"][1];
+        assert_eq!(author["@type"], "Organization");
+        assert_eq!(author["name"], "Jo");
+        assert_eq!(
+            author["logo"]["url"],
+            "https://example.com/img/logo-w300.webp"
+        );
+        assert_eq!(author["logo"]["width"], 300);
+        assert_eq!(author["parentOrganization"]["name"], "The Party");
+        assert_eq!(author["parentOrganization"]["url"], "https://party.example");
+        assert_eq!(author["sameAs"][0], "https://github.com/jo");
+
+        let json =
+            structured_data(&item("/blog/post", Some("2026-10-22"), None), &page, &site).unwrap();
+        let value: Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(value["author"]["@type"], "Organization");
     }
 
     #[test]

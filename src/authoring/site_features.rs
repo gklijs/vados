@@ -9,7 +9,10 @@ use crate::config_files::{
     AgendaConfig, AgendaSetting, FeedConfig, FeedContent, MainConfig, OneOrMany, PageConfig,
     SearchConfig, SearchSetting, SpareTile, SpareTileLink,
 };
-use crate::event::{DeclaredEvent, EventAttendance, EventConfig, EventStatus};
+use crate::event::{
+    DeclaredEvent, EventAddress, EventAttendance, EventAvailability, EventConfig, EventStatus,
+    PostalAddress,
+};
 use crate::json_files::{
     read_json_for_edit as read_json, read_json_or_for_edit as read_json_or, write_json_pretty,
 };
@@ -99,6 +102,30 @@ pub enum GivenStatus {
     Rescheduled,
 }
 
+/// Whether places are still to be had, as `page set-event` takes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GivenAvailability {
+    InStock,
+    SoldOut,
+    PreOrder,
+}
+
+/// An address in parts, as `page set-event` takes it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GivenAddressParts {
+    pub street: Option<String>,
+    pub postal_code: Option<String>,
+    pub locality: Option<String>,
+    pub region: Option<String>,
+    pub country: Option<String>,
+}
+
+impl GivenAddressParts {
+    fn is_empty(&self) -> bool {
+        *self == GivenAddressParts::default()
+    }
+}
+
 /// Everything `page set-event` writes.
 #[derive(Debug, Clone, Default)]
 pub struct GivenEvent {
@@ -108,17 +135,52 @@ pub struct GivenEvent {
     pub attendance: Option<GivenAttendance>,
     pub status: Option<GivenStatus>,
     pub organiser: Option<String>,
+    pub organiser_url: Option<String>,
+    pub performers: Vec<String>,
     pub venue: Option<String>,
+    /// The address as one line of text; `address_parts` replaces it.
     pub address: Option<String>,
+    pub address_parts: GivenAddressParts,
     pub cost: Option<String>,
+    /// A number, such as `0` or `12.50`.
+    pub price: Option<String>,
+    pub currency: Option<String>,
+    pub availability: Option<GivenAvailability>,
+    pub valid_from: Option<String>,
     pub registration_url: Option<String>,
     pub virtual_url: Option<String>,
     pub sequence: Option<u32>,
 }
 
 impl GivenEvent {
-    fn to_config(&self, sequence: Option<u32>) -> EventConfig {
-        EventConfig {
+    fn to_config(&self, sequence: Option<u32>) -> Result<EventConfig, String> {
+        if self.address.is_some() && !self.address_parts.is_empty() {
+            return Err(String::from(
+                "give the address either as one line of text or in parts, not both",
+            ));
+        }
+        let address = if self.address_parts.is_empty() {
+            self.address.clone().map(EventAddress::Text)
+        } else {
+            let parts = self.address_parts.clone();
+            Some(EventAddress::Parts(PostalAddress {
+                street: parts.street,
+                postal_code: parts.postal_code,
+                locality: parts.locality,
+                region: parts.region,
+                country: parts.country,
+            }))
+        };
+        let price = self
+            .price
+            .as_deref()
+            .map(|p| {
+                p.trim()
+                    .parse::<serde_json::Number>()
+                    .map_err(|_| format!("price `{p}` is not a number, like 0 or 12.50"))
+            })
+            .transpose()?;
+        Ok(EventConfig {
             start: self.start.clone(),
             end: self.end.clone(),
             time_zone: self.time_zone.clone(),
@@ -134,13 +196,23 @@ impl GivenEvent {
                 GivenStatus::Rescheduled => EventStatus::Rescheduled,
             }),
             organiser: self.organiser.clone(),
+            organiser_url: self.organiser_url.clone(),
+            performers: self.performers.clone(),
             venue: self.venue.clone(),
-            address: self.address.clone(),
+            address,
             cost: self.cost.clone(),
+            price,
+            currency: self.currency.clone(),
+            availability: self.availability.map(|a| match a {
+                GivenAvailability::InStock => EventAvailability::InStock,
+                GivenAvailability::SoldOut => EventAvailability::SoldOut,
+                GivenAvailability::PreOrder => EventAvailability::PreOrder,
+            }),
+            valid_from: self.valid_from.clone(),
             registration_url: self.registration_url.clone(),
             virtual_url: self.virtual_url.clone(),
             sequence,
-        }
+        })
     }
 }
 
@@ -149,22 +221,22 @@ impl GivenEvent {
 /// change to an existing event raises its sequence, which is what makes
 /// calendar subscribers take the change. Returns the sequence written.
 pub fn set_event(source: &str, path: &str, given: &GivenEvent) -> Result<u32, String> {
-    given
-        .to_config(given.sequence)
-        .resolve()
-        .map_err(|problems| problems.join("; "))?;
+    let mut config = given.to_config(given.sequence)?;
+    config.resolve().map_err(|problems| problems.join("; "))?;
     let mut written = 0;
-    change_page(source, path, |config| {
-        let existing = config.event.as_ref().and_then(DeclaredEvent::readable);
+    change_page(source, path, |page| {
+        let existing = page.event.as_ref().and_then(DeclaredEvent::readable);
         let existing_sequence = existing.and_then(|e| e.sequence).unwrap_or(0);
-        let unchanged = existing.is_some_and(|e| *e == given.to_config(e.sequence));
+        let unchanged = existing.is_some_and(|e| {
+            config.sequence = e.sequence;
+            *e == config
+        });
         written = given.sequence.unwrap_or(match existing {
             Some(_) if !unchanged => existing_sequence.saturating_add(1),
             _ => existing_sequence,
         });
-        config.event = Some(DeclaredEvent::Readable(
-            given.to_config((written > 0).then_some(written)),
-        ));
+        config.sequence = (written > 0).then_some(written);
+        page.event = Some(DeclaredEvent::Readable(config.clone()));
     })?;
     Ok(written)
 }
@@ -353,6 +425,36 @@ mod tests {
         let error = set_event(site.source(), "/events", &bad).unwrap_err();
         assert!(error.contains("UTC offset"), "{error}");
         assert_eq!(site.page().event, None);
+    }
+
+    #[test]
+    fn rich_result_details_are_written() {
+        let site = Site::new();
+        let mut given = event("Hall");
+        given.address_parts = GivenAddressParts {
+            street: Some(String::from("Street 1")),
+            country: Some(String::from("NL")),
+            ..GivenAddressParts::default()
+        };
+        given.price = Some(String::from("12.50"));
+        given.currency = Some(String::from("EUR"));
+        given.availability = Some(GivenAvailability::PreOrder);
+        given.performers = vec![String::from("Alice")];
+        set_event(site.source(), "/events", &given).unwrap();
+        let written = serde_json::to_value(site.page().event).unwrap();
+        assert_eq!(written["address"]["street"], "Street 1");
+        assert_eq!(written["price"], 12.5);
+        assert_eq!(written["availability"], "preOrder");
+        assert_eq!(written["performers"][0], "Alice");
+        // Repeating it changes nothing, so the sequence stays.
+        assert_eq!(set_event(site.source(), "/events", &given).unwrap(), 0);
+
+        given.address = Some(String::from("Street 1, Utrecht"));
+        assert!(set_event(site.source(), "/events", &given).is_err());
+        given.address = None;
+        given.price = Some(String::from("free"));
+        let error = set_event(site.source(), "/events", &given).unwrap_err();
+        assert!(error.contains("not a number"), "{error}");
     }
 
     #[test]

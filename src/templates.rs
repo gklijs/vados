@@ -56,8 +56,9 @@ pub(crate) struct PageTemplate<'a> {
 pub(crate) struct LinkPreview {
     /// `article` for a dated page, `website` otherwise.
     pub(crate) og_type: &'static str,
-    /// The site language as Open Graph writes it: `en`, `nl_BE`.
-    pub(crate) locale: String,
+    /// The site language as Open Graph writes it, `nl_NL`, or `None` when
+    /// it has no territory vados can tell.
+    pub(crate) locale: Option<String>,
     pub(crate) published_time: Option<String>,
     /// The page's own address in full, as its canonical URL.
     pub(crate) url: Option<String>,

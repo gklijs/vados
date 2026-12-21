@@ -71,6 +71,9 @@ pub(crate) struct GenericContent {
     default_image: Option<String>,
     author_name: String,
     author_url: Option<String>,
+    /// main.json's `author`, for whether it's an organization and what
+    /// goes with one.
+    author: Option<crate::config_files::AuthorConfig>,
     /// The social links' URLs: the site owner's own profiles elsewhere, so
     /// not the links to pages of the site itself.
     social_urls: Vec<String>,
@@ -172,6 +175,7 @@ impl GenericContent {
             default_image: main_config.default_image.clone(),
             author_name: main_config.get_author_name().to_string(),
             author_url: main_config.author.as_ref().and_then(|a| a.url.clone()),
+            author: main_config.author.clone(),
             social_urls: menu_config
                 .socials
                 .iter()

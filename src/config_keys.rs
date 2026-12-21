@@ -4,7 +4,7 @@
 //! Inspect raw JSON so untagged bool/object settings and invalid events receive
 //! the same diagnostics as ordinary structs, even if typed parsing fails.
 use crate::config_files::*;
-use crate::event::EventConfig;
+use crate::event::{EventConfig, PostalAddress};
 use crate::luma::LumaEvent;
 use serde::de::{DeserializeOwned, Visitor};
 use serde::Deserializer;
@@ -95,6 +95,11 @@ pub(crate) fn unknown_keys(path: &Path, value: &Value) -> Vec<String> {
         Some("main.json") => {
             inspect::<MainConfig>(value, "", &mut findings);
             inspect::<AuthorConfig>(&value["author"], "/author", &mut findings);
+            inspect::<ParentOrganizationConfig>(
+                &value["author"]["parentOrganization"],
+                "/author/parentOrganization",
+                &mut findings,
+            );
             inspect::<SearchConfig>(&value["search"], "/search", &mut findings);
             inspect::<ContactConfig>(&value["contact"], "/contact", &mut findings);
             inspect::<SpareTile>(&value["spareTile"], "/spareTile", &mut findings);
@@ -112,6 +117,7 @@ pub(crate) fn unknown_keys(path: &Path, value: &Value) -> Vec<String> {
         Some("page.json") => {
             inspect::<PageConfig>(value, "", &mut findings);
             inspect::<EventConfig>(&value["event"], "/event", &mut findings);
+            inspect::<PostalAddress>(&value["event"]["address"], "/event/address", &mut findings);
             inspect::<FeedConfig>(&value["feed"], "/feed", &mut findings);
             inspect::<AgendaConfig>(&value["agenda"], "/agenda", &mut findings);
             inspect::<LatestConfig>(&value["latest"], "/latest", &mut findings);

@@ -72,6 +72,17 @@
       ],
       "type": "string"
     },
+    "EventAddress": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/PostalAddress"
+        }
+      ],
+      "description": "The venue's address: a line of text, or its parts, which search engines read best."
+    },
     "EventAttendance": {
       "description": "How people attend: `online`, `inPerson` or `mixed`.",
       "enum": [
@@ -81,16 +92,29 @@
       ],
       "type": "string"
     },
+    "EventAvailability": {
+      "description": "Whether tickets or places are still to be had: `inStock`, `soldOut` or `preOrder`.",
+      "enum": [
+        "inStock",
+        "soldOut",
+        "preOrder"
+      ],
+      "type": "string"
+    },
     "EventConfig": {
       "additionalProperties": false,
       "description": "Makes the page an event. A detail left out is shown as \"not confirmed\", never guessed.",
       "properties": {
         "address": {
-          "description": "The venue's address.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EventAddress"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The venue's address: a line of text, or its parts (`street`, `postalCode`, `locality`, `region`, `country`), which search engines read best."
         },
         "attendance": {
           "anyOf": [
@@ -103,8 +127,26 @@
           ],
           "description": "How people attend."
         },
+        "availability": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EventAvailability"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether tickets or places are still to be had."
+        },
         "cost": {
           "description": "What it costs, as the organiser states it. Leaving it out means unknown, never free.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "currency": {
+          "description": "The currency of `price`, as an ISO 4217 code such as `EUR`.",
           "type": [
             "string",
             "null"
@@ -122,6 +164,27 @@
           "description": "Who organises it.",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "organiserUrl": {
+          "description": "The organiser's website, as an http(s) URL.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "performers": {
+          "description": "Who performs or speaks, by name.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "price": {
+          "description": "The price as a number, `0` when free, for search engines; `cost` stays what readers see. Needs `currency`.",
+          "type": [
+            "number",
             "null"
           ]
         },
@@ -160,6 +223,14 @@
         "timeZone": {
           "description": "The IANA time zone it happens in, such as `America/New_York`.",
           "type": "string"
+        },
+        "validFrom": {
+          "description": "When registration or ticket sales open, in the same form as `start`.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}[Tt ]\\d{2}:\\d{2}(:\\d{2}([.,]\\d{1,9})?)?([Zz]|[+-]\\d{2}(:?\\d{2}(:?\\d{2})?)?)$",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "venue": {
           "description": "Where it happens: the venue's name.",
@@ -437,6 +508,48 @@
         }
       ],
       "description": "A page's path, such as `/blog`, or a list of them."
+    },
+    "PostalAddress": {
+      "additionalProperties": false,
+      "description": "An address in parts, each as it should be shown.",
+      "properties": {
+        "country": {
+          "description": "The country: a two-letter code such as `NL`, or its name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locality": {
+          "description": "The town or city.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "postalCode": {
+          "description": "The postal code, such as `1234 AB`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "description": "The province, state or region.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "street": {
+          "description": "The street and number, such as `Street 1`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
     }
   },
   "description": "One page: the `page.json` in each directory of the source tree.",

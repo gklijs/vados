@@ -558,6 +558,43 @@ pub(crate) struct AuthorConfig {
     /// The author's own page, when it isn't the site's home page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) url: Option<String>,
+    /// `person`, or `organization` for a site run by a club, network,
+    /// association or company. `person` when absent.
+    //
+    // See `vados.allium`'s `SiteConfig.author_type`.
+    #[serde(default, rename = "type", skip_serializing_if = "Option::is_none")]
+    pub(crate) author_type: Option<AuthorType>,
+    /// An organization's logo, as an image reference such as `/logo`, at
+    /// least 112×112 pixels. Search engines may show it with the site.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) logo: Option<String>,
+    /// The larger organization this one is part of, such as a party for
+    /// one of its networks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) parent_organization: Option<ParentOrganizationConfig>,
+}
+
+/// Whether the site's author is a person or an organization.
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone, Copy, Default)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum AuthorType {
+    #[default]
+    Person,
+    Organization,
+}
+
+/// The organization a site's organization is part of.
+#[derive(Debug, Deserialize, Serialize, Clone)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(deny_unknown_fields))]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ParentOrganizationConfig {
+    /// Its name.
+    pub(crate) name: String,
+    /// Its website.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) url: Option<String>,
 }
 
 impl MainConfig {
