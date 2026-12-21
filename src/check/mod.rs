@@ -7,12 +7,12 @@
 //! find every problem in one pass instead of stopping at the first one, so
 //! every check below runs regardless of what earlier checks found.
 
-use crate::config_files::{is_site_url, MainConfig, MenuConfig};
+use crate::config_files::{is_site_url, AuthorType, MainConfig, MenuConfig};
 use crate::content::has_top_level_heading;
 use crate::files::{get_static_files, static_dir_path};
 use crate::icons::{is_known_icon, suggest_icons};
 use crate::search::SEARCH_PATH;
-use crate::ui_text::is_translated;
+use crate::ui_text::{is_translated, og_locale};
 use std::collections::HashSet;
 use std::fmt;
 use std::fs::File;
@@ -95,6 +95,7 @@ pub enum FindingKind {
     DuplicateLumaEvent,
     MissingFaviconFile,
     UntranslatedInterfaceLanguage,
+    LanguageWithoutOpenGraphLocale,
     UnreadablePageDate,
     UndatedPageInDateOrderedSection,
     MalformedSiteUrl,
@@ -102,6 +103,8 @@ pub enum FindingKind {
     UndatedPageLeftOutOfFeed,
     PreviewImageWithoutSiteUrl,
     UnknownDefaultImageReference,
+    UnknownAuthorLogoReference,
+    OrganizationSettingsForPerson,
     DatedPageWithoutSummary,
     MissingStaticDir,
     StaticFileShadowedByPage,
@@ -116,6 +119,8 @@ pub enum FindingKind {
     SpareTileLinkMatchesNoPage,
     NoindexedPageIsListed,
     InvalidEvent,
+    EventPriceIncomplete,
+    EventSalesOpenAfterStart,
     EventWithoutSiteUrl,
     BrokenInternalLink,
     MissingLinkFragment,
@@ -180,10 +185,15 @@ impl FindingKind {
             | DuplicateLumaEvent
             | MissingFaviconFile
             | UntranslatedInterfaceLanguage
+            | LanguageWithoutOpenGraphLocale
+            | EventPriceIncomplete
+            | EventSalesOpenAfterStart
             | UndatedPageInDateOrderedSection
             | UndatedPageLeftOutOfFeed
             | PreviewImageWithoutSiteUrl
             | UnknownDefaultImageReference
+            | UnknownAuthorLogoReference
+            | OrganizationSettingsForPerson
             | DatedPageWithoutSummary
             | MissingStaticDir
             | StaticFileShadowedByPage
@@ -254,6 +264,9 @@ impl fmt::Display for FindingKind {
             UntranslatedInterfaceLanguage => {
                 "vados has no interface text in the site language, so it falls back to English"
             }
+            LanguageWithoutOpenGraphLocale => {
+                "link previews get no og:locale, since vados doesn't know where the site language is usually spoken; give it with a region, such as xh-ZA"
+            }
             UnreadablePageDate => "page date is not of the form YYYY-MM-DD or YYYY-MM-DDTHH:MM",
             UndatedPageInDateOrderedSection => {
                 "page has no date, but its parent orders its children by date, so it is listed last"
@@ -269,6 +282,10 @@ impl fmt::Display for FindingKind {
                 "pages have images, but main.json has no usable siteUrl, so link previews show none"
             }
             UnknownDefaultImageReference => "default image reference matches no declared image",
+            UnknownAuthorLogoReference => "author logo reference matches no declared image",
+            OrganizationSettingsForPerson => {
+                "only an organization has a logo or parent organization, so this is ignored; set the author's type to organization"
+            }
             MissingStaticDir => "static directory does not exist",
             UnknownIcon => "icon is not a Material Design Icons name, so it is left out",
             OutdatedBulmaStylesheet => {
@@ -293,6 +310,10 @@ impl fmt::Display for FindingKind {
                 "page is kept out of search engines but is still in a menu or side tiles; set \"listed\": false if that isn't meant"
             }
             InvalidEvent => "event is not valid, so it is left off the page",
+            EventPriceIncomplete => {
+                "event gives a price without a currency, or a currency without a price, so search engines get neither"
+            }
+            EventSalesOpenAfterStart => "event's validFrom is after its start",
             EventWithoutSiteUrl => {
                 "site has events or agendas, but main.json has no usable siteUrl, so no calendar files are written"
             }
@@ -526,14 +547,35 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
         check_page_date(path, page_config, &pages, &mut findings);
         check_page_selections(path, page_config, &pages, &page_paths, &mut findings);
         check_noindex(path, page_config, menu_config.as_ref(), &mut findings);
-        if let Some(Err(problems)) = page_config.event.as_ref().map(|e| e.resolve()) {
-            for problem in problems {
-                findings.push(Finding {
-                    kind: FindingKind::InvalidEvent,
-                    location: path.clone(),
-                    detail: Some(problem),
-                });
+        match page_config.event.as_ref().map(|e| e.resolve()) {
+            Some(Err(problems)) => {
+                for problem in problems {
+                    findings.push(Finding {
+                        kind: FindingKind::InvalidEvent,
+                        location: path.clone(),
+                        detail: Some(problem),
+                    });
+                }
             }
+            Some(Ok(event)) => {
+                let config = &event.config;
+                let has = |v: &Option<String>| v.as_deref().is_some_and(|v| !v.trim().is_empty());
+                if config.price.is_some() != has(&config.currency) {
+                    findings.push(Finding {
+                        kind: FindingKind::EventPriceIncomplete,
+                        location: path.clone(),
+                        detail: None,
+                    });
+                }
+                if event.valid_from.is_some_and(|from| from > event.start) {
+                    findings.push(Finding {
+                        kind: FindingKind::EventSalesOpenAfterStart,
+                        location: path.clone(),
+                        detail: config.valid_from.clone(),
+                    });
+                }
+            }
+            None => {}
         }
         for source in page_config.latest.iter().flat_map(|l| l.sources()) {
             if !page_paths.contains(source) {
@@ -641,6 +683,34 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
                 });
             }
         }
+        if let Some(author) = &main_config.author {
+            let organization = author.author_type == Some(AuthorType::Organization);
+            if let Some(logo) = &author.logo {
+                if organization && !image_keys.contains(logo.as_str()) {
+                    findings.push(Finding {
+                        kind: FindingKind::UnknownAuthorLogoReference,
+                        location: format!("{}/main.json", source),
+                        detail: Some(logo.clone()),
+                    });
+                }
+            }
+            if !organization {
+                let ignored = [
+                    author.logo.as_ref().map(|_| "logo"),
+                    author
+                        .parent_organization
+                        .as_ref()
+                        .map(|_| "parentOrganization"),
+                ];
+                for key in ignored.into_iter().flatten() {
+                    findings.push(Finding {
+                        kind: FindingKind::OrganizationSettingsForPerson,
+                        location: format!("{}/main.json", source),
+                        detail: Some(format!("author.{key}")),
+                    });
+                }
+            }
+        }
         // Reported once for the site rather than once per page: the fix is
         // the one siteUrl. A malformed one is already an error of its own.
         let has_preview_image =
@@ -697,6 +767,13 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
         if !is_translated(main_config.get_language()) {
             findings.push(Finding {
                 kind: FindingKind::UntranslatedInterfaceLanguage,
+                location: format!("{}/main.json", source),
+                detail: Some(main_config.get_language().to_string()),
+            });
+        }
+        if og_locale(main_config.get_language()).is_none() {
+            findings.push(Finding {
+                kind: FindingKind::LanguageWithoutOpenGraphLocale,
                 location: format!("{}/main.json", source),
                 detail: Some(main_config.get_language().to_string()),
             });
@@ -975,6 +1052,52 @@ mod tests {
     }
 
     #[test]
+    fn organization_settings_are_checked() {
+        let site = site_with_main_json_extra(
+            "author_organization",
+            r#""author": {"name": "Net", "type": "organization", "logo": "/missing"}"#,
+        );
+        let report = site.check();
+        assert_eq!(
+            count_kind(&report, FindingKind::UnknownAuthorLogoReference),
+            1
+        );
+        assert!(report.passed());
+
+        let site = site_with_main_json_extra(
+            "author_person_logo",
+            r#""author": {"name": "Jo", "logo": "/missing", "parentOrganization": {"name": "P"}}"#,
+        );
+        let report = site.check();
+        assert_eq!(
+            count_kind(&report, FindingKind::OrganizationSettingsForPerson),
+            2
+        );
+        assert_eq!(
+            count_kind(&report, FindingKind::UnknownAuthorLogoReference),
+            0
+        );
+    }
+
+    #[test]
+    fn incomplete_prices_and_late_sales_are_warnings() {
+        let site = site_with_main_json_extra("event_price", r#""language": "en""#);
+        site.write_source(
+            "agenda/page.json",
+            r#"{"title":"Jam","content":"<p>x</p>","event":{
+                "start":"2026-11-05T14:00:00+01:00","timeZone":"Europe/Amsterdam",
+                "price":5,"validFrom":"2026-11-06T09:00:00+01:00"}}"#,
+        );
+        let report = site.check();
+        assert_eq!(count_kind(&report, FindingKind::EventPriceIncomplete), 1);
+        assert_eq!(
+            count_kind(&report, FindingKind::EventSalesOpenAfterStart),
+            1
+        );
+        assert!(report.passed(), "{:?}", report.findings);
+    }
+
+    #[test]
     fn untranslated_site_language_is_a_warning() {
         let site = site_with_main_json_extra("language_untranslated", r#""language": "pl""#);
 
@@ -985,6 +1108,24 @@ mod tests {
             1
         );
         assert!(report.passed());
+    }
+
+    #[test]
+    fn language_without_a_territory_is_a_warning() {
+        let site = site_with_main_json_extra("language_without_locale", r#""language": "xh""#);
+        let report = site.check();
+        assert_eq!(
+            count_kind(&report, FindingKind::LanguageWithoutOpenGraphLocale),
+            1
+        );
+        assert!(report.passed());
+
+        let site = site_with_main_json_extra("language_with_region", r#""language": "xh-ZA""#);
+        let report = site.check();
+        assert_eq!(
+            count_kind(&report, FindingKind::LanguageWithoutOpenGraphLocale),
+            0
+        );
     }
 
     #[test]

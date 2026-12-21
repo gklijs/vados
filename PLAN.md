@@ -1,5 +1,49 @@
 # Open issue implementation plan
 
+## Roadmap (2026-12-21)
+
+Chosen by the maintainer from a top-10 list, in this order. Not doing: a
+`serve`/watch command and drafts or scheduled posts (simplicity first).
+
+1. [ ] Open issues #99, #98, #100 (structured data), on branch
+   `structured-data-issues-98-100`; see below.
+2. [ ] Tags and topic pages.
+3. [ ] Self-hosted Bulma: compile the module subset into the site instead of
+   loading all of Bulma from jsDelivr.
+4. [ ] AVIF variants in `<picture>`, WebP as fallback.
+5. [ ] More accessibility checks in `check` (vague link text, skipped heading
+   levels, file-name alt text, brand colour contrast on the navbar).
+6. [ ] Readability help (cognitive accessibility).
+7. [ ] Page weight and sustainability report.
+8. [ ] Speculation rules and cross-document view transitions.
+
+Tags onward need their own issues; none are opened yet.
+
+### Structured data issues (#99, #98, #100)
+
+- [x] #99: `og:locale` is `language_TERRITORY` (`src/ui_text.rs`'s
+  `og_locale`): the tag's region, or a default territory per language;
+  left out, with a `check` warning, when neither is known. No `locale`
+  override in `main.json`: a region in `language` does the same.
+- [x] #98: `author.type` (`person`/`organization`), `author.logo` (image
+  reference, its `src` WebP variant in full with a site URL, as an
+  `ImageObject`) and `author.parentOrganization`. `check` warns about an
+  unknown logo and about either setting on a person.
+- [x] #100: `event.address` as text or parts (`PostalAddress`), `price` +
+  `currency`, `availability`, `validFrom`, `performers` (shown under a
+  localized "With") and `organiserUrl`; `page set-event` takes them all
+  (its flags now sit in a boxed `SetEventArgs`). Invalid price, currency or
+  organiser URL make the event invalid; `check` warns about a price without
+  a currency (or the reverse) and a `validFrom` after the start. The offer
+  points at the registration link, or else the page.
+- [x] README, changelog, schemas and `vados.allium` updated.
+- [x] Locally: formatting, Clippy with `-D warnings` (default and no default
+  features), full `cargo test`.
+- [ ] Not run locally: the 1.88.0 check (toolchain not installed) and the
+  browser tests; CI runs both.
+- [ ] Maintainer commit, push, PR; CI.
+- [ ] Follow-up: the new `page set-event` flags in vados-swamp.
+
 ## 0.7.0 release
 
 - [x] Social links to the site's own pages (for the contact form's envelope)

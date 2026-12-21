@@ -70,7 +70,7 @@ enum Command {
     /// Create or attach an image to a page in an existing project.
     Page {
         #[command(subcommand)]
-        command: PageCommand,
+        command: Box<PageCommand>,
     },
     /// Register an image in an existing project.
     Image {
@@ -131,7 +131,7 @@ fn main() -> ExitCode {
             external,
         } => cli::check::run(source, img_source, output, external),
         Command::Init => cli::init::run_init(),
-        Command::Page { command } => cli::page::run(command),
+        Command::Page { command } => cli::page::run(*command),
         Command::Search { command } => cli::search::run(command),
         Command::Contact { command } => cli::contact::run(command),
         Command::SpareTile { command } => cli::spare_tile::run(command),

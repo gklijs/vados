@@ -273,6 +273,7 @@ enum FindingKind {
     -- Site configuration.
     missing_favicon_file
     untranslated_interface_language
+    language_without_open_graph_locale -- a warning: no territory is known
     outdated_bulma_stylesheet  -- an extra stylesheet loads Bulma before 1.0,
                                -- which lacks the classes vados now lays pages
                                -- out with
@@ -301,6 +302,9 @@ enum FindingKind {
     -- Link previews.
     preview_image_without_site_url
     unknown_default_image_reference
+    unknown_author_logo_reference      -- a warning
+    organization_settings_for_person   -- a warning: a logo or parent
+                                       -- organization is ignored on a person
 
     -- Structured data.
     dated_page_without_summary
@@ -328,6 +332,9 @@ enum FindingKind {
     -- Events.
     invalid_event
     event_without_site_url
+    event_price_incomplete       -- a warning: a price without a currency,
+                                 -- or the other way round; neither is published
+    event_sales_open_after_start -- a warning: valid_from is after start
 
     -- The generated output (see OutputCheck).
     broken_internal_link
@@ -361,6 +368,18 @@ enum FindingKind {
 enum EventAttendance { online | in_person | mixed }
 
 enum EventStatus { scheduled | cancelled | postponed | rescheduled }
+
+enum EventAvailability { in_stock | sold_out | pre_order }
+
+-- A venue's address in parts, each as it should be shown. Readers and
+-- calendar files get it on one line; structured data gets a PostalAddress.
+value PostalAddress {
+    street: String?
+    postal_code: String?
+    locality: String?
+    region: String?
+    country: String?   -- a two-letter code such as NL, or a name
+}
 
 -- What a feed entry carries as its content. A page without a summary keeps its
 -- content under `summary`, since an entry needs one or the other.
@@ -666,6 +685,16 @@ entity SiteConfig {
     -- author_url is given.
     author_name: String?
     author_url: String?
+    -- A person unless the maintainer says the site is run by an
+    -- organization (a club, network, association or company). Only an
+    -- organization has a logo -- an image reference, named in full with a
+    -- usable site URL -- and a parent organization it is part of. See
+    -- PagesCarryStructuredData.
+    author_type: person | organization | null
+    author_logo: String?
+    author_parent_organization_name: String?
+    author_parent_organization_url: String?
+    author_is_organization: author_type = organization
 
     -- A directory, relative to the source root, whose files are published
     -- as they are, at the same paths under the site root: robots.txt,
@@ -724,6 +753,12 @@ entity SiteConfig {
     interface_translated:
         primary_language_subtag(effective_language)
             in config.translated_interface_languages
+    -- The site language as Open Graph's language_TERRITORY: the tag's
+    -- region when it has one, or else the territory the language is
+    -- usually published from. Null when neither is known, so previews get
+    -- no locale rather than an invalid one, and check says so.
+    open_graph_locale: og_locale(effective_language)
+
     interface_language:
         if interface_translated: primary_language_subtag(effective_language)
         else: config.default_language
@@ -820,9 +855,19 @@ value Event {
     attendance: EventAttendance?
     status: EventStatus?
     organiser: String?
+    organiser_url: String?       -- an absolute http(s) URL
+    performers: List<String>     -- shown under "With", and as performers
     venue: String?
-    address: String?
+    address: String? | PostalAddress?
     cost: String?
+    -- For search engines only; readers see cost. Published only together:
+    -- a price is never read from cost. currency is an ISO 4217 code and
+    -- price zero or more, or the event is invalid.
+    price: Decimal?
+    currency: String?
+    availability: EventAvailability?
+    -- When registration or ticket sales open, read like start.
+    valid_from: String?
     registration_url: String?
     virtual_url: String?
     sequence: Integer?
@@ -2477,6 +2522,23 @@ rule RunStructuralChecks {
                 detail: site.default_image
             )
 
+        if site != null and site.author_is_organization and site.author_logo != null
+            and not exists SiteImage{reference_key: site.author_logo, run: run}:
+            Finding.created(
+                run: run,
+                kind: unknown_author_logo_reference,
+                location: run.source_location,
+                detail: site.author_logo
+            )
+
+        if site != null and not site.author_is_organization
+            and (site.author_logo != null or site.author_parent_organization_name != null):
+            Finding.created(
+                run: run,
+                kind: organization_settings_for_person,
+                location: run.source_location
+            )
+
         if site != null and site.static_dir != null
             and not directory_readable(site.static_dir):
             Finding.created(
@@ -2529,6 +2591,23 @@ rule RunStructuralChecks {
                 detail: p.event_problem
             )
 
+        for p in run.pages where p.event != null
+            and (p.event.price != null) != (p.event.currency != null):
+            Finding.created(
+                run: run,
+                kind: event_price_incomplete,
+                location: p.path
+            )
+
+        for p in run.pages where p.event != null and p.event.valid_from != null
+            and moment(p.event.valid_from) > moment(p.event.start):
+            Finding.created(
+                run: run,
+                kind: event_sales_open_after_start,
+                location: p.path,
+                detail: p.event.valid_from
+            )
+
         for p in run.pages where p.noindex and p.listed and not p.is_root:
             Finding.created(
                 run: run,
@@ -2567,6 +2646,14 @@ rule RunStructuralChecks {
             Finding.created(
                 run: run,
                 kind: untranslated_interface_language,
+                location: run.source_location,
+                detail: site.effective_language
+            )
+
+        if site != null and site.open_graph_locale = null:
+            Finding.created(
+                run: run,
+                kind: language_without_open_graph_locale,
                 location: run.source_location,
                 detail: site.effective_language
             )
@@ -4331,7 +4418,7 @@ surface PublishedPage {
     @guarantee PagesPreviewWell
         -- Every page tells link previews (Open Graph, X cards) what kind of
         -- page it is -- an article when dated, with its publication date,
-        -- else a website -- and its language. With a usable site URL, it
+        -- else a website -- and its open_graph_locale, when known. With a usable site URL, it
         -- also names its own address in full as its canonical URL, and its
         -- hero image, or the site's default image when it has none, as its
         -- preview image: a JPEG crop in the 1.91:1 shape previews show,
@@ -4432,7 +4519,10 @@ surface PublishedPage {
         -- never means free; a registration link is never taken for where to
         -- attend. An event page's structured data describes an Event instead of
         -- a BlogPosting, and with a usable site URL it and every agenda publish
-        -- a calendar file.
+        -- a calendar file. Its offer -- price with currency, availability,
+        -- when sales open, a registration link -- appears only with at least
+        -- one of those given, pointing at the registration link or else the
+        -- page.
 
     @guarantee PastEventsNeedNoRebuild
         -- An agenda's page holds every event it selects, and the browser hides
@@ -4487,7 +4577,9 @@ surface PublishedPage {
         -- summary, its published and modified dates, its preview image, the
         -- site's author (with the social links as the author's other
         -- profiles) and, with a usable site URL, its own address. The home
-        -- page describes the site and its author the same way. The data is
+        -- page describes the site and its author the same way. The author
+        -- is a person, or an organization when the site says so, with its
+        -- logo (given a usable site URL) and parent organization. The data is
         -- built as JSON, never by pasting text into markup, so a title can
         -- never break out of it.
 

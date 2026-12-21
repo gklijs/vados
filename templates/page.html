@@ -10,7 +10,9 @@
     <meta property="og:title" content="{{ title }}" />
     <meta property="og:site_name" content="{{ site_title }}" />
     <meta property="og:type" content="{{ preview.og_type }}" />
-    <meta property="og:locale" content="{{ preview.locale }}" />
+    {% if let Some(l) = preview.locale %}
+    <meta property="og:locale" content="{{ l }}" />
+    {% endif %}
     {% if let Some(t) = preview.published_time %}
     <meta property="article:published_time" content="{{ t }}" />
     {% endif %}

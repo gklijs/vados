@@ -1,11 +1,12 @@
 use super::prompt::{optional_flag, prompt_date, prompt_site_url, report_change, require_flag};
-use clap::{Subcommand, ValueEnum};
+use clap::{Args, Subcommand, ValueEnum};
 use std::process::ExitCode;
 use vados::authoring::feed as feed_authoring;
 use vados::authoring::luma::{self as luma_authoring, LumaEventDisplay};
 use vados::authoring::page::{self, ChildOrder, NotificationSide, PageImageRole};
 use vados::authoring::site_features::{
-    self, GivenAttendance, GivenEvent, GivenFeedSelection, GivenStatus,
+    self, GivenAddressParts, GivenAttendance, GivenAvailability, GivenEvent, GivenFeedSelection,
+    GivenStatus,
 };
 use vados::page_date::PageDate;
 
@@ -150,39 +151,7 @@ pub enum PageCommand {
     },
     /// Makes a page an event, replacing any event it has. Details left out are
     /// shown as "not confirmed". Changing an event raises its sequence.
-    SetEvent {
-        #[arg(long)]
-        source: String,
-        #[arg(long)]
-        path: String,
-        /// With a UTC offset, e.g. `2026-11-05T14:00:00-05:00`.
-        #[arg(long)]
-        start: Option<String>,
-        #[arg(long)]
-        end: Option<String>,
-        /// The IANA zone the event happens in, e.g. `America/New_York`.
-        #[arg(long = "time-zone")]
-        time_zone: Option<String>,
-        #[arg(long)]
-        attendance: Option<AttendanceArg>,
-        #[arg(long)]
-        status: Option<EventStatusArg>,
-        #[arg(long)]
-        organiser: Option<String>,
-        #[arg(long)]
-        venue: Option<String>,
-        #[arg(long)]
-        address: Option<String>,
-        #[arg(long)]
-        cost: Option<String>,
-        #[arg(long = "registration-url")]
-        registration_url: Option<String>,
-        #[arg(long = "virtual-url")]
-        virtual_url: Option<String>,
-        /// Overrides the sequence calendars use to spot a changed event.
-        #[arg(long)]
-        sequence: Option<u32>,
-    },
+    SetEvent(Box<SetEventArgs>),
     /// Lists events on a page, soonest first, with those that ended hidden.
     EnableAgenda {
         #[arg(long)]
@@ -216,6 +185,84 @@ pub enum AttendanceArg {
     Online,
     InPerson,
     Mixed,
+}
+
+/// `page set-event`'s flags, boxed so the command enum stays small.
+#[derive(Args)]
+pub struct SetEventArgs {
+    #[arg(long)]
+    pub source: String,
+    #[arg(long)]
+    pub path: String,
+    /// With a UTC offset, e.g. `2026-11-05T14:00:00-05:00`.
+    #[arg(long)]
+    pub start: Option<String>,
+    #[arg(long)]
+    pub end: Option<String>,
+    /// The IANA zone the event happens in, e.g. `America/New_York`.
+    #[arg(long = "time-zone")]
+    pub time_zone: Option<String>,
+    #[arg(long)]
+    pub attendance: Option<AttendanceArg>,
+    #[arg(long)]
+    pub status: Option<EventStatusArg>,
+    #[arg(long)]
+    pub organiser: Option<String>,
+    /// The organiser's website.
+    #[arg(long = "organiser-url")]
+    pub organiser_url: Option<String>,
+    /// Who performs or speaks; repeat for each.
+    #[arg(long = "performer")]
+    pub performers: Vec<String>,
+    #[arg(long)]
+    pub venue: Option<String>,
+    /// The address as one line of text. Or give it in parts, which
+    /// search engines read best, with --street, --postal-code, --locality,
+    /// --region and --country.
+    #[arg(long, conflicts_with_all = ["street", "postal_code", "locality", "region", "country"])]
+    pub address: Option<String>,
+    #[arg(long)]
+    pub street: Option<String>,
+    #[arg(long = "postal-code")]
+    pub postal_code: Option<String>,
+    /// The town or city.
+    #[arg(long)]
+    pub locality: Option<String>,
+    /// The province, state or region.
+    #[arg(long)]
+    pub region: Option<String>,
+    /// A two-letter code such as `NL`, or the country's name.
+    #[arg(long)]
+    pub country: Option<String>,
+    /// What it costs, as readers see it.
+    #[arg(long)]
+    pub cost: Option<String>,
+    /// The price as a number for search engines, `0` when free. Needs
+    /// --currency.
+    #[arg(long)]
+    pub price: Option<String>,
+    /// An ISO 4217 code, such as `EUR`.
+    #[arg(long)]
+    pub currency: Option<String>,
+    #[arg(long)]
+    pub availability: Option<AvailabilityArg>,
+    /// When registration or ticket sales open, with a UTC offset.
+    #[arg(long = "valid-from")]
+    pub valid_from: Option<String>,
+    #[arg(long = "registration-url")]
+    pub registration_url: Option<String>,
+    #[arg(long = "virtual-url")]
+    pub virtual_url: Option<String>,
+    /// Overrides the sequence calendars use to spot a changed event.
+    #[arg(long)]
+    pub sequence: Option<u32>,
+}
+
+#[derive(Copy, Clone, ValueEnum)]
+pub enum AvailabilityArg {
+    InStock,
+    SoldOut,
+    PreOrder,
 }
 
 #[derive(Copy, Clone, ValueEnum)]
@@ -384,22 +431,34 @@ pub fn run(command: PageCommand) -> ExitCode {
                 summaries_only,
             },
         ),
-        PageCommand::SetEvent {
-            source,
-            path,
-            start,
-            end,
-            time_zone,
-            attendance,
-            status,
-            organiser,
-            venue,
-            address,
-            cost,
-            registration_url,
-            virtual_url,
-            sequence,
-        } => {
+        PageCommand::SetEvent(args) => {
+            let SetEventArgs {
+                source,
+                path,
+                start,
+                end,
+                time_zone,
+                attendance,
+                status,
+                organiser,
+                organiser_url,
+                performers,
+                venue,
+                address,
+                street,
+                postal_code,
+                locality,
+                region,
+                country,
+                cost,
+                price,
+                currency,
+                availability,
+                valid_from,
+                registration_url,
+                virtual_url,
+                sequence,
+            } = *args;
             let Some(start) = require_flag(
                 start,
                 "start",
@@ -428,9 +487,26 @@ pub fn run(command: PageCommand) -> ExitCode {
                     EventStatusArg::Rescheduled => GivenStatus::Rescheduled,
                 }),
                 organiser,
+                organiser_url,
+                performers,
                 venue,
                 address,
+                address_parts: GivenAddressParts {
+                    street,
+                    postal_code,
+                    locality,
+                    region,
+                    country,
+                },
                 cost,
+                price,
+                currency,
+                availability: availability.map(|a| match a {
+                    AvailabilityArg::InStock => GivenAvailability::InStock,
+                    AvailabilityArg::SoldOut => GivenAvailability::SoldOut,
+                    AvailabilityArg::PreOrder => GivenAvailability::PreOrder,
+                }),
+                valid_from,
                 registration_url,
                 virtual_url,
                 sequence,

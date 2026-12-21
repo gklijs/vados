@@ -280,6 +280,38 @@ fn dated_pages_and_the_home_page_carry_structured_data() {
 }
 
 #[test]
+fn an_organization_names_its_logo_in_full() {
+    let site = blog(
+        "organization",
+        r#", "siteUrl": "https://example.com",
+            "author": { "name": "Net", "type": "organization", "logo": "/logo",
+                        "parentOrganization": { "name": "Party", "url": "https://party.example" } }"#,
+    );
+    let report = site.check();
+    assert!(report.findings.is_empty(), "{:?}", report.findings);
+    site.generate();
+
+    let home_html = site.published("index.html");
+    let home = structured_data(&home_html);
+    let author = &home["@graph"][1];
+    assert_eq!(author["@type"], "Organization");
+    let logo = author["logo"]["url"].as_str().unwrap();
+    assert!(
+        logo.starts_with("https://example.com/img/logo-w") && logo.ends_with(".webp"),
+        "{logo}"
+    );
+    let file = site
+        .destination
+        .join(logo.trim_start_matches("https://example.com/"));
+    assert!(file.exists(), "{} was not published", file.display());
+    assert!(author["logo"]["width"].as_u64().unwrap() >= 112);
+    assert_eq!(author["parentOrganization"]["name"], "Party");
+
+    let post = structured_data(&site.published("blog/post.html"));
+    assert_eq!(post["author"]["@type"], "Organization");
+}
+
+#[test]
 fn static_files_are_published_as_they_are_and_unlisted_pages_stay_unlisted() {
     let site = blog(
         "static_and_unlisted",

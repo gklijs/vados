@@ -30,6 +30,8 @@ pub(crate) struct UiText {
     pub(crate) event_address: &'static str,
     pub(crate) event_organiser: &'static str,
     pub(crate) event_cost: &'static str,
+    /// Labels the people who perform or speak at an event.
+    pub(crate) event_performers: &'static str,
     pub(crate) event_not_confirmed: &'static str,
     pub(crate) event_online: &'static str,
     pub(crate) event_in_person: &'static str,
@@ -109,6 +111,7 @@ const EN: UiText = UiText {
     event_address: "Address",
     event_organiser: "Organiser",
     event_cost: "Cost",
+    event_performers: "With",
     event_not_confirmed: "Not confirmed",
     event_online: "Online",
     event_in_person: "In person",
@@ -185,6 +188,7 @@ const NL: UiText = UiText {
     event_address: "Adres",
     event_organiser: "Organisator",
     event_cost: "Kosten",
+    event_performers: "Met",
     event_not_confirmed: "Niet bevestigd",
     event_online: "Online",
     event_in_person: "Op locatie",
@@ -260,6 +264,7 @@ const DE: UiText = UiText {
     event_address: "Adresse",
     event_organiser: "Veranstalter",
     event_cost: "Kosten",
+    event_performers: "Mit",
     event_not_confirmed: "Nicht bestätigt",
     event_online: "Online",
     event_in_person: "Vor Ort",
@@ -336,6 +341,7 @@ const FR: UiText = UiText {
     event_address: "Adresse",
     event_organiser: "Organisateur",
     event_cost: "Coût",
+    event_performers: "Avec",
     event_not_confirmed: "Non confirmé",
     event_online: "En ligne",
     event_in_person: "Sur place",
@@ -415,6 +421,7 @@ const ES: UiText = UiText {
     event_address: "Dirección",
     event_organiser: "Organización",
     event_cost: "Coste",
+    event_performers: "Con",
     event_not_confirmed: "Sin confirmar",
     event_online: "En línea",
     event_in_person: "Presencial",
@@ -487,6 +494,93 @@ pub(crate) fn is_translated(language: &str) -> bool {
     translation(language).is_some()
 }
 
+/// The site language as Open Graph writes `og:locale`: `language_TERRITORY`.
+/// A region subtag in the tag is used as it is (`nl-BE` gives `nl_BE`, and
+/// `sr-Latn-RS` gives `sr_RS`); a bare language gets the territory it is
+/// usually published from (`nl` gives `nl_NL`, `en` gives `en_US`, Open
+/// Graph's own default). `None` for a language without one here, or a tag
+/// that isn't a language: link previews then get no locale rather than an
+/// invalid one, and `check` suggests adding a region.
+pub(crate) fn og_locale(language: &str) -> Option<String> {
+    let mut subtags = language.split(['-', '_']);
+    let primary = subtags.next()?.to_ascii_lowercase();
+    if !(2..=3).contains(&primary.len()) || !primary.bytes().all(|b| b.is_ascii_alphabetic()) {
+        return None;
+    }
+    // After the language come an optional script (four letters) and then
+    // the region: two letters, or three digits, which Open Graph can't use.
+    let subtags: Vec<&str> = subtags.take_while(|s| s.len() != 1).collect(); // a singleton starts extensions
+    let region = subtags
+        .iter()
+        .find(|s| s.len() == 2 && s.bytes().all(|b| b.is_ascii_alphabetic()))
+        .map(|s| s.to_ascii_uppercase());
+    let traditional_chinese =
+        primary == "zh" && subtags.iter().any(|s| s.eq_ignore_ascii_case("hant"));
+    let territory = match region {
+        Some(region) => region,
+        None if traditional_chinese => String::from("TW"),
+        None => DEFAULT_TERRITORIES
+            .iter()
+            .find(|(l, _)| *l == primary)
+            .map(|(_, t)| String::from(*t))?,
+    };
+    Some(format!("{primary}_{territory}"))
+}
+
+/// The territory a bare language tag is taken to mean for `og:locale`.
+/// Where a language is spoken in several, the one most sites in it come
+/// from; a site elsewhere gives a region in its `language` (`pt-PT`, `en-GB`).
+const DEFAULT_TERRITORIES: &[(&str, &str)] = &[
+    ("af", "ZA"),
+    ("bg", "BG"),
+    ("ca", "ES"),
+    ("cs", "CZ"),
+    ("cy", "GB"),
+    ("da", "DK"),
+    ("de", "DE"),
+    ("el", "GR"),
+    ("en", "US"),
+    ("es", "ES"),
+    ("et", "EE"),
+    ("eu", "ES"),
+    ("fa", "IR"),
+    ("fi", "FI"),
+    ("fr", "FR"),
+    ("fy", "NL"),
+    ("ga", "IE"),
+    ("gl", "ES"),
+    ("he", "IL"),
+    ("hi", "IN"),
+    ("hr", "HR"),
+    ("hu", "HU"),
+    ("id", "ID"),
+    ("is", "IS"),
+    ("it", "IT"),
+    ("ja", "JP"),
+    ("ko", "KR"),
+    ("lb", "LU"),
+    ("lt", "LT"),
+    ("lv", "LV"),
+    ("mt", "MT"),
+    ("nb", "NO"),
+    ("nl", "NL"),
+    ("nn", "NO"),
+    ("pl", "PL"),
+    ("pt", "BR"),
+    ("ro", "RO"),
+    ("ru", "RU"),
+    ("sk", "SK"),
+    ("sl", "SI"),
+    ("sq", "AL"),
+    ("sr", "RS"),
+    ("sv", "SE"),
+    ("th", "TH"),
+    ("tr", "TR"),
+    ("uk", "UA"),
+    ("vi", "VN"),
+    ("zh", "CN"),
+];
+
 /// The interface text for `language`, falling back to English.
 pub(crate) fn ui_text(language: &str) -> &'static UiText {
     translation(language).unwrap_or(&EN)
@@ -514,6 +608,25 @@ mod tests {
         assert_eq!(ui_text("es").format_date(&date), "22 de octubre de 2026");
         let first: PageDate = "2026-03-01".parse().unwrap();
         assert_eq!(ui_text("fr").format_date(&first), "1er mars 2026");
+    }
+
+    #[test]
+    fn open_graph_locales_are_language_and_territory() {
+        assert_eq!(og_locale("nl").as_deref(), Some("nl_NL"));
+        assert_eq!(og_locale("en").as_deref(), Some("en_US"));
+        assert_eq!(og_locale("NL-be").as_deref(), Some("nl_BE"));
+        assert_eq!(og_locale("en_GB").as_deref(), Some("en_GB"));
+        assert_eq!(og_locale("sr-Latn-RS").as_deref(), Some("sr_RS"));
+        assert_eq!(og_locale("zh").as_deref(), Some("zh_CN"));
+        assert_eq!(og_locale("zh-Hant").as_deref(), Some("zh_TW"));
+        // A UN M.49 region has no Open Graph form: the default stands in.
+        assert_eq!(og_locale("es-419").as_deref(), Some("es_ES"));
+        // A singleton starts extensions, which hold no region.
+        assert_eq!(og_locale("de-u-co-ph").as_deref(), Some("de_DE"));
+        assert_eq!(og_locale("xh"), None);
+        assert_eq!(og_locale("xh-ZA").as_deref(), Some("xh_ZA"));
+        assert_eq!(og_locale(""), None);
+        assert_eq!(og_locale("english"), None);
     }
 
     #[test]

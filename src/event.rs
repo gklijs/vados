@@ -41,6 +41,106 @@ pub(crate) enum EventStatus {
     Rescheduled,
 }
 
+/// Whether tickets or places are still to be had: `inStock`, `soldOut` or
+/// `preOrder`.
+// See `vados.allium`'s `EventAvailability`.
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone, Copy)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum EventAvailability {
+    InStock,
+    SoldOut,
+    PreOrder,
+}
+
+/// The venue's address: a line of text, or its parts, which search engines
+/// read best.
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[serde(untagged)]
+pub(crate) enum EventAddress {
+    Text(String),
+    Parts(PostalAddress),
+}
+
+/// An address in parts, each as it should be shown.
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone, Default)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(deny_unknown_fields))]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PostalAddress {
+    /// The street and number, such as `Street 1`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) street: Option<String>,
+    /// The postal code, such as `1234 AB`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) postal_code: Option<String>,
+    /// The town or city.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) locality: Option<String>,
+    /// The province, state or region.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) region: Option<String>,
+    /// The country: a two-letter code such as `NL`, or its name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) country: Option<String>,
+}
+
+impl EventAddress {
+    /// The address on one line, as readers and calendars get it: `Street 1,
+    /// 1234 AB City, NL`. `None` when it says nothing.
+    pub(crate) fn written(&self) -> Option<String> {
+        match self {
+            EventAddress::Text(text) => Some(text.trim())
+                .filter(|t| !t.is_empty())
+                .map(String::from),
+            EventAddress::Parts(parts) => {
+                let place = [known(&parts.postal_code), known(&parts.locality)]
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                let line = [
+                    known(&parts.street).map(String::from),
+                    Some(place).filter(|p| !p.is_empty()),
+                    known(&parts.region).map(String::from),
+                    known(&parts.country).map(String::from),
+                ]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(", ");
+                Some(line).filter(|l| !l.is_empty())
+            }
+        }
+    }
+
+    fn to_structured_data(&self) -> Option<Value> {
+        match self {
+            EventAddress::Text(_) => self.written().map(Value::String),
+            EventAddress::Parts(parts) => {
+                let mut address = Map::new();
+                for (key, value) in [
+                    ("streetAddress", &parts.street),
+                    ("postalCode", &parts.postal_code),
+                    ("addressLocality", &parts.locality),
+                    ("addressRegion", &parts.region),
+                    ("addressCountry", &parts.country),
+                ] {
+                    if let Some(value) = known(value) {
+                        address.insert(key.into(), json!(value));
+                    }
+                }
+                if address.is_empty() {
+                    return None;
+                }
+                address.insert("@type".into(), json!("PostalAddress"));
+                Some(Value::Object(address))
+            }
+        }
+    }
+}
+
 /// The pattern of an event's `start` and `end`, for the published schema: a
 /// date and time with a UTC offset, the forms `jiff::Timestamp` reads.
 #[cfg(test)]
@@ -49,7 +149,7 @@ pub(crate) const MOMENT_PATTERN: &str = r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}(:\d
 /// Makes the page an event. A detail left out is shown as "not confirmed",
 /// never guessed.
 // page.json's `event`, as written.
-#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone, Default)]
 #[cfg_attr(test, derive(schemars::JsonSchema))]
 #[cfg_attr(test, schemars(deny_unknown_fields))]
 #[serde(rename_all = "camelCase")]
@@ -73,16 +173,38 @@ pub(crate) struct EventConfig {
     /// Who organises it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) organiser: Option<String>,
+    /// The organiser's website, as an http(s) URL.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) organiser_url: Option<String>,
+    /// Who performs or speaks, by name.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) performers: Vec<String>,
     /// Where it happens: the venue's name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) venue: Option<String>,
-    /// The venue's address.
+    /// The venue's address: a line of text, or its parts (`street`,
+    /// `postalCode`, `locality`, `region`, `country`), which search engines
+    /// read best.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) address: Option<String>,
+    pub(crate) address: Option<EventAddress>,
     /// What it costs, as the organiser states it. Leaving it out means
     /// unknown, never free.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) cost: Option<String>,
+    /// The price as a number, `0` when free, for search engines; `cost`
+    /// stays what readers see. Needs `currency`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) price: Option<serde_json::Number>,
+    /// The currency of `price`, as an ISO 4217 code such as `EUR`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) currency: Option<String>,
+    /// Whether tickets or places are still to be had.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) availability: Option<EventAvailability>,
+    /// When registration or ticket sales open, in the same form as `start`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, schemars(pattern(MOMENT_PATTERN)))]
+    pub(crate) valid_from: Option<String>,
     /// Where to register, as an http(s) URL.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) registration_url: Option<String>,
@@ -102,6 +224,8 @@ pub(crate) struct EventConfig {
 /// by `check` and left off the page, rather than the whole build.
 #[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone)]
 #[serde(untagged)]
+// A page has at most one event, so its size doesn't matter.
+#[allow(clippy::large_enum_variant)]
 pub(crate) enum DeclaredEvent {
     Readable(EventConfig),
     Unreadable(Value),
@@ -133,6 +257,7 @@ pub(crate) struct Event {
     pub(crate) config: EventConfig,
     pub(crate) start: Timestamp,
     pub(crate) end: Option<Timestamp>,
+    pub(crate) valid_from: Option<Timestamp>,
     time_zone: TimeZone,
 }
 
@@ -208,14 +333,33 @@ impl EventConfig {
                 .map_err(|e| problems.push(e))
                 .ok()
         });
+        let valid_from = self.valid_from.as_deref().and_then(|from| {
+            read_moment("validFrom", from, zone.as_ref())
+                .map_err(|e| problems.push(e))
+                .ok()
+        });
         if let (Some(start), Some(end)) = (start, end) {
             if end <= start {
                 problems.push(String::from("end is not after start"));
             }
         }
+        if let Some(price) = &self.price {
+            if price.as_f64().is_none_or(|p| p < 0.0) {
+                problems.push(format!("price `{price}` is not zero or more"));
+            }
+        }
+        if let Some(currency) = self.currency.as_deref() {
+            let code = currency.trim();
+            if code.len() != 3 || !code.bytes().all(|b| b.is_ascii_alphabetic()) {
+                problems.push(format!(
+                    "currency `{currency}` is not a three-letter ISO 4217 code, like EUR"
+                ));
+            }
+        }
         for (field, url) in [
             ("registrationUrl", &self.registration_url),
             ("virtualUrl", &self.virtual_url),
+            ("organiserUrl", &self.organiser_url),
         ] {
             if let Some(url) = url.as_deref().filter(|u| !is_http_url(u)) {
                 problems.push(format!("{field} `{url}` is not an absolute http(s) URL"));
@@ -226,6 +370,7 @@ impl EventConfig {
                 config: self.clone(),
                 start,
                 end,
+                valid_from,
                 time_zone,
             }),
             _ => Err(problems),
@@ -301,12 +446,35 @@ impl Event {
         };
         let mut rows = vec![(ui.event_attendance, String::from(attendance))];
         rows.push((ui.event_venue, or_unknown(&self.config.venue)));
-        if let Some(address) = known(&self.config.address) {
-            rows.push((ui.event_address, String::from(address)));
+        if let Some(address) = self.address() {
+            rows.push((ui.event_address, address));
         }
         rows.push((ui.event_organiser, or_unknown(&self.config.organiser)));
+        let performers = self.performers();
+        if !performers.is_empty() {
+            rows.push((ui.event_performers, performers.join(", ")));
+        }
         rows.push((ui.event_cost, or_unknown(&self.config.cost)));
         rows
+    }
+
+    fn address(&self) -> Option<String> {
+        self.config.address.as_ref().and_then(EventAddress::written)
+    }
+
+    fn performers(&self) -> Vec<&str> {
+        self.config
+            .performers
+            .iter()
+            .map(|p| p.trim())
+            .filter(|p| !p.is_empty())
+            .collect()
+    }
+
+    /// The price and its currency, only when both are given.
+    pub(crate) fn price(&self) -> Option<(&serde_json::Number, String)> {
+        let currency = known(&self.config.currency)?.to_ascii_uppercase();
+        Some((self.config.price.as_ref()?, currency))
     }
 
     pub(crate) fn registration_url(&self) -> Option<&str> {
@@ -369,7 +537,11 @@ impl Event {
         }
         let mut locations = vec![];
         let venue = known(&self.config.venue);
-        let address = known(&self.config.address);
+        let address = self
+            .config
+            .address
+            .as_ref()
+            .and_then(EventAddress::to_structured_data);
         if venue.is_some() || address.is_some() {
             let mut place = Map::new();
             place.insert("@type".into(), json!("Place"));
@@ -394,16 +566,54 @@ impl Event {
             }
         }
         if let Some(organiser) = known(&self.config.organiser) {
-            event.insert(
-                "organizer".into(),
-                json!({ "@type": "Organization", "name": organiser }),
-            );
+            let mut organizer = Map::new();
+            organizer.insert("@type".into(), json!("Organization"));
+            organizer.insert("name".into(), json!(organiser));
+            if let Some(url) = known(&self.config.organiser_url) {
+                organizer.insert("url".into(), json!(url));
+            }
+            event.insert("organizer".into(), Value::Object(organizer));
         }
-        // No price: `cost` is free text, and a number would be a guess.
-        if let Some(url) = self.registration_url() {
+        let performers = self.performers();
+        if !performers.is_empty() {
+            let performers: Vec<Value> = performers
+                .into_iter()
+                .map(|name| json!({ "@type": "Person", "name": name }))
+                .collect();
+            event.insert("performer".into(), Value::Array(performers));
+        }
+        // A price only when page.json gives one: `cost` is free text, and a
+        // number read from it would be a guess.
+        let price = self.price();
+        let availability = self.config.availability.map(|a| match a {
+            EventAvailability::InStock => "InStock",
+            EventAvailability::SoldOut => "SoldOut",
+            EventAvailability::PreOrder => "PreOrder",
+        });
+        let valid_from = known(&self.config.valid_from);
+        if self.registration_url().is_some()
+            || price.is_some()
+            || availability.is_some()
+            || valid_from.is_some()
+        {
             let mut offer = Map::new();
             offer.insert("@type".into(), json!("Offer"));
-            offer.insert("url".into(), json!(url));
+            if let Some(url) = self.registration_url().or(url) {
+                offer.insert("url".into(), json!(url));
+            }
+            if let Some((price, currency)) = price {
+                offer.insert("price".into(), json!(price));
+                offer.insert("priceCurrency".into(), json!(currency));
+            }
+            if let Some(availability) = availability {
+                offer.insert(
+                    "availability".into(),
+                    json!(format!("https://schema.org/{availability}")),
+                );
+            }
+            if let Some(valid_from) = valid_from {
+                offer.insert("validFrom".into(), json!(valid_from));
+            }
             if let Some(cost) = known(&self.config.cost) {
                 offer.insert("description".into(), json!(cost));
             }
@@ -432,7 +642,7 @@ impl Event {
         if let Some(summary) = entry.summary.as_deref() {
             lines.push(format!("DESCRIPTION:{}", ics_text(summary)));
         }
-        let location: Vec<&str> = [known(&self.config.venue), known(&self.config.address)]
+        let location: Vec<String> = [known(&self.config.venue).map(String::from), self.address()]
             .into_iter()
             .flatten()
             .collect();
@@ -594,15 +804,7 @@ mod tests {
             start: start.into(),
             end: end.map(String::from),
             time_zone: zone.into(),
-            attendance: None,
-            status: None,
-            organiser: None,
-            venue: None,
-            address: None,
-            cost: None,
-            registration_url: None,
-            virtual_url: None,
-            sequence: None,
+            ..EventConfig::default()
         }
     }
 
@@ -661,6 +863,77 @@ mod tests {
     fn everything_wrong_is_named_at_once() {
         let mut c = config("tomorrow", Some("later"), "Mars/Olympus");
         c.registration_url = Some("/register".into());
+        assert_eq!(problems(c).len(), 4);
+    }
+
+    #[test]
+    fn rich_result_details_are_published_as_given() {
+        let mut c = config("2026-11-05T14:00:00+01:00", None, "Europe/Amsterdam");
+        c.address = Some(
+            serde_json::from_str(
+                r#"{"street":"Street 1","postalCode":"1234 AB","locality":"Utrecht","country":"NL"}"#,
+            )
+            .unwrap(),
+        );
+        c.organiser = Some("Network".into());
+        c.organiser_url = Some("https://network.example".into());
+        c.performers = vec!["Alice".into(), " ".into(), "Bob".into()];
+        c.cost = Some("Free".into());
+        c.price = Some(serde_json::Number::from(0));
+        c.currency = Some("eur".into());
+        c.availability = Some(EventAvailability::SoldOut);
+        c.valid_from = Some("2026-10-01T09:00:00+02:00".into());
+        let item = event_item(c);
+        let event = item.event.as_ref().unwrap();
+        let data =
+            event.to_structured_data(&item, Some("https://example.com/agenda/jam"), None, None);
+        let address = &data["location"]["address"];
+        assert_eq!(address["@type"], "PostalAddress");
+        assert_eq!(address["streetAddress"], "Street 1");
+        assert_eq!(address["postalCode"], "1234 AB");
+        assert_eq!(address["addressLocality"], "Utrecht");
+        assert_eq!(address["addressCountry"], "NL");
+        assert!(address.get("addressRegion").is_none());
+        assert_eq!(data["organizer"]["url"], "https://network.example");
+        assert_eq!(data["performer"][1]["name"], "Bob");
+        assert_eq!(data["performer"].as_array().unwrap().len(), 2);
+        let offer = &data["offers"];
+        assert_eq!(offer["price"], 0);
+        assert_eq!(offer["priceCurrency"], "EUR");
+        assert_eq!(offer["availability"], "https://schema.org/SoldOut");
+        assert_eq!(offer["validFrom"], "2026-10-01T09:00:00+02:00");
+        // Without a registration link, the offer is on the page itself.
+        assert_eq!(offer["url"], "https://example.com/agenda/jam");
+        assert_eq!(offer["description"], "Free");
+
+        let ui = ui_text("en");
+        let rows = event.detail_rows(ui);
+        assert!(rows.contains(&(ui.event_address, "Street 1, 1234 AB Utrecht, NL".into())));
+        assert!(rows.contains(&(ui.event_performers, "Alice, Bob".into())));
+    }
+
+    #[test]
+    fn a_text_address_stays_text_and_a_price_needs_its_currency() {
+        let mut c = config("2026-11-05T14:00:00+01:00", None, "Europe/Amsterdam");
+        c.address = Some(serde_json::from_str(r#""Street 1, Utrecht""#).unwrap());
+        c.price = Some(serde_json::Number::from(5));
+        let item = event_item(c);
+        let data = item
+            .event
+            .as_ref()
+            .unwrap()
+            .to_structured_data(&item, None, None, None);
+        assert_eq!(data["location"]["address"], "Street 1, Utrecht");
+        assert!(data.get("offers").is_none());
+    }
+
+    #[test]
+    fn a_bad_price_currency_or_organiser_url_is_rejected() {
+        let mut c = config("2026-11-05T14:00:00+01:00", None, "Europe/Amsterdam");
+        c.price = Some(serde_json::Number::from_f64(-1.5).unwrap());
+        c.currency = Some("euro".into());
+        c.organiser_url = Some("network.example".into());
+        c.valid_from = Some("2026-10-01T09:00:00+01:00".into()); // summer time then
         assert_eq!(problems(c).len(), 4);
     }
 

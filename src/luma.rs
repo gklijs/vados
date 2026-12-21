@@ -123,15 +123,7 @@ impl LumaEvent {
                 start: start.clone(),
                 end: self.end.clone(),
                 time_zone: self.time_zone.clone().unwrap_or_default(),
-                attendance: None,
-                status: None,
-                organiser: None,
-                venue: None,
-                address: None,
-                cost: None,
-                registration_url: None,
-                virtual_url: None,
-                sequence: None,
+                ..EventConfig::default()
             }
             .resolve(),
         )

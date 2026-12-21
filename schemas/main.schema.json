@@ -6,9 +6,38 @@
       "additionalProperties": false,
       "description": "Who writes the site.",
       "properties": {
+        "logo": {
+          "description": "An organization's logo, as an image reference such as `/logo`, at least 112×112 pixels. Search engines may show it with the site.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "name": {
           "description": "The author's name.",
           "type": "string"
+        },
+        "parentOrganization": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ParentOrganizationConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The larger organization this one is part of, such as a party for one of its networks."
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AuthorType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`person`, or `organization` for a site run by a club, network, association or company. `person` when absent."
         },
         "url": {
           "description": "The author's own page, when it isn't the site's home page.",
@@ -22,6 +51,14 @@
         "name"
       ],
       "type": "object"
+    },
+    "AuthorType": {
+      "description": "Whether the site's author is a person or an organization.",
+      "enum": [
+        "person",
+        "organization"
+      ],
+      "type": "string"
     },
     "Color": {
       "description": "One of Bulma's named colours.",
@@ -188,6 +225,27 @@
         }
       ],
       "description": "A page's path, such as `/blog`, or a list of them."
+    },
+    "ParentOrganizationConfig": {
+      "additionalProperties": false,
+      "description": "The organization a site's organization is part of.",
+      "properties": {
+        "name": {
+          "description": "Its name.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Its website.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
     },
     "SearchConfig": {
       "additionalProperties": false,
