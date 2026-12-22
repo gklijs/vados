@@ -22,6 +22,7 @@ mod markdown;
 mod mermaid;
 pub mod page_date;
 mod parallel;
+mod reading_time;
 #[cfg(test)]
 mod schemas;
 pub mod search;

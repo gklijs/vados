@@ -17,6 +17,13 @@
   such as `IMG_1234.jpg`, or "image of ..."), in content and in `images.json`. It also warns about a social icon with
   less than 3:1 contrast against the navbar, worked out from `navbarColor` and the site's `colors`, and suggests black
   or white instead; the README's advice on picking those colours by hand is gone.
+- Readability help for cognitive accessibility (#109), without any script in the browser. `"readingTime": true` in
+  `main.json` shows how long a dated page takes to read after its date ("12 March 2026 · 4 min read", in the site
+  language), on the page and on the tiles and side notifications linking to it: its words at 200 a minute, rounded
+  up. `"comfortableTypography": true` keeps the text of a page's own content at most about 70 characters wide, with
+  more space between lines and paragraphs. Both are off unless turned on. `check` warns about sentences of more than
+  40 words and paragraphs of more than 150, finding sentence ends with the site language's common abbreviations in
+  mind. The README's new Readability section adds plain-language advice.
 
 ### Added
 

@@ -85,6 +85,9 @@ pub(crate) struct Item {
     pub(crate) agenda: Option<AgendaConfig>,
     /// The page's tags, each once, as first written; see `crate::tags`.
     pub(crate) tags: Vec<String>,
+    /// How many minutes the page takes to read, for a dated page on a site
+    /// that shows reading times; see `crate::reading_time`.
+    pub(crate) reading_minutes: Option<u32>,
 }
 
 impl Item {
@@ -116,6 +119,7 @@ impl Item {
             event,
             agenda,
             tags,
+            reading_minutes: None,
         }
     }
     /// When the page last changed: its `updated` date, or else its `date`.

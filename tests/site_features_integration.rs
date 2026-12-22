@@ -1281,3 +1281,101 @@ fn a_colour_that_isnt_hex_stops_generation_before_anything_is_written() {
         .any(|f| f.kind == FindingKind::InvalidColor));
     assert!(!site.exists("index.html"));
 }
+
+#[test]
+fn reading_time_is_off_by_default() {
+    let site = Site::new("");
+    site.write(
+        "page.json",
+        r#"{"title":"Home","content":"<p>home</p>","latest":{"from":"/news"}}"#,
+    );
+    site.write(
+        "news/post/page.json",
+        &page("Post", r#","date":"2026-03-12""#),
+    );
+    site.generate();
+    assert!(!site.published("news/post.html").contains("leestijd"));
+    assert!(!site.published("index.html").contains("leestijd"));
+}
+
+#[test]
+fn reading_time_follows_the_date_of_dated_pages_and_their_tiles() {
+    let site = Site::new(r#","readingTime":true"#);
+    site.write(
+        "page.json",
+        r#"{"title":"Home","content":"<p>home</p>","latest":{"from":"/news"}}"#,
+    );
+    // 401 words at 200 a minute: three minutes, rounded up.
+    let body = format!("<p>{}</p>", "woord ".repeat(401));
+    site.write(
+        "news/post/page.json",
+        &format!(r#"{{"title":"Post","date":"2026-03-12","content":"{body}"}}"#),
+    );
+    site.write("news/about/page.json", &page("About", ""));
+    site.generate();
+    let post = site.published("news/post.html");
+    assert!(
+        post.contains(r#"<time datetime="2026-03-12">12 maart 2026</time> · 3 min. leestijd"#),
+        "{post}"
+    );
+    let home = site.published("index.html");
+    assert!(
+        home.contains("12 maart 2026</time> · 3 min. leestijd"),
+        "{home}"
+    );
+    // The undated page has none of its own; its side notification for the
+    // post shows the post's.
+    let about = site.published("news/about.html");
+    assert_eq!(about.matches("leestijd").count(), 1, "{about}");
+    assert!(
+        about.contains("12 maart 2026</time> · 3 min. leestijd"),
+        "{about}"
+    );
+}
+
+#[test]
+fn comfortable_typography_is_only_there_when_asked() {
+    let site = Site::new("");
+    site.generate();
+    assert!(!site.published("index.html").contains("70ch"));
+
+    let site = Site::new(r#","comfortableTypography":true"#);
+    site.generate();
+    let home = site.published("index.html");
+    let style = &home[home.find("<style>").unwrap()..home.find("</style>").unwrap()];
+    assert!(style.contains("max-width:70ch"), "{style}");
+    assert!(style.contains("line-height:1.6"), "{style}");
+}
+
+#[test]
+fn very_long_sentences_and_paragraphs_are_warned_about() {
+    let site = Site::new("");
+    let long_sentence = format!("Deze zin {}is lang.", "loopt ".repeat(40));
+    let long_paragraph = "Een korte zin. ".repeat(60);
+    site.write(
+        "page.json",
+        &format!(
+            r#"{{"title":"Home","content":"<p>Kort. {long_sentence}</p><p>{long_paragraph}</p><p>Zie bijv. Hoofdstuk 3 voor meer.</p>"}}"#
+        ),
+    );
+    let report = site.check();
+    let found: Vec<&vados::check::Finding> = report
+        .findings
+        .iter()
+        .filter(|f| {
+            matches!(
+                f.kind,
+                FindingKind::LongSentence | FindingKind::LongParagraph
+            )
+        })
+        .collect();
+    assert_eq!(found.len(), 2, "{:#?}", report.findings);
+    assert_eq!(found[0].kind, FindingKind::LongSentence);
+    assert!(found[0]
+        .detail
+        .as_deref()
+        .unwrap()
+        .starts_with("44 words: \"Deze zin loopt"));
+    assert_eq!(found[1].kind, FindingKind::LongParagraph);
+    assert!(report.passed());
+}

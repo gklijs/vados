@@ -6,7 +6,7 @@
     <p class="subtitle">{{ s }}</p>
     {% endif %}
     {% if let Some(d) = date %}
-    <p class="mb-2"><time datetime="{{ d.iso }}">{{ d.text }}</time></p>
+    <p class="mb-2"><time datetime="{{ d.iso }}">{{ d.text }}</time>{% if let Some(r) = d.reading_time %} · {{ r }}{% endif %}</p>
     {% endif %}
     {% if let Some(i) = image %}
     {{ i|safe }}

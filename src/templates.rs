@@ -1,8 +1,7 @@
 use crate::bulma::{ImageType, TilePlacement};
 use crate::config_files::SpareTileLink;
-use crate::page_date::PageDate;
 use crate::structure::MenuType::Internal;
-use crate::structure::{MenuItem, SocialItem};
+use crate::structure::{Item, MenuItem, SocialItem};
 use crate::ui_text::UiText;
 use askama::Template;
 
@@ -30,6 +29,8 @@ pub(crate) struct PageTemplate<'a> {
     pub(crate) background_class: &'a str,
     pub(crate) data_theme: Option<&'a str>,
     pub(crate) stretch_side_notification: bool,
+    /// Adds `comfortable_typography.css` to the inline style.
+    pub(crate) comfortable_typography: bool,
     pub(crate) navigation: &'a str,
     pub(crate) breadcrumbs: Option<String>,
     pub(crate) side_menu: Option<&'a String>,
@@ -146,14 +147,20 @@ pub(crate) struct SideMenuTemplate<'a> {
 pub(crate) struct DisplayDate {
     pub(crate) iso: String,
     pub(crate) text: String,
+    /// How long the page takes to read, when the site shows that.
+    pub(crate) reading_time: Option<String>,
 }
 
 impl DisplayDate {
-    pub(crate) fn new(date: &PageDate, ui: &UiText) -> DisplayDate {
-        DisplayDate {
+    /// A page's date, with its reading time when it has one.
+    pub(crate) fn of(item: &Item, ui: &UiText) -> Option<DisplayDate> {
+        item.date.map(|date| DisplayDate {
             iso: date.to_string(),
-            text: ui.format_date(date),
-        }
+            text: ui.format_date(&date),
+            reading_time: item
+                .reading_minutes
+                .map(|n| ui.reading_time.replace("{n}", &n.to_string())),
+        })
     }
 }
 

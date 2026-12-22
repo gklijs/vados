@@ -1,0 +1,4 @@
+#main-content-box>.content{line-height:1.6;}
+#main-content-box>.content :is(p,li,dd,blockquote,figcaption,h2,h3,h4,h5,h6){max-width:70ch;}
+#main-content-box>.content p:not(:last-child){margin-bottom:1.5em;}
+#main-content-box>.content li+li{margin-top:0.5em;}

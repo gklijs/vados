@@ -237,6 +237,7 @@ fn generate_inner(
             page_config,
             &structure,
             MarkdownOptions::for_site(&main_config),
+            main_config.shows_reading_time(),
         )
     });
     for content_items in content_items {

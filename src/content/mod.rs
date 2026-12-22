@@ -60,6 +60,8 @@ pub(crate) struct GenericContent {
     /// Whether the last side notification grows to end with the page's
     /// content.
     stretch_side_notification: bool,
+    /// Whether pages carry vados's comfortable typography for their content.
+    comfortable_typography: bool,
     css_links: Vec<String>,
     js_links: Vec<String>,
     footer: String,
@@ -185,6 +187,7 @@ impl GenericContent {
             background_class,
             data_theme: main_config.color_scheme.map(ColorScheme::to_data_theme),
             stretch_side_notification: main_config.stretch_side_notification.unwrap_or(false),
+            comfortable_typography: main_config.has_comfortable_typography(),
             css_links,
             js_links,
             footer,
