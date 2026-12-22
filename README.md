@@ -106,7 +106,7 @@ and the error contains the findings that prevented publication. `generator::gene
 ### `check`
 
 Reads the same trees as `generate` and reports every problem it can find -- unreadable files, dangling content or
-image references, incomplete social links, and so on -- without writing anything. Exits non-zero iff at least one
+image references, incomplete social links, [accessibility problems](#accessibility) in content, and so on -- without writing anything. Exits non-zero iff at least one
 error-severity finding turned up; warnings are reported but never fail the check. Safe (and fast) to run on every
 save.
 
@@ -436,7 +436,7 @@ and block authoring rewrites that would lose them.
 | --- | --- | --- | --- |
 | `$schema` | string | Absent | The JSON Schema this file follows, so editors can complete and check it. vados itself ignores it. [Details](#editor-support). |
 | `list` | array of objects | Required | The images, each published as responsive AVIF and WebP variants. [Details](#project-layout). |
-| `list[].altText` | string | Required | What the image shows, for readers who can't see it. Required. [Details](#project-layout). |
+| `list[].altText` | string | Required | What the image shows, for readers who can't see it. Required; `check` warns about a file name or "image of ...". [Details](#accessibility). |
 | `list[].fileName` | string | Required | The image file, in the same directory as this images.json. [Details](#project-layout). |
 | `list[].title` | string | Absent | The image's caption. [Details](#project-layout). |
 | `title` | string | Absent | A title for the directory's images. [Details](#project-layout). |
@@ -666,12 +666,13 @@ colour-scheme preference, so pages show its dark theme to readers who prefer one
 (`has-background-light-soft`). Colours a site chooses -- the navbar, notification colours, brand colours of social
 icons -- stay as chosen in both themes. What sits on a chosen colour follows that colour instead of the reader's
 scheme (Bulma's `theme-light` on a light colour, `theme-dark` on a dark one), so a heading in a yellow notification
-stays dark, and a yellow navbar's menus stay light. A brand colour that is hard to see on the navbar can be overridden
-with `color` in `menu.json` or `--brand-color` when adding/updating the link. No brand colour is readable on
-every navbar: black logos (Threads, TikTok, Medium and email) disappear on a black navbar, while bright logos
-(such as Spotify and WhatsApp) need a darker override on a white navbar. Check the chosen colours together;
-use white (`ffffff`) on Black/Dark/Link navbars and black (`000000`) on the other default Bulma navbar colours.
-Custom stylesheets may need different overrides.
+stays dark, and a yellow navbar's menus stay light. No brand colour is readable on every navbar: black logos (Threads,
+TikTok, Medium and email) disappear on a black navbar, and bright ones (Instagram, Spotify, WhatsApp) on the default
+yellow one. `check` warns about a social icon with less than 3:1 contrast against the navbar (WCAG's minimum for
+graphics), worked out from `navbarColor` and the site's [`colors`](#the-stylesheet), and suggests black (`000000`) or
+white (`ffffff`) instead; give it as `color` in `menu.json` or `--brand-color` when adding/updating the link. With
+`"includeDefaultCss": false` vados can't know the navbar's colour and doesn't check, and a stylesheet that sets
+`--vados-nav-bg` may need other colours than the ones `check` suggests.
 
 A page's own content sits in Bulma columns, with its left and right notifications in a two-column Bulma grid below it,
 read row by row; on a phone they stack in that same order. Side by side the tiles grow to end with a taller side
@@ -1182,6 +1183,25 @@ one that doesn't.
 A page's title is its one `<h1>`, and the titles of its tiles and Luma events are `<h2>`s under it, so headings
 outline the page for search engines and for screen-reader users jumping between headings. Start a page's own content
 at `##` (or `<h2>`): `check` warns about a `#` heading or `<h1>` in it, since that would make a second one.
+
+`check` also warns about common problems in what you write, in pages' content, tiles and the footer. They are
+warnings, so a site still builds:
+
+- **Vague link text.** Screen-reader users often list a page's links, out of context, so a link's text should say
+  where it goes. `check` warns about links reading "click here", "read more", "here", "link", "more" and the like (in
+  English, Dutch, German, French and Spanish, ignoring case and surrounding punctuation such as "»"), and about links
+  with no text at all: no words, no `aria-label`, no image with alternative text in them. A link whose `aria-label`
+  names the destination passes, whatever its visible text.
+- **Skipped heading levels.** Headings go down one level at a time: `##` followed by `####` makes screen-reader users
+  look for the missing `###`. Content right below the page title starts at `##`, and a tile's content below its title
+  at `###`. Going back up any number of levels is fine.
+- **Tables without header cells.** A `<table>` with no `<th>` leaves screen readers unable to say which column a cell
+  is in. Markdown tables always have a header row.
+- **Alternative text that says nothing**, in `images.json` and in images in content: a file name (`IMG_1234.jpg`,
+  `photo.png`), a camera's file name (`DSC_0042`), just "image" or "photo", or a description starting with "image of",
+  "picture of" or "photo of" (or "foto van", "Bild von", "photo de", "imagen de"), which screen readers already
+  announce. An empty `alt=""` in content marks a decorative image and is left alone.
+- **Social icons that hardly stand out from the navbar**; see [Bulma and dark mode](#bulma-and-dark-mode).
 
 The text vados adds itself -- the skip link, the names of the navigation landmarks and menu toggles, event details, the
 site search and a Luma register button's default label -- follows the site language. It's available in English, Dutch, German, French and

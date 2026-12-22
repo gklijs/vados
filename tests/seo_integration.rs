@@ -92,7 +92,7 @@ fn write(path: &Path, contents: &str) {
 
 const MENU_JSON: &str = r#"{ "mainMenu": [], "socials": [
     { "url": "https://github.com/jo" },
-    { "url": "https://hachyderm.io/@jo", "icon": "mastodon", "color": "6364FF", "label": "Mastodon" }
+    { "url": "https://hachyderm.io/@jo", "icon": "mastodon", "color": "3E3FB0", "label": "Mastodon" }
 ] }"#;
 
 /// A blog with a dated post that has a hero image, and a site-wide default

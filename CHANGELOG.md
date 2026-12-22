@@ -11,6 +11,12 @@
   as Atom categories. `vados page add-tag` and `remove-tag` change a page's tags, and `page new` takes `--tag`.
   `check` warns about tags written differently or differing only by a final `s`, about tags without letters or
   digits, and about an unusable `tags.path`.
+- More accessibility checks (#108), all warnings: `check` now warns about vague link text ("click here", "read more",
+  "here" and the like, in English, Dutch, German, French and Spanish) and links with no text at all, skipped heading
+  levels (`##` followed by `####`), tables without header cells, and alternative text that says nothing (a file name
+  such as `IMG_1234.jpg`, or "image of ..."), in content and in `images.json`. It also warns about a social icon with
+  less than 3:1 contrast against the navbar, worked out from `navbarColor` and the site's `colors`, and suggests black
+  or white instead; the README's advice on picking those colours by hand is gone.
 
 ### Added
 
