@@ -15,7 +15,6 @@ use std::fmt;
 use std::fmt::{Display, Formatter};
 use std::io::Cursor;
 use std::sync::Arc;
-use webp::Encoder;
 
 pub(crate) struct ImageProcessor<'a> {
     resizer: Resizer,
@@ -26,6 +25,8 @@ pub(crate) struct ImageProcessor<'a> {
     /// The reference keys of the images that also get a link-preview crop:
     /// every page's hero image and the site's default one.
     preview_keys: HashSet<String>,
+    /// How many AVIF encodes of one image may run at once.
+    jobs: usize,
     pub(crate) meta_cache: DashMap<String, Arc<ProcessedImage>>,
 }
 
@@ -34,7 +35,11 @@ pub(crate) struct ProcessedImage {
     pub(crate) title: String,
     pub(crate) alt: String,
     pub(crate) ratio: ImageRatio,
+    /// The WebP variants, also the `<img>`'s own `srcset`.
     pub(crate) srcset: String,
+    /// The same widths as AVIF, offered first in a `<source>`: smaller for
+    /// the same look, and browsers without AVIF fall back to the WebP ones.
+    pub(crate) avif_srcset: String,
     pub(crate) src: String,
     /// The size of the `src` variant, given on the `<img>` so the browser
     /// can reserve its space before it loads.
@@ -56,7 +61,7 @@ pub(crate) struct PreviewImage {
 
 // Bump when crop rules, widths, quality, or encoder behaviour changes (including
 // encoder dependency upgrades). This also versions the cached metadata format.
-const SETTINGS_VERSION: u32 = 1;
+const SETTINGS_VERSION: u32 = 2;
 
 #[derive(Serialize, Deserialize)]
 struct CachedImage {
@@ -97,6 +102,7 @@ impl<'a> ImageProcessor<'a> {
         img_source: &'a str,
         destination: &'a crate::files::Output,
         preview_keys: HashSet<String>,
+        jobs: usize,
     ) -> ImageProcessor<'a> {
         let resizer = Resizer::new();
         ImageProcessor {
@@ -106,6 +112,7 @@ impl<'a> ImageProcessor<'a> {
             img_source,
             destination,
             preview_keys,
+            jobs,
             meta_cache: DashMap::new(),
         }
     }
@@ -227,18 +234,26 @@ impl<'a> ImageProcessor<'a> {
         let resize_options =
             ResizeOptions::new().resize_alg(ResizeAlg::Convolution(FilterType::Lanczos3));
         let mut srcset_part = vec![];
+        let mut avif_srcset_part = vec![];
         let widths = all_widths(width);
         // `src` is the fallback for browsers and crawlers that don't read
         // srcset, so it's a variant worth looking at: the widest up to
         // FALLBACK_WIDTH, or the narrowest when every one is wider.
         let src_width = widths
             .iter()
-            .map(|(w, _)| *w)
+            .map(|v| v.width)
             .find(|w| *w <= FALLBACK_WIDTH)
-            .unwrap_or_else(|| widths.last().unwrap().0);
+            .unwrap_or_else(|| widths.last().unwrap().width);
         let mut src = String::new();
-        for (width, quality) in widths {
+        let mut avif_tasks = vec![];
+        for Variant {
+            width,
+            webp_quality,
+            avif_quality,
+        } in widths
+        {
             let path = format!("/img{}/{}-w{}.webp", path_start, file_base, width);
+            let avif_path = format!("/img{}/{}-w{}.avif", path_start, file_base, width);
             let height = ratio.get_height(&width);
             // Create container for data of destination image
             let mut dst_image = Image::new(width, height, src_image.pixel_type());
@@ -249,18 +264,33 @@ impl<'a> ImageProcessor<'a> {
             // Divide RGB channels of destination image by alpha
             alpha_mul_div.divide_alpha_inplace(&mut dst_image)?;
 
-            // Write destination image as webp file
-            let enc = Encoder::from_rgba(dst_image.buffer(), width, height);
-            let mut result = enc.encode(quality);
-            write_raw(self.destination, &path, result.iter_mut())?;
+            let webp =
+                webp::Encoder::from_rgba(dst_image.buffer(), width, height).encode(webp_quality);
+            write_raw(self.destination, &path, &*webp)?;
             variants.push(path.clone());
             srcset_part.push(format!("{} {}w", path, width));
+
+            avif_srcset_part.push(format!("{} {}w", avif_path, width));
+            avif_tasks.push((avif_path, dst_image, avif_quality));
             // A bare URL: the width descriptor only belongs in srcset.
             if width == src_width {
                 src = path;
             }
         }
+        // AVIF takes far longer to encode than resizing and WebP together, so
+        // an image's widths share the workers rather than queueing behind its
+        // widest one. Each encode is single-threaded, so the files come out
+        // the same whatever `jobs` is.
+        let encoded = crate::parallel::map(avif_tasks, self.jobs, |(path, pixels, quality)| {
+            let avif = encode_avif(pixels.buffer(), pixels.width(), pixels.height(), quality);
+            (path, avif)
+        });
+        for (path, avif) in encoded {
+            write_raw(self.destination, &path, avif?)?;
+            variants.push(path);
+        }
         let srcset = srcset_part.join(", ");
+        let avif_srcset = avif_srcset_part.join(", ");
         let src_height = ratio.get_height(&src_width);
         let cached = CachedImage {
             fingerprint,
@@ -271,6 +301,7 @@ impl<'a> ImageProcessor<'a> {
                 alt: reference.alt_text,
                 ratio,
                 srcset,
+                avif_srcset,
                 src,
                 src_width,
                 src_height,
@@ -354,27 +385,72 @@ pub(crate) fn reference_key_for(path_start: &str, file_name: &str) -> Option<Str
 /// The widest variant `src` falls back to.
 const FALLBACK_WIDTH: u32 = 986;
 
-const ALL_VARIANTS: [(u32, f32); 7] = [
-    (1972, 75_f32),
-    (1479, 75_f32),
-    (986, 75_f32),
-    (632, 75_f32),
-    (425, 75_f32),
-    (318, 75_f32),
-    (159, 40_f32),
+/// One published width and the quality each format is encoded at there.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Variant {
+    width: u32,
+    webp_quality: f32,
+    /// ravif's quality scale differs from libwebp's: these were picked to
+    /// look about the same as the WebP next to them (similar SSIM against
+    /// the unencoded resize), not to match the number.
+    avif_quality: f32,
+}
+
+const fn variant(width: u32, webp_quality: f32, avif_quality: f32) -> Variant {
+    Variant {
+        width,
+        webp_quality,
+        avif_quality,
+    }
+}
+
+const ALL_VARIANTS: [Variant; 7] = [
+    variant(1972, 75., 70.),
+    variant(1479, 75., 70.),
+    variant(986, 75., 70.),
+    variant(632, 75., 70.),
+    variant(425, 75., 70.),
+    variant(318, 75., 70.),
+    variant(159, 40., 60.),
 ];
 
-fn all_widths(width: u32) -> Vec<(u32, f32)> {
-    match width {
-        w if w >= ALL_VARIANTS[0].0 => ALL_VARIANTS[..].to_vec(),
-        w if w >= ALL_VARIANTS[1].0 => ALL_VARIANTS[1..].to_vec(),
-        w if w >= ALL_VARIANTS[2].0 => ALL_VARIANTS[2..].to_vec(),
-        w if w >= ALL_VARIANTS[3].0 => ALL_VARIANTS[3..].to_vec(),
-        w if w >= ALL_VARIANTS[4].0 => ALL_VARIANTS[4..].to_vec(),
-        w if w >= ALL_VARIANTS[5].0 => ALL_VARIANTS[5..].to_vec(),
-        w if w >= ALL_VARIANTS[6].0 => ALL_VARIANTS[6..].to_vec(),
-        _ => vec![(width, 90_f32)],
+fn all_widths(width: u32) -> Vec<Variant> {
+    match ALL_VARIANTS.iter().position(|v| width >= v.width) {
+        Some(first) => ALL_VARIANTS[first..].to_vec(),
+        None => vec![variant(width, 90., 85.)],
     }
+}
+
+/// rav1e's speed preset, 1 (slowest) to 10. 8 compresses about as well as
+/// 6 here in less time; 10 costs visible quality for its speed.
+const AVIF_SPEED: u8 = 8;
+
+/// Encodes straight (not premultiplied) RGBA pixels as AVIF. One thread per
+/// encode: more threads would make rav1e split the image into more tiles,
+/// so the output would depend on the machine's core count.
+fn encode_avif(
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+    quality: f32,
+) -> Result<Vec<u8>, ravif::Error> {
+    let pixels: Vec<ravif::RGBA8> = rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|&[r, g, b, a]| ravif::RGBA8::new(r, g, b, a))
+        .collect();
+    let encoded = ravif::Encoder::new()
+        .with_quality(quality)
+        .with_alpha_quality(quality)
+        .with_speed(AVIF_SPEED)
+        .with_num_threads(Some(1))
+        .encode_rgba(ravif::Img::new(
+            &pixels[..],
+            width as usize,
+            height as usize,
+        ))?;
+    Ok(encoded.avif_file)
 }
 
 #[cfg(test)]
@@ -429,6 +505,7 @@ mod tests {
                 } else {
                     HashSet::new()
                 },
+                2,
             );
             processor.process_list(
                 source.to_str().unwrap(),
@@ -461,6 +538,41 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.root);
         }
+    }
+
+    #[test]
+    fn every_webp_width_has_an_avif_twin() {
+        let site = Images::new();
+        let (_, metadata) = site.run(false, "photo").unwrap();
+        assert_eq!(
+            metadata.srcset,
+            "/img/photo-w318.webp 318w, /img/photo-w159.webp 159w"
+        );
+        assert_eq!(
+            metadata.avif_srcset,
+            "/img/photo-w318.avif 318w, /img/photo-w159.avif 159w"
+        );
+        // `src` stays WebP: browsers that only read `src` may not know AVIF.
+        assert_eq!(metadata.src, "/img/photo-w318.webp");
+        for width in [318, 159] {
+            let avif = fs::read(site.output(&format!("img/photo-w{width}.avif"))).unwrap();
+            // An ISO-BMFF file of brand `avif`.
+            assert_eq!(&avif[4..12], b"ftypavif", "w{width}");
+            assert!(site
+                .cache()
+                .variants
+                .contains(&format!("/img/photo-w{width}.avif")));
+        }
+    }
+
+    #[test]
+    fn widths_and_qualities_follow_the_source_width() {
+        let widths = |w| all_widths(w).iter().map(|v| v.width).collect::<Vec<_>>();
+        assert_eq!(widths(5000), [1972, 1479, 986, 632, 425, 318, 159]);
+        assert_eq!(widths(1972), [1972, 1479, 986, 632, 425, 318, 159]);
+        assert_eq!(widths(1971), [1479, 986, 632, 425, 318, 159]);
+        assert_eq!(widths(159), [159]);
+        assert_eq!(all_widths(80), [variant(80, 90., 85.)]);
     }
 
     #[test]

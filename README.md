@@ -6,7 +6,7 @@ vados is a static site generator for people who want to maintain a personal site
 blog or event calendar with Markdown content and small JSON configuration files.
 It builds HTML pages from a directory tree, styled with [Bulma](https://bulma.io/).
 
-Sites get responsive WebP images, accessible navigation, link-preview metadata and
+Sites get responsive AVIF and WebP images, accessible navigation, link-preview metadata and
 a dark mode that follows the reader's preference. Image descriptions are required;
 keyboard navigation and screen-reader behaviour are covered by browser tests.
 
@@ -214,12 +214,19 @@ A vados project is two plain-text trees plus generated output:
   under the root is a page, whether or not it has its own `page.json` -- one without gets a title from its directory
   name and a placeholder paragraph for content.
 - **Image tree** (`--img-source`): one `images.json` per directory of images to publish. Each declared image is
-  centre-cropped to the closest standard aspect ratio and published as a set of responsively sized WebP variants.
+  centre-cropped to the closest standard aspect ratio and published as a set of responsively sized variants, each
+  width as AVIF and as WebP. Pages show them in a `<picture>` that offers the AVIF ones first, about 20% smaller for
+  a similar look, and falls back to WebP for browsers without AVIF. AVIF is slow to encode: vados uses the pure-Rust
+  rav1e encoder, which takes about 4 CPU seconds for an average photo's widths where WebP needs a few tenths. vados
+  spreads that over every core (see `--jobs`), but a first build of a site with many photos takes noticeably longer:
+  the 12 photos in vados's own test site take 8 seconds on 22 threads, under 1 second without AVIF. Later builds
+  reuse the cached variants, as described next, so on a host that builds from a clean checkout every time, such as
+  the Netlify build `init` writes, every deploy pays this again. AVIF also adds about 2 MB to the `vados` binary.
   A page's hero image is fetched first (`fetchpriority="high"`), and the first row of its tile images eagerly; the
   rest load lazily.
 - **Destination** (`--destination`, `generate` only): the published site. Image variants are reused only when the
   source bytes and processing settings match and every variant is present. Replacing an image under the same name
-  regenerates its WebP variants and link-preview crop. Unchanged images skip decoding; keep `.vados-images/`
+  regenerates its AVIF and WebP variants and link-preview crop. Unchanged images skip decoding; keep `.vados-images/`
   between builds for this cache (deleting it safely forces regeneration). Image URLs stay the same, so browser
   caching still depends on your host. Each completed run records its output (including reused images) in
   `.vados-manifest.json` inside the destination. The next run removes previously recorded files it no longer needs
@@ -428,7 +435,7 @@ and block authoring rewrites that would lose them.
 | Key | Type | Default when omitted | Explanation |
 | --- | --- | --- | --- |
 | `$schema` | string | Absent | The JSON Schema this file follows, so editors can complete and check it. vados itself ignores it. [Details](#editor-support). |
-| `list` | array of objects | Required | The images, each published as responsive WebP variants. [Details](#project-layout). |
+| `list` | array of objects | Required | The images, each published as responsive AVIF and WebP variants. [Details](#project-layout). |
 | `list[].altText` | string | Required | What the image shows, for readers who can't see it. Required. [Details](#project-layout). |
 | `list[].fileName` | string | Required | The image file, in the same directory as this images.json. [Details](#project-layout). |
 | `list[].title` | string | Absent | The image's caption. [Details](#project-layout). |
@@ -583,7 +590,7 @@ Two optional `main.json` settings describe the site to search engines and browse
 - Link previews (LinkedIn, Mastodon, Slack, X, ...) get the page's type (`article` for a dated page), locale and,
   with a `siteUrl`, its canonical URL and an image: the page's hero `image`, or else `main.json`'s `defaultImage`
   (an image reference, like a page's). vados publishes a 1200×630 JPEG crop of every image used this way next to its
-  WebP variants (e.g. `/img/photos/batman-og.jpg`), since LinkedIn doesn't reliably show WebP. `check` warns when
+  AVIF and WebP variants (e.g. `/img/photos/batman-og.jpg`), since LinkedIn doesn't reliably show WebP or AVIF. `check` warns when
   pages have images but there's no `siteUrl` to point previews at them.
 - The locale (`og:locale`) is the site `language` as `language_TERRITORY`: its region when it has one (`nl-BE` gives
   `nl_BE`), or else where the language is usually published from (`nl` gives `nl_NL`, `en` gives `en_US`, `pt` gives

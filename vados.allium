@@ -80,7 +80,8 @@
 --     are named only as the surfaces the maintainer authors)
 --   - Directory walking and path string manipulation
 --   - Image decoding/resizing/encoding libraries, the resampling filter,
---     alpha premultiplication and WebP encoding quality
+--     alpha premultiplication, and the AVIF and WebP encoders' quality and
+--     speed settings
 --   - CSS class name spelling (`is-primary`, `is-16by9`, ...). The Color and
 --     ImageRatio enumerations are domain; their class names are not
 --   - Colour contrast ratios. Which Bulma semantic Color a navbar or
@@ -1275,7 +1276,8 @@ entity SocialLink {
 
 -- An image the maintainer listed for publication, authored as images.json in a
 -- directory of the image tree. It is published as a set of responsively sized
--- variants that the site can choose between.
+-- variants that the site can choose between, each width in two formats: AVIF,
+-- which pages offer first, and WebP, which browsers without AVIF fall back to.
 entity SiteImage {
     run: GenerationRun
 
@@ -4507,7 +4509,7 @@ surface PublishedPage {
         -- preview image: a JPEG crop in the 1.91:1 shape previews show,
         -- 1200 pixels wide or the image's own width when smaller, carrying
         -- the image's alternative text. JPEG, because not every preview
-        -- shows WebP. Only images used this way get such a crop. Without a
+        -- shows WebP or AVIF. Only images used this way get such a crop. Without a
         -- site URL a page gives no address in full and no preview image.
         -- Every page allows search engines to show a large image preview.
 

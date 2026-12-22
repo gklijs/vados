@@ -30,6 +30,7 @@ url = "2.5.8"
 syntect = { version = "5.3.0", default-features = false, features = ["default-syntaxes", "default-themes", "html", "regex-fancy"], optional = true }
 walkdir = "3.1.0"
 webp = "0.3.1"
+ravif = { version = "0.13", default-features = false }
 
 [dev-dependencies]
 # Validates configuration files against the committed JSON Schemas in tests.
@@ -66,4 +67,8 @@ opt-level = 3
 [profile.dev.package.webp]
 opt-level = 3
 [profile.dev.package.libwebp-sys]
+opt-level = 3
+[profile.dev.package.ravif]
+opt-level = 3
+[profile.dev.package.rav1e]
 opt-level = 3

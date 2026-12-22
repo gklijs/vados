@@ -39,7 +39,7 @@
       ]
     },
     "list": {
-      "description": "The images, each published as responsive WebP variants.",
+      "description": "The images, each published as responsive AVIF and WebP variants.",
       "items": {
         "$ref": "#/definitions/ImageReference"
       },

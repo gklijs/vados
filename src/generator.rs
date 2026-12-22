@@ -213,7 +213,8 @@ fn generate_inner(
         1
     };
     let processed = crate::parallel::map(tasks, image_jobs, |(dir, reference)| {
-        let mut processor = ImageProcessor::new(img_source, destination, preview_keys.clone());
+        let mut processor =
+            ImageProcessor::new(img_source, destination, preview_keys.clone(), image_jobs);
         processor.process_list(&dir, vec![reference])?;
         Ok::<_, GenerateError>(processor.meta_cache)
     });

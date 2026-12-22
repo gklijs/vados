@@ -479,6 +479,32 @@ fn the_largest_images_load_first_and_fall_back_to_a_mid_size_variant() {
     assert!(hero.contains("width=986 height=591"), "{hero}");
     assert!(hero.contains(r#"loading="eager""#), "{hero}");
     assert!(hero.contains(r#"fetchpriority="high""#), "{hero}");
+    // AVIF comes first in a <picture>, with the same widths and sizes as the
+    // WebP <img> it falls back to, and each named file is published.
+    let picture = post
+        .split("<picture>")
+        .find_map(|rest| {
+            rest.split("</picture>")
+                .next()
+                .filter(|p| p.contains("/img/batman-"))
+        })
+        .unwrap();
+    let source = picture.split("<img").next().unwrap();
+    assert!(
+        source.starts_with(r#"<source type="image/avif""#),
+        "{picture}"
+    );
+    let attribute = |tag: &str, name: &str| {
+        let rest = tag.split(&format!(r#" {name}=""#)).nth(1).unwrap();
+        rest.split('"').next().unwrap().to_owned()
+    };
+    assert_eq!(attribute(source, "sizes"), attribute(hero, "sizes"));
+    let avif = attribute(source, "srcset");
+    assert_eq!(avif.replace(".avif", ".webp"), attribute(hero, "srcset"));
+    for candidate in avif.split(", ") {
+        let path = candidate.split(' ').next().unwrap();
+        assert!(site.destination.join(&path[1..]).is_file(), "{path}");
+    }
 
     // The first row of child tiles loads eagerly, the rest lazily, and none
     // jumps the queue. The 400 x 400 logo's widest variant up to 986 is 318.

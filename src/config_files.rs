@@ -1246,7 +1246,7 @@ pub(crate) struct ImageList {
     pub(crate) schema: Option<String>,
     /// A title for the directory's images.
     pub(crate) title: Option<String>,
-    /// The images, each published as responsive WebP variants.
+    /// The images, each published as responsive AVIF and WebP variants.
     pub(crate) list: Vec<ImageReference>,
 }
 
