@@ -2616,6 +2616,7 @@ dependencies = [
  "dashmap",
  "dialoguer",
  "fast_image_resize",
+ "flate2",
  "image",
  "jiff",
  "jsonschema",

@@ -599,6 +599,15 @@
       ],
       "description": "Which Bulma theme sits on the navbar, for a stylesheet that recolours `navbarColor` to the opposite brightness. Without it, the colour's default brightness decides."
     },
+    "pageWeightBudget": {
+      "description": "The most a page may weigh on a first visit, in bytes: `check --output` warns about every published page that weighs more. No budget when absent.",
+      "format": "uint64",
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "readingTime": {
       "description": "Shows how long a dated page takes to read, next to its date on the page and on the tiles that link to it. Off when absent.",
       "type": [

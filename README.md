@@ -119,7 +119,7 @@ vados check --source root --img-source imgroot
 ```
 
 `--output public` also runs the [link check](#checking-links) on a site already generated there; `--external` adds
-other sites to it.
+other sites to it, and `--weight` reports what each page [weighs](#page-weight).
 
 ### Authoring content into an existing project
 
@@ -320,6 +320,7 @@ and block authoring rewrites that would lose them.
 | `mermaidScript` | string | jsDelivr Mermaid module | Where pages with a diagram load Mermaid from: an http(s) module URL, or a path from the site root to a file in `staticDir`. jsDelivr when absent. [Details](#diagrams). |
 | `navbarColor` | `White`, `Black`, `Light`, `Dark`, `Primary`, `Link`, `Info`, `Success`, `Warning`, `Danger` | `Warning` | The navbar's Bulma colour; `Warning` when absent. [Details](#the-navbar). |
 | `navbarTheme` | `light`, `dark` | Navbar colour brightness | Which Bulma theme sits on the navbar, for a stylesheet that recolours `navbarColor` to the opposite brightness. Without it, the colour's default brightness decides. [Details](#the-navbar). |
+| `pageWeightBudget` | unsigned integer | No budget | The most a page may weigh on a first visit, in bytes: `check --output` warns about every published page that weighs more. No budget when absent. [Details](#page-weight). |
 | `readingTime` | boolean | `false` | Shows how long a dated page takes to read, next to its date on the page and on the tiles that link to it. Off when absent. [Details](#readability). |
 | `search` | boolean / object | Disabled | Publishes a site search at `/search`: `true`, or which pages to search. [Details](#site-search). |
 | `search.depth` | unsigned integer | Unlimited | How many levels below `from` to look; any depth when absent. [Details](#site-search). |
@@ -1051,6 +1052,56 @@ with `--no-default-features --features highlight` leaves this out, along with it
 Plain `vados check` needs no build, and warns about links in your content to pages that don't exist. It only looks at
 addresses starting with `/` without a file extension, since a file could be something `generate` writes, and it knows
 your static files.
+
+## Page weight
+
+Static pages with hardly any script are light, but images add up quickly. `vados check --output public --weight`
+shows what a first visit to each page of a site already generated there downloads, heaviest first:
+
+```
+     total       html        css         js     images      fonts      other third-party  page
+  648.4 kB    10.1 kB          -     1.6 kB   636.7 kB          -          -           0  /photos/2026
+  248.3 kB     9.6 kB     4.0 kB     1.6 kB   233.2 kB          -          -           1  /tech/2026/replace-the-newsroom
+  ...
+
+41 page(s): median 153.8 kB, heaviest 648.4 kB (/photos/2026)
+estimated CO2e per visit: median 0.02 g, heaviest 0.10 g (Sustainable Web Design model v4, ...)
+not weighed, from another site: https://www.youtube-nocookie.com/embed/s8nC8lIAcB8 (1 page(s))
+```
+
+How to read it:
+
+- **A first visit, with an empty cache.** The HTML, its stylesheets and what they point at (fonts, background
+  images), its scripts, its favicon and every image on the page, the lazy ones too, since a reader scrolling through
+  the page fetches them. Shared files such as the stylesheet count on every page, so a page's number is what a visitor
+  arriving there downloads. Later pages of the same visit cost less, because the browser keeps what it already has.
+  Links, feeds, the search index and anything a script fetches later don't count.
+- **Text counts compressed.** HTML, CSS, JavaScript and SVG count at the size gzip compresses them to, as Netlify,
+  Cloudflare and most hosts send them (Brotli does a little better). Images and fonts are compressed already and count
+  as they are.
+- **Images as a phone picks them.** Of an image with several sizes, the one a browser picks on a phone 412 CSS pixels
+  wide at 1.75 device pixels per CSS pixel (Lighthouse's mobile setting) counts, and AVIF where vados offers it, as
+  current browsers support it. A wide screen at the same density fetches larger variants of a page's main image, a
+  phone at 3x larger ones still.
+- **Other sites are counted, not weighed.** vados never contacts them, so a YouTube video, a Luma embed or Mermaid
+  from jsDelivr shows up as a third-party request, and its address is listed below the table. These are often the
+  heaviest part of a page: an embedded video player alone is several hundred kB.
+- **Files that aren't there** aren't weighed either, and are listed, such as a stylesheet your host compiles after
+  `generate`. The link check reports them too.
+- **The CO2e estimate** uses the [Sustainable Web Design model](https://sustainablewebdesign.org/estimating-digital-emissions/),
+  version 4: 0.3 kWh per GB transferred across data centres, networks and devices, at the global average of 494 g
+  CO2e per kWh, so about 0.15 g per MB, every visitor counted as new. It is an estimate from the bytes alone, not a
+  measurement of your site: a green host or a reader on a laptop on solar power changes the real number, while the
+  model gives a fair way to compare pages and to see a change.
+
+With `"pageWeightBudget": 500000` in `main.json`, `check --output` and `generate --check-links` warn about every page
+that weighs more than 500 kB, without `--weight` too. It is a warning, never an error, so a heavy page doesn't stop a
+build. For scale: the HTTP Archive's median page on a phone weighed over 2 MB in 2024, while the median page of the
+vados blog, photo pages included, weighs about 150 kB.
+
+To make a page lighter: fewer or smaller images on it (each image in `images.json` is published in several sizes, so
+the source size matters less than how many images a page shows), a picture or link in place of an embedded video, and
+no extra `jsFiles` or `cssFiles` a page doesn't need.
 
 ## Hosting
 

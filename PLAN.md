@@ -14,12 +14,41 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 5. [x] More accessibility checks in `check` (vague link text, skipped heading
    levels, file-name alt text, brand colour contrast on the navbar) (#108):
    PR #115, merged; see below.
-6. [ ] Readability help (cognitive accessibility) (#109), on branch
-   `readability-109`; see below.
-7. [ ] Page weight and sustainability report (#110).
+6. [x] Readability help (cognitive accessibility) (#109): merged; see below.
+7. [ ] Page weight and sustainability report (#110), on branch
+   `page-weight-110`; see below.
 8. [ ] Speculation rules and cross-document view transitions (#111).
 
 Issues #105-#111 opened on 2026-12-21, one per item.
+
+### Page weight report (#110)
+
+- [x] `src/page_weight.rs`: `check --output <dir> --weight` (needs
+  `--output`) weighs every published HTML page as a first visit with an empty
+  cache: the page, stylesheets and their `url()`s, scripts (and the Mermaid
+  library a page loads), the first `rel="icon"`, preloads, iframes/media and
+  every image, lazy ones too. Text files at their gzip size (flate2, already
+  in the tree via `png`), images and fonts as they are. Image candidates as
+  a browser picks them for 412 CSS px at 1.75x (Lighthouse mobile), reading
+  `sizes` (min/max-width, px/vw/em/rem, `calc`); first matching `<source>`
+  (AVIF) of a `<picture>`. Other sites counted as third-party requests and
+  listed, not weighed; missing files listed.
+- [x] Report: table heaviest first (html/css/js/images/fonts/other,
+  third-party count), page count, median, heaviest, CO2e per visit by the
+  Sustainable Web Design model v4 (0.300 kWh/GB, 494 g/kWh, so 148.2 g/GB,
+  no caching), labelled as an estimate. Figures checked against
+  sustainablewebdesign.org on 2026-12-22.
+- [x] `"pageWeightBudget"` (bytes, min 1) in `main.json`:
+  `page_over_weight_budget` warning per heavier page from `check --output`
+  and `generate --check-links` (both go through `check_output_of`).
+- [x] README (config row, `check` paragraph, Page weight section),
+  changelog, schema, `vados.allium` (`PageWeightReport`, `PageWeightBudget`;
+  no allium findings).
+- [x] Tried on vados_blog: median 153.8 kB, heaviest `/photos/2026` 648.4 kB;
+  the YouTube embed shows as third party, the Sass-built `main.min.css` as
+  not in the published site.
+- [ ] Not run locally: browser tests and the 1.88.0 check; CI.
+- [ ] Maintainer commit, push, PR; CI.
 
 ### Readability help (#109)
 
@@ -47,9 +76,8 @@ Issues #105-#111 opened on 2026-12-21, one per item.
   `ReadabilityIsChecked`; no new allium errors).
 - [x] Locally: fmt, Clippy `-D warnings` (both feature sets), full suite;
   a vados_blog copy generated with both settings and looked at in Chromium.
-- [ ] Not run locally: browser tests and the 1.88.0 check; CI.
+- [x] Browser tests, the 1.88.0 check and CI: merged.
 - [ ] Not done: `timeRequired` in structured data (possible follow-up).
-- [ ] Maintainer commit, push, PR; CI.
 
 ### More accessibility checks (#108)
 

@@ -21,6 +21,7 @@ pub mod luma;
 mod markdown;
 mod mermaid;
 pub mod page_date;
+pub mod page_weight;
 mod parallel;
 mod reading_time;
 #[cfg(test)]

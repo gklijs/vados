@@ -360,6 +360,8 @@ enum FindingKind {
     output_unreadable        -- the generated site's directory can't be read
     selection_depth_of_zero  -- selects nothing below its sources
     calendar_file_collision  -- an agenda's calendar replaces an event page's
+    page_over_weight_budget  -- a warning: a published page weighs more than
+                             -- page_weight_budget; see PageWeightBudget
 
     -- The contact form; see ContactForm.
     contact_endpoint_invalid    -- a custom form without an https:// endpoint,
@@ -778,6 +780,10 @@ entity SiteConfig {
     -- ComfortableTypography.
     reading_time: Boolean?
     comfortable_typography: Boolean?
+
+    -- The most a published page may weigh on a first visit, in bytes. No
+    -- budget when absent. See PageWeightBudget.
+    page_weight_budget: Integer?
 
     fediverse_creator: String?
     effective_fediverse_creator:
@@ -1828,6 +1834,16 @@ config {
     sentence_word_limit: Integer = 40
     paragraph_word_limit: Integer = 150
     reading_words_per_minute: Integer = 200
+    -- Page weight. Images are picked for Lighthouse's mobile emulation, as
+    -- the HTTP Archive uses it. The CO2e estimate is the Sustainable Web
+    -- Design model, version 4: operational and embodied energy of data
+    -- centres, networks and user devices (0.055 + 0.059 + 0.080 + 0.012 +
+    -- 0.013 + 0.081 kWh per GB), at the global average grid intensity
+    -- (Ember, 2022 data).
+    weight_viewport_width: Decimal = 412
+    weight_device_pixel_ratio: Decimal = 1.75
+    kwh_per_gb: Decimal = 0.300
+    grams_co2_per_kwh: Decimal = 494
     -- Bulma's soft light: a light grey behind white boxes, and a dark grey
     -- in Bulma's dark theme, so it follows the reader's colour scheme.
     default_background_class: String = "has-background-light-soft"
@@ -3720,6 +3736,51 @@ surface OutputCheck {
         -- availability must not decide whether a build passes. Addresses on
         -- private networks are skipped, also through a redirect, so content
         -- can't make the maintainer's machine call its own network.
+
+    @guarantee PageWeightBudget
+        -- With a page_weight_budget, every published page whose first visit
+        -- (as PageWeightReport weighs it) downloads more bytes than the budget
+        -- gets a page_over_weight_budget warning naming its weight and the
+        -- budget. Never an error: a heavy page doesn't stop a build.
+}
+
+-- `check --output <dir> --weight`: what a first visit to each published page
+-- downloads, read from the published files alone.
+surface PageWeightReport {
+    facing _: Maintainer
+
+    provides:
+        PageWeightReportRequested(source, output)
+
+    @guarantee FirstVisitIsWeighed
+        -- A page weighs what a browser with an empty cache downloads to show
+        -- it: the page, its stylesheets and their url()s, its scripts, its
+        -- first favicon, iframes and media, and every image on it, lazy ones
+        -- included. Each file counts once per page; shared files count on
+        -- every page. Links, feeds and what scripts fetch later don't count.
+
+    @guarantee TextCountsCompressed
+        -- HTML, CSS, JavaScript, SVG and other text files count at their
+        -- gzip-compressed size; images, fonts and the rest as they are.
+
+    @guarantee ImagesAsAPhonePicksThem
+        -- Of an image with candidates, the one a browser picks for
+        -- config.weight_viewport_width at config.weight_device_pixel_ratio
+        -- counts, reading sizes' min-width and max-width conditions and
+        -- px, vw, em and rem lengths (calc() included): the smallest dense
+        -- enough, else the densest. In a <picture>, the first source of a
+        -- supported type that matches wins over the <img>.
+
+    @guarantee OtherSitesAreCountedNotWeighed
+        -- No other site is contacted. A file from another site counts as a
+        -- third-party request and is listed; a file missing from the
+        -- published site is listed and not weighed.
+
+    @guarantee ReportSummarises
+        -- Pages are listed heaviest first, split by kind of file, then the
+        -- number of pages, the median and the heaviest, and the estimated
+        -- grams CO2e per visit for both: bytes / 1e9 * config.kwh_per_gb *
+        -- config.grams_co2_per_kwh, labelled as an estimate.
 }
 
 -- What the maintainer gets back from a check: the whole list, plus the counts
