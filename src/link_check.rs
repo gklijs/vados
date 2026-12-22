@@ -69,10 +69,10 @@ fn scan_html(html: &str) -> ScannedPage {
 }
 
 /// A tag's lower-case name, its attributes, and the text following it.
-type ReadTag<'a> = (String, Vec<(String, String)>, &'a str);
+pub(crate) type ReadTag<'a> = (String, Vec<(String, String)>, &'a str);
 
 /// The tag at the start of `text`. `None` when this `<` doesn't open a tag.
-fn read_tag(text: &str) -> Option<ReadTag<'_>> {
+pub(crate) fn read_tag(text: &str) -> Option<ReadTag<'_>> {
     let body = &text[1..];
     let name_end = body.find(|c: char| c.is_whitespace() || c == '>' || c == '/')?;
     let name = body[..name_end].to_ascii_lowercase();
@@ -190,7 +190,7 @@ fn collect_references(name: &str, attributes: &[(String, String)], page: &mut Sc
 /// The addresses in a `srcset`, read the way browsers do: an address runs to the
 /// next whitespace, so a `data:` URL can hold commas, and what follows it up to
 /// the next comma describes it.
-fn srcset_urls(srcset: &str) -> Vec<&str> {
+pub(crate) fn srcset_urls(srcset: &str) -> Vec<&str> {
     let mut urls = vec![];
     let mut rest = srcset;
     loop {
@@ -212,7 +212,7 @@ fn srcset_urls(srcset: &str) -> Vec<&str> {
 }
 
 /// What a stylesheet's `url()`s point at, leaving out inline `data:` URLs.
-fn css_urls(css: &str) -> Vec<String> {
+pub(crate) fn css_urls(css: &str) -> Vec<String> {
     let lower = css.to_ascii_lowercase();
     let mut urls = vec![];
     let mut from = 0;
@@ -234,7 +234,7 @@ fn css_urls(css: &str) -> Vec<String> {
 }
 
 /// `%20` and friends, as a host reads a path. Anything malformed stays as is.
-fn percent_decoded(path: &str) -> String {
+pub(crate) fn percent_decoded(path: &str) -> String {
     let bytes = path.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -280,7 +280,7 @@ fn normalized(path: &str) -> String {
 
 /// Which published file a site path means, the way static hosts resolve it:
 /// `/agenda` is `agenda.html` even when an `agenda/` directory exists too.
-fn resolve_file(root: &Path, files: &HashSet<PathBuf>, path: &str) -> Option<PathBuf> {
+pub(crate) fn resolve_file(root: &Path, files: &HashSet<PathBuf>, path: &str) -> Option<PathBuf> {
     let relative = path.trim_start_matches('/');
     let candidates: Vec<PathBuf> = if relative.is_empty() {
         vec![root.join("index.html")]
@@ -300,7 +300,7 @@ fn resolve_file(root: &Path, files: &HashSet<PathBuf>, path: &str) -> Option<Pat
 }
 
 /// The address a published file is served at.
-fn file_site_path(root: &Path, file: &Path) -> String {
+pub(crate) fn file_site_path(root: &Path, file: &Path) -> String {
     let relative = file.strip_prefix(root).unwrap_or(file);
     let path = relative.to_string_lossy().replace('\\', "/");
     if path == "index.html" {
@@ -315,7 +315,7 @@ fn file_site_path(root: &Path, file: &Path) -> String {
 
 /// The internal path and fragment a reference means, or `None` for anything
 /// that isn't this site's: other sites, `mailto:`, inline `data:` and so on.
-fn internal_target(
+pub(crate) fn internal_target(
     reference: &str,
     from: &str,
     site_origin: Option<&str>,
@@ -352,7 +352,7 @@ fn internal_target(
 }
 
 /// Whether `text` starts with a URL scheme, like `https:` or `mailto:`.
-fn has_scheme(text: &str) -> bool {
+pub(crate) fn has_scheme(text: &str) -> bool {
     text.split_once(':').is_some_and(|(scheme, _)| {
         !scheme.is_empty()
             && scheme.starts_with(|c: char| c.is_ascii_alphabetic())

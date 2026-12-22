@@ -161,6 +161,7 @@ pub enum FindingKind {
     LowContrastSocialIcon,
     LongSentence,
     LongParagraph,
+    PageOverWeightBudget,
 }
 
 impl FindingKind {
@@ -251,7 +252,8 @@ impl FindingKind {
             | MeaninglessAltText
             | LowContrastSocialIcon
             | LongSentence
-            | LongParagraph => Severity::Warning,
+            | LongParagraph
+            | PageOverWeightBudget => Severity::Warning,
         }
     }
 }
@@ -409,6 +411,9 @@ impl fmt::Display for FindingKind {
             }
             LongParagraph => {
                 "paragraph is very long, a wall of text for many readers; consider splitting it"
+            }
+            PageOverWeightBudget => {
+                "page weighs more than the pageWeightBudget set in main.json"
             }
             DatedPageWithoutSummary => {
                 "dated page has no summary, so search engines and feeds have no description of it"
@@ -945,6 +950,14 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
     }
 
     CheckReport { findings }
+}
+
+/// The `pageWeightBudget` of the source's `main.json`, if it can be read and
+/// sets one.
+pub fn page_weight_budget(source: &str) -> Option<u64> {
+    let file = File::open(format!("{}/main.json", source)).ok()?;
+    let config: MainConfig = serde_json::from_reader(file).ok()?;
+    config.get_page_weight_budget()
 }
 
 /// The usable `siteUrl` in the source's main.json, if it can be read.

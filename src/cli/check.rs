@@ -1,15 +1,29 @@
 use std::process::ExitCode;
 use vados::check::check;
 
-pub fn run(source: String, img_source: String, output: Option<String>, external: bool) -> ExitCode {
+pub fn run(
+    source: String,
+    img_source: String,
+    output: Option<String>,
+    external: bool,
+    weight: bool,
+) -> ExitCode {
     if !external_is_available(external) {
         return ExitCode::FAILURE;
     }
     let mut report = check(&source, &img_source);
-    if let Some(output) = output {
+    if let Some(output) = &output {
         report
             .findings
-            .extend(check_output_of(&source, &output, external));
+            .extend(check_output_of(&source, output, external));
+    }
+    if let (Some(output), true) = (&output, weight) {
+        if let Ok(weights) =
+            vados::page_weight::measure(output, vados::check::usable_site_url(&source).as_deref())
+        {
+            print!("{}", vados::page_weight::report(&weights));
+            println!();
+        }
     }
     for finding in &report.findings {
         println!("{}", finding);
@@ -34,7 +48,13 @@ pub fn run(source: String, img_source: String, output: Option<String>, external:
 /// `check` reports that problem itself.
 pub fn check_output_of(source: &str, output: &str, external: bool) -> Vec<vados::check::Finding> {
     let site_url = vados::check::usable_site_url(source);
-    let findings = vados::link_check::check_output(output, site_url.as_deref());
+    let mut findings = vados::link_check::check_output(output, site_url.as_deref());
+    if let Some(budget) = vados::check::page_weight_budget(source) {
+        // An unreadable output is reported by the link check already.
+        if let Ok(weights) = vados::page_weight::measure(output, site_url.as_deref()) {
+            findings.extend(vados::page_weight::budget_findings(&weights, budget));
+        }
+    }
     #[cfg(feature = "external-links")]
     if external {
         let mut findings = findings;

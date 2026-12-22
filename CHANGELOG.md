@@ -24,6 +24,12 @@
   more space between lines and paragraphs. Both are off unless turned on. `check` warns about sentences of more than
   40 words and paragraphs of more than 150, finding sentence ends with the site language's common abbreviations in
   mind. The README's new Readability section adds plain-language advice.
+- A page weight report (#110): `vados check --output public --weight` lists what a first visit to each published page
+  downloads, heaviest first, split into HTML, CSS, JavaScript, images, fonts and other files, with the number of
+  third-party requests, the site's median and heaviest page, and an estimate of the CO2e per visit by the Sustainable
+  Web Design model (version 4). Text files count gzip-compressed and images as a phone picks them from `srcset`.
+  `"pageWeightBudget"` in `main.json`, in bytes, makes `check --output` and `generate --check-links` warn about every
+  page that weighs more. The README's new Page weight section explains how to read the report.
 
 ### Added
 

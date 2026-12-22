@@ -176,6 +176,14 @@ pub(crate) struct MainConfig {
     // See `vados.allium`'s `SiteConfig.menu_dropdown_limit`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) menu_dropdown_limit: Option<u32>,
+    /// The most a page may weigh on a first visit, in bytes: `check --output`
+    /// warns about every published page that weighs more. No budget when
+    /// absent.
+    //
+    // See `vados.allium`'s `SiteConfig.page_weight_budget`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, schemars(range(min = 1)))]
+    pub(crate) page_weight_budget: Option<u64>,
     /// A block of links for the cells the shorter column of tiles leaves
     /// empty, such as an archive or a way to subscribe.
     //
@@ -766,6 +774,10 @@ impl MainConfig {
 
     pub(crate) fn has_comfortable_typography(&self) -> bool {
         self.comfortable_typography == Some(true)
+    }
+
+    pub(crate) fn get_page_weight_budget(&self) -> Option<u64> {
+        self.page_weight_budget
     }
 
     pub(crate) fn renders_mermaid(&self) -> bool {

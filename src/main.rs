@@ -60,6 +60,10 @@ enum Command {
         /// exist. Only ever warnings.
         #[arg(long, requires = "output")]
         external: bool,
+        /// With --output, also report what a first visit to each published
+        /// page downloads, and an estimate of the CO2 that stands for.
+        #[arg(long, requires = "output")]
+        weight: bool,
     },
     /// Scaffold a fresh vados project in the current directory: gathers a
     /// few basics interactively and creates a starting source tree, image
@@ -129,7 +133,8 @@ fn main() -> ExitCode {
             img_source,
             output,
             external,
-        } => cli::check::run(source, img_source, output, external),
+            weight,
+        } => cli::check::run(source, img_source, output, external, weight),
         Command::Init => cli::init::run_init(),
         Command::Page { command } => cli::page::run(*command),
         Command::Search { command } => cli::search::run(command),
