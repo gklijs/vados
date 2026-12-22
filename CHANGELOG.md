@@ -34,6 +34,12 @@
   colour variables itself, as Bulma's Sass does, so no Node.js or Sass is needed. Sites that bring their own stylesheet keep `cssFiles` and `"includeDefaultCss":
   false`; to keep loading Bulma from jsDelivr, put its address there. The README's list of Bulma modules is now in
   Bulma's own order.
+- Images come as AVIF too (#107): every WebP variant gets an AVIF one of the same width, and pages show images in a
+  `<picture>` that offers the AVIF files first, with the WebP `<img>` (unchanged `srcset`, `sizes`, `width`/`height`,
+  `loading` and `fetchpriority`) for browsers without AVIF. On vados's test photos the AVIF files are about 20%
+  smaller at a similar look. Encoding them makes a first build noticeably slower (about 4 CPU seconds per photo, spread
+  over all cores) and the binary about 2 MB bigger; the image cache's settings changed, so existing caches regenerate
+  once. Link-preview crops stay JPEG.
 - `vados init` no longer writes `package.json` or `sass/main.scss`: the primary colour goes into `main.json`'s
   `colors`, and the Netlify build has no npm step. It asks again for a primary colour that isn't hex. The README
   explains how to move a site an earlier `init` made.

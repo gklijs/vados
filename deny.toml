@@ -11,6 +11,9 @@ ignore = [
     # bincode loads syntect's bundled syntax definitions and themes; it never
     # sees site input. Waiting on syntect.
     { id = "RUSTSEC-2025-0141", reason = "syntect's dependency for its bundled dumps; waiting on syntect" },
+    # paste is a macro rav1e (the AVIF encoder) expands at compile time; it
+    # never sees site input. Waiting on rav1e.
+    { id = "RUSTSEC-2024-0436", reason = "rav1e's compile-time macro dependency; waiting on rav1e" },
 ]
 
 [licenses]
@@ -36,3 +39,8 @@ allow = [
     "Zlib",
 ]
 confidence-threshold = 0.9
+exceptions = [
+    # rav1e (the AVIF encoder) depends on libfuzzer-sys only in `cfg(fuzzing)`
+    # builds, so it never ends up in vados; its NCSA part is permissive anyway.
+    { crate = "libfuzzer-sys", allow = ["NCSA"] },
+]

@@ -32,12 +32,15 @@ function write(file, contents) {
   fs.writeFileSync(file, typeof contents === "string" || Buffer.isBuffer(contents) ? contents : JSON.stringify(contents));
 }
 
-function generate(name, files) {
+function generate(name, files, images = {}) {
   const root = path.join(work, name, "root");
   for (const [file, contents] of Object.entries(files)) {
     write(path.join(root, file), contents);
   }
   fs.mkdirSync(path.join(work, name, "img"), { recursive: true });
+  for (const [file, contents] of Object.entries(images)) {
+    write(path.join(work, name, "img", file), contents);
+  }
   const destination = path.join(work, name, "public");
   execFileSync(
     vados,
@@ -107,6 +110,22 @@ function allPastAgendaSite() {
   });
 }
 
+// A hero image with transparency, from the Rust tests' fixture site.
+function imageSite() {
+  return generate(
+    "image",
+    {
+      "main.json": mainJson(),
+      "menu.json": { mainMenu: [], socials: [] },
+      "page.json": { title: "Home", content: "<p>x</p>", image: "/level" },
+    },
+    {
+      "images.json": { list: [{ fileName: "level.png", altText: "Een niveau in een spel" }] },
+      "level.png": fs.readFileSync(path.join(repo, "tests/fixtures/vados_bass/imgroot/log/level2_1_of_3.png")),
+    },
+  );
+}
+
 function contactSite() {
   return generate("contact", {
     "main.json": mainJson({ contact: { backend: "netlify", fields: ["firstName", "lastName", "email", "phone", "message"] } }),
@@ -142,7 +161,7 @@ function colourSite(color) {
 function serve(root, { failFirstIndex = false } = {}) {
   const requests = [];
   let failIndex = failFirstIndex;
-  const types = { ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".json": "application/json" };
+  const types = { ".avif": "image/avif", ".webp": "image/webp", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".json": "application/json" };
   const server = http.createServer((request, response) => {
     const address = new URL(request.url, "http://x").pathname;
     requests.push(address);
@@ -557,6 +576,31 @@ async function checkMermaid(browser) {
 
 // --- The contact form ---
 
+// Images are a <picture>: the browser takes the AVIF source, and Bulma's ratio
+// box still sizes the <img> inside it.
+async function checkPicture(browser, root) {
+  const server = await serve(root);
+  for (const width of [375, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(server.url);
+    const label = `picture at ${width}px`;
+    const image = await page.evaluate(async () => {
+      const img = document.querySelector("figure.image picture img");
+      await img.decode();
+      const box = (e) => e.getBoundingClientRect().toJSON();
+      return { src: img.currentSrc, loaded: img.naturalWidth > 0, img: box(img), figure: box(img.closest("figure")) };
+    });
+    check(`${label}: shows an AVIF variant`, new URL(image.src).pathname.startsWith("/img/level-w") && image.src.endsWith(".avif"), image.src);
+    check(`${label}: it decodes`, image.loaded);
+    const same = ["x", "y", "width", "height"].every((k) => Math.abs(image.img[k] - image.figure[k]) < 1);
+    check(`${label}: the image fills its ratio box`, same && image.figure.height > 0, JSON.stringify(image));
+    check(`${label}: no AVIF request fell back`, !server.requests.some((r) => r.endsWith(".webp")), server.requests.join(" "));
+    await context.close();
+  }
+  server.close();
+}
+
 async function checkContactForm(browser, root) {
   const server = await serve(root);
   for (const colorScheme of ["light", "dark"]) {
@@ -658,6 +702,7 @@ try {
   await checkSearchScriptFailing(browser, featureSite());
   await checkSideMenuEscape(browser, sectionMenuSite());
   await checkContactForm(browser, contactSite());
+  await checkPicture(browser, imageSite());
   await checkSameAsDartSass();
 } finally {
   await browser.close();

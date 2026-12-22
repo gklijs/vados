@@ -10,7 +10,8 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 3. [ ] Self-hosted Bulma: compile the module subset into the site instead of
    loading all of Bulma from jsDelivr (#106), on branch
    `self-hosted-bulma-106`; see below.
-4. [ ] AVIF variants in `<picture>`, WebP as fallback (#107).
+4. [ ] AVIF variants in `<picture>`, WebP as fallback (#107), on branch
+   `avif-107`; see below.
 5. [ ] More accessibility checks in `check` (vague link text, skipped heading
    levels, file-name alt text, brand colour contrast on the navbar) (#108).
 6. [ ] Readability help (cognitive accessibility) (#109).
@@ -18,6 +19,32 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 8. [ ] Speculation rules and cross-document view transitions (#111).
 
 Issues #105-#111 opened on 2026-12-21, one per item.
+
+### AVIF variants (#107)
+
+- [x] Every WebP width gets an AVIF one (`ravif` 0.13, rav1e without `asm`,
+  so no nasm is needed to build; speed 8, one thread per encode so output
+  doesn't depend on the core count). An image's AVIF widths are encoded
+  through `parallel::map` with `--jobs`; serial and parallel trees match.
+- [x] Qualities picked by SSIM against the unencoded resize (Chromium
+  decoding, the 12 bass fixture photos): AVIF 70 next to WebP 75, AVIF 60
+  next to the 159 px WebP 40, 85 next to 90 for images under 159 px. AVIF is
+  22% smaller in total there (2.15 MB against 2.76 MB). At 159 px AVIF saves
+  nothing; kept for a uniform `srcset`.
+- [x] `<picture>` with an AVIF `<source>` (same `sizes`, `srcset` widths);
+  the WebP `<img>` keeps every attribute. Bulma's `.image img` rules are
+  descendant selectors, so ratio boxes still hold (browser check added).
+- [x] `SETTINGS_VERSION` 2; JPEG preview crop unchanged.
+- [x] Cost, release build, 22 threads, bass fixture cold: 0.8 s -> 8.1 s
+  (`--jobs 1`: 3.1 s -> 54 s); warm unchanged (0.05 s). Binary 21.9 ->
+  23.8 MB. In the README and CHANGELOG.
+- [x] cargo-deny: `paste` (rav1e's compile-time macro) ignored as
+  unmaintained; `libfuzzer-sys` (rav1e, `cfg(fuzzing)` only) NCSA exception.
+- [ ] Possible follow-ups: a switch to turn AVIF off, or keeping the image
+  cache between Netlify builds (every deploy there re-encodes now); the
+  `asm` feature would be several times faster but needs nasm to build.
+- [ ] Not run locally: the 1.88.0 check; CI.
+- [ ] Maintainer commit, push, PR; CI.
 
 ### Self-hosted Bulma (#106)
 

@@ -400,6 +400,7 @@ pub(crate) fn to_internal_image(
         image_type,
         src: &processed_image.src,
         srcset: &processed_image.srcset,
+        avif_srcset: &processed_image.avif_srcset,
         width: processed_image.src_width,
         height: processed_image.src_height,
         alt: &processed_image.alt,
