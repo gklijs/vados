@@ -1,4 +1,7 @@
+use super::FindingKind;
+use crate::config_files::MainConfig;
 use crate::files::project_dir;
+use crate::stylesheet::is_hex_color;
 
 /// Whether a stylesheet link names Bulma before 1.0, as a CDN link carries
 /// it (`bulma@0.9.4`, `bulma@~0.9`, `bulma/0.9.4`). Only the version right
@@ -33,6 +36,23 @@ pub(super) fn outdated_bulma_dependency(source: &str) -> Option<(String, String)
         }
     }
     None
+}
+
+/// What's wrong with main.json's `colors`: each colour that isn't hex, and
+/// colours given while vados compiles no stylesheet to use them in. See
+/// vados.allium's `invalid_color` and `colors_ignored`.
+pub(super) fn color_findings(config: &MainConfig) -> Vec<(FindingKind, String)> {
+    let colors = config.get_colors();
+    let mut findings: Vec<(FindingKind, String)> = colors
+        .iter()
+        .filter(|(_, value)| !is_hex_color(value))
+        .map(|(name, value)| (FindingKind::InvalidColor, format!("{name}: {value}")))
+        .collect();
+    if !colors.is_empty() && !config.publishes_default_css() {
+        let names: Vec<&str> = colors.iter().map(|(name, _)| *name).collect();
+        findings.push((FindingKind::ColorsIgnored, names.join(", ")));
+    }
+    findings
 }
 
 /// The first line of the project's `sass/main.scss` that loads Bulma with
@@ -216,5 +236,55 @@ mod tests {
         let report = site.check();
 
         assert!(report.findings.is_empty(), "{:?}", report.findings);
+    }
+
+    fn site_with(name: &str, main_json: &str) -> TestSite {
+        let site = TestSite::new(name);
+        site.write_source("main.json", main_json);
+        site.write_source("menu.json", VALID_MENU_JSON);
+        site.write_source("page.json", VALID_PAGE_JSON);
+        site
+    }
+
+    #[test]
+    fn hex_colours_are_clean() {
+        let main_json = VALID_MAIN_JSON.replace(
+            r#""cssFiles": [],"#,
+            r##""cssFiles": [], "colors": {"primary": "#00796b", "danger": "#c00"},"##,
+        );
+        let report = site_with("colors_hex", &main_json).check();
+        assert!(report.findings.is_empty(), "{:?}", report.findings);
+    }
+
+    #[test]
+    fn a_colour_that_isnt_hex_is_an_error() {
+        let main_json = VALID_MAIN_JSON.replace(
+            r#""cssFiles": [],"#,
+            r##""cssFiles": [], "colors": {"primary": "teal", "link": "#00796b); @debug x"},"##,
+        );
+        let report = site_with("colors_invalid", &main_json).check();
+        assert_eq!(count_kind(&report, FindingKind::InvalidColor), 2);
+        assert!(report
+            .findings
+            .iter()
+            .any(|f| f.detail.as_deref() == Some("primary: teal")));
+        assert!(!report.passed());
+    }
+
+    #[test]
+    fn colours_without_the_default_stylesheet_are_a_warning() {
+        let main_json = VALID_MAIN_JSON
+            .replace(
+                r#""includeDefaultCss": null"#,
+                r#""includeDefaultCss": false"#,
+            )
+            .replace(
+                r#""cssFiles": [],"#,
+                r##""cssFiles": [], "colors": {"primary": "#00796b"},"##,
+            );
+        let report = site_with("colors_ignored", &main_json).check();
+        assert_eq!(count_kind(&report, FindingKind::ColorsIgnored), 1);
+        assert!(report.passed());
+        assert_eq!(FindingKind::ColorsIgnored.severity(), Severity::Warning);
     }
 }

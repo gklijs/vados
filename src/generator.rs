@@ -131,6 +131,7 @@ fn generate_inner(
                 | UnrecognisedContentReference
                 | ExternalMenuLinkWithoutTitle
                 | UnrecognisedSocialLinkIncomplete
+                | InvalidColor
         ) {
             errors.push(finding);
         } else {

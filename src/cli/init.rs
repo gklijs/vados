@@ -1,4 +1,7 @@
-use super::prompt::{prompt_favicon, prompt_optional, prompt_optional_site_url, prompt_required};
+use super::prompt::{
+    prompt_favicon, prompt_optional, prompt_optional_color, prompt_optional_site_url,
+    prompt_required,
+};
 use std::path::Path;
 use std::process::ExitCode;
 use vados::init::{
@@ -39,7 +42,7 @@ pub fn run_init() -> ExitCode {
         "Home page intro [default: \"Welcome to {}.\"]",
         site_title
     ));
-    let primary_color = prompt_optional("Primary color [default: #00d1b2, Bulma's own]");
+    let primary_color = prompt_optional_color();
     let footer_text = prompt_optional("Footer text [default: \"Built with vados.\"]");
     let language = prompt_optional("Site language, as a BCP 47 tag [default: \"en\"]");
     let favicon = prompt_favicon();

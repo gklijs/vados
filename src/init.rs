@@ -17,6 +17,7 @@ use crate::json_files::write_json_pretty;
 // the provider type through `vados::init` without reaching into the
 // otherwise-private `structure` module.
 pub use crate::structure::RecognizedSocialProvider;
+pub use crate::stylesheet::is_hex_color;
 use serde::Serialize;
 use std::collections::HashSet;
 use std::fmt;
@@ -52,8 +53,6 @@ pub enum ScaffoldArtifactKind {
     MenuConfig,
     HomePage,
     ImageTree,
-    StylesheetEntry,
-    PackageManifest,
     NetlifyConfig,
     Readme,
     StaticDir,
@@ -64,15 +63,13 @@ pub enum ScaffoldArtifactKind {
 impl ScaffoldArtifactKind {
     /// Everything `init` might create. Checked before anything is asked, so
     /// the hosting-specific files are checked whichever host is chosen.
-    pub fn all() -> [ScaffoldArtifactKind; 11] {
+    pub fn all() -> [ScaffoldArtifactKind; 9] {
         use ScaffoldArtifactKind::*;
         [
             SiteConfig,
             MenuConfig,
             HomePage,
             ImageTree,
-            StylesheetEntry,
-            PackageManifest,
             NetlifyConfig,
             Readme,
             StaticDir,
@@ -89,8 +86,6 @@ impl ScaffoldArtifactKind {
             ScaffoldArtifactKind::MenuConfig => format!("{SOURCE_DIR}/menu.json"),
             ScaffoldArtifactKind::HomePage => format!("{SOURCE_DIR}/page.json"),
             ScaffoldArtifactKind::ImageTree => IMAGE_DIR.to_string(),
-            ScaffoldArtifactKind::StylesheetEntry => String::from("sass/main.scss"),
-            ScaffoldArtifactKind::PackageManifest => String::from("package.json"),
             ScaffoldArtifactKind::NetlifyConfig => String::from("netlify.toml"),
             ScaffoldArtifactKind::Readme => String::from("README.md"),
             ScaffoldArtifactKind::StaticDir => format!("{SOURCE_DIR}/{STATIC_DIR}"),
@@ -107,8 +102,6 @@ impl fmt::Display for ScaffoldArtifactKind {
             ScaffoldArtifactKind::MenuConfig => "menu configuration (menu.json)",
             ScaffoldArtifactKind::HomePage => "home page (page.json)",
             ScaffoldArtifactKind::ImageTree => "image tree root directory",
-            ScaffoldArtifactKind::StylesheetEntry => "Sass stylesheet entry",
-            ScaffoldArtifactKind::PackageManifest => "package manifest (package.json)",
             ScaffoldArtifactKind::NetlifyConfig => "Netlify build configuration (netlify.toml)",
             ScaffoldArtifactKind::Readme => "README",
             ScaffoldArtifactKind::StaticDir => "static directory",
@@ -273,6 +266,13 @@ pub struct InitOutcome {
 /// only once `DetectScaffoldConflicts` found nothing occupied.
 pub fn scaffold(dir: &Path, basics: ProjectBasics) -> io::Result<InitOutcome> {
     // Refused before anything is written.
+    if let Some(color) = &basics.primary_color {
+        if !is_hex_color(color) {
+            return Err(invalid(format!(
+                "the primary colour must be a hex colour such as #00796b, not {color}"
+            )));
+        }
+    }
     let contact = basics
         .contact
         .as_ref()
@@ -311,20 +311,21 @@ pub fn scaffold(dir: &Path, basics: ProjectBasics) -> io::Result<InitOutcome> {
         }
     };
 
-    write_site_config(
-        dir,
-        &basics.site_title,
-        &footer_text,
-        &language,
-        favicon.as_deref(),
-        basics.site_url.as_deref(),
-        contact.as_ref(),
+    write_json_pretty(
+        dir.join(SOURCE_DIR).join("main.json"),
+        &site_config(
+            &basics.site_title,
+            &primary_color,
+            &footer_text,
+            &language,
+            favicon.as_deref(),
+            basics.site_url.as_deref(),
+            contact.as_ref(),
+        ),
     )?;
     write_menu_config(dir, &basics.socials)?;
     write_home_page(dir, &basics.site_title, &home_intro)?;
     fs::create_dir_all(dir.join(IMAGE_DIR))?;
-    write_stylesheet_entry(dir, &primary_color)?;
-    write_package_manifest(dir, &basics.site_title)?;
     match basics.hosting {
         Hosting::Netlify => write_netlify_config(dir)?,
         Hosting::Cloudflare => {
@@ -376,6 +377,7 @@ struct MainJson {
     include_default_js: Option<bool>,
     css_files: Vec<String>,
     include_default_css: Option<bool>,
+    colors: InitColors,
     background_class: Option<String>,
     navbar_color: Option<String>,
     language: Option<String>,
@@ -387,6 +389,12 @@ struct MainJson {
     #[serde(skip_serializing_if = "Option::is_none")]
     contact: Option<ContactConfig>,
     footer_content: String,
+}
+
+/// main.json's `colors`, of which `init` asks only the primary.
+#[derive(Serialize)]
+struct InitColors {
+    primary: String,
 }
 
 fn invalid(problem: impl Into<String>) -> io::Error {
@@ -426,25 +434,28 @@ fn contact_config(hosting: Hosting, given: &InitContact) -> io::Result<ContactCo
     }
 }
 
-fn write_site_config(
-    dir: &Path,
+/// main.json for what `init` was told.
+fn site_config(
     site_title: &str,
+    primary_color: &str,
     footer_text: &str,
     language: &str,
     favicon: Option<&str>,
     site_url: Option<&str>,
     contact: Option<&ContactConfig>,
-) -> io::Result<()> {
-    // Bulma is compiled locally instead of taken from the default CDN link,
-    // so `$primary` can be overridden. Icons are inlined, so need no
-    // stylesheet.
-    let json = MainJson {
+) -> MainJson {
+    // vados compiles Bulma with `colors` itself, so no stylesheet is listed.
+    // Icons are inlined, so need none either.
+    MainJson {
         schema: schema_url("main.json"),
         site_title: site_title.to_string(),
         js_files: vec![],
         include_default_js: None,
-        css_files: vec![String::from("/css/main.min.css")],
-        include_default_css: Some(false),
+        css_files: vec![],
+        include_default_css: None,
+        colors: InitColors {
+            primary: primary_color.to_string(),
+        },
         background_class: None,
         navbar_color: None,
         language: Some(language.to_string()),
@@ -453,8 +464,7 @@ fn write_site_config(
         static_dir: STATIC_DIR.to_string(),
         contact: contact.cloned(),
         footer_content: format!("<p>{}</p>", escape_html(footer_text)),
-    };
-    write_json_pretty(dir.join(SOURCE_DIR).join("main.json"), &json)
+    }
 }
 
 #[derive(Serialize)]
@@ -528,23 +538,7 @@ fn write_home_page(dir: &Path, site_title: &str, home_intro: &str) -> io::Result
     write_json_pretty(dir.join(SOURCE_DIR).join("page.json"), &json)
 }
 
-fn write_stylesheet_entry(dir: &Path, primary_color: &str) -> io::Result<()> {
-    let contents = format!(
-        "// Generated by `vados init`.\n\
-         // Bulma's Sass variables are set as it is loaded; see\n\
-         // https://bulma.io/documentation/customize/with-sass/\n\
-         @use \"bulma/sass\" with (\n\
-         \x20\x20$primary: {primary_color}\n\
-         );\n"
-    );
-    let path = dir.join("sass").join("main.scss");
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    fs::write(path, contents)
-}
-
-/// Turns a site title into a lowercase, hyphenated `package.json` name.
+/// Turns a site title into a lowercase, hyphenated name, for the Worker.
 fn slugify(title: &str) -> String {
     let mut out = String::new();
     for c in title.to_lowercase().chars() {
@@ -564,27 +558,6 @@ fn slugify(title: &str) -> String {
     }
 }
 
-fn write_package_manifest(dir: &Path, site_title: &str) -> io::Result<()> {
-    let name = slugify(site_title);
-    let contents = format!(
-        "{{\n\
-         \x20\x20\"name\": \"{name}\",\n\
-         \x20\x20\"private\": true,\n\
-         \x20\x20\"version\": \"1.0.0\",\n\
-         \x20\x20\"scripts\": {{\n\
-         \x20\x20\x20\x20\"build\": \"sass --load-path=node_modules --quiet-deps sass/main.scss:{DESTINATION_DIR}/css/main.min.css --style=compressed --no-source-map\"\n\
-         \x20\x20}},\n\
-         \x20\x20\"dependencies\": {{\n\
-         \x20\x20\x20\x20\"bulma\": \"^1.0.4\"\n\
-         \x20\x20}},\n\
-         \x20\x20\"devDependencies\": {{\n\
-         \x20\x20\x20\x20\"sass\": \"^1.109.0\"\n\
-         \x20\x20}}\n\
-         }}\n"
-    );
-    fs::write(dir.join("package.json"), contents)
-}
-
 fn write_netlify_config(dir: &Path) -> io::Result<()> {
     fs::write(dir.join("netlify.toml"), netlify_config_contents())
 }
@@ -595,7 +568,7 @@ const NETLIFY_TARGET: &str = "x86_64-unknown-linux-musl";
 
 /// The Netlify build configuration: downloads the release binary of the
 /// version that scaffolded the site, checks it against the release's
-/// checksum, then builds the stylesheet and generates. The version is pinned
+/// checksum, then generates. The version is pinned
 /// in `[build.environment]`, so a release can't break a deploy and upgrading
 /// is a one-line change; see vados.allium's `InstallsTheScaffoldingVersion`.
 /// The binary goes to the build's home directory, outside the repository.
@@ -614,7 +587,6 @@ fn netlify_config_contents() -> String {
       && curl --proto '=https' --tlsv1.2 -sSfL -O "$release/$archive" -O "$release/$archive.sha256" \
       && sha256sum -c "$archive.sha256" \
       && tar -xzf "$archive") \
-    && npm install && npm run build \
     && "$HOME/vados/vados-$VADOS_VERSION-{NETLIFY_TARGET}/vados" generate --source {SOURCE_DIR} --img-source {IMAGE_DIR} --destination {DESTINATION_DIR} --check-links\
     """
 
@@ -673,8 +645,6 @@ fn write_wrangler_config(
 fn deployment_section(hosting: Hosting, contact: Option<&ContactConfig>) -> String {
     let local_build = format!(
         "```\n\
-         npm install\n\
-         npm run build\n\
          vados generate --source {SOURCE_DIR} --img-source {IMAGE_DIR} --destination {DESTINATION_DIR} --check-links\n\
          ```\n"
     );
@@ -684,7 +654,7 @@ fn deployment_section(hosting: Hosting, contact: Option<&ContactConfig>) -> Stri
     );
     match hosting {
         Hosting::Netlify => text.push_str(
-            "**Netlify:** connect the repository, and `netlify.toml` downloads `vados`, checks it against the release's checksum, and runs the Sass build and `generate`. It uses the vados version set as `VADOS_VERSION` in `netlify.toml`, the one that created this site; change it there to upgrade.\n",
+            "**Netlify:** connect the repository, and `netlify.toml` downloads `vados`, checks it against the release's checksum, and runs `generate`. It uses the vados version set as `VADOS_VERSION` in `netlify.toml`, the one that created this site; change it there to upgrade.\n",
         ),
         Hosting::Cloudflare => text.push_str(&format!(
             "**Cloudflare:** build locally or in CI, then deploy with Wrangler. `wrangler.jsonc` uploads `{DESTINATION_DIR}/` as a Worker that serves the site.\n\n\
@@ -733,14 +703,13 @@ fn write_readme(
          - `{SOURCE_DIR}/` -- the source tree: `main.json`, `menu.json`, and one `page.json` per page directory.\n\
          - `{IMAGE_DIR}/` -- the image tree: one `images.json` per directory of images to publish.\n\
          - `{SOURCE_DIR}/{STATIC_DIR}/` -- files published as they are, at the same path under the site root: your own `robots.txt` (replacing the generated one), verification files, `.well-known/`, downloads.\n\
-         - `sass/main.scss` -- loads Bulma with its `$primary` overridden; rebuilt by `npm run build` into `{DESTINATION_DIR}/css/main.min.css`.\n\
+         \n\
+         `generate` compiles the site's stylesheet from Bulma, in the colours set as `colors` in `{SOURCE_DIR}/main.json`.\n\
          \n\
          ## Local development\n\
          \n\
          ```\n\
          cargo binstall vados   # or: cargo install vados\n\
-         npm install\n\
-         npm run build\n\
          vados check --source {SOURCE_DIR} --img-source {IMAGE_DIR}\n\
          vados generate --source {SOURCE_DIR} --img-source {IMAGE_DIR} --destination {DESTINATION_DIR} --check-links\n\
          ```\n\
@@ -994,9 +963,6 @@ mod tests {
         fs::write(dir.path.join(SOURCE_DIR).join("menu.json"), "{}").unwrap();
         fs::write(dir.path.join(SOURCE_DIR).join("page.json"), "{}").unwrap();
         fs::create_dir_all(dir.path.join(IMAGE_DIR)).unwrap();
-        fs::create_dir_all(dir.path.join("sass")).unwrap();
-        fs::write(dir.path.join("sass/main.scss"), "").unwrap();
-        fs::write(dir.path.join("package.json"), "{}").unwrap();
         fs::write(dir.path.join("netlify.toml"), "").unwrap();
         fs::write(dir.path.join("README.md"), "").unwrap();
         fs::create_dir_all(dir.path.join(SOURCE_DIR).join(STATIC_DIR)).unwrap();
@@ -1008,7 +974,7 @@ mod tests {
 
         assert_eq!(
             conflicts.len(),
-            11,
+            9,
             "expected every kind to conflict, got {:?}",
             conflicts
         );
@@ -1036,8 +1002,8 @@ mod tests {
         assert!(dir.path.join(SOURCE_DIR).join("menu.json").exists());
         assert!(dir.path.join(SOURCE_DIR).join("page.json").exists());
         assert!(dir.path.join(IMAGE_DIR).is_dir());
-        assert!(dir.path.join("sass/main.scss").exists());
-        assert!(dir.path.join("package.json").exists());
+        assert!(!dir.path.join("sass").exists());
+        assert!(!dir.path.join("package.json").exists());
         assert!(dir.path.join("netlify.toml").exists());
         assert!(dir.path.join("README.md").exists());
         assert!(dir
@@ -1046,7 +1012,7 @@ mod tests {
             .join(STATIC_DIR)
             .join(GITKEEP)
             .exists());
-        assert!(detect_conflicts(&dir.path).len() == 9);
+        assert!(detect_conflicts(&dir.path).len() == 7);
 
         assert_eq!(outcome.site_title, "My Site");
         assert_eq!(outcome.home_intro, "Welcome to My Site.");
@@ -1088,14 +1054,22 @@ mod tests {
         let menu_json = fs::read_to_string(dir.path.join(SOURCE_DIR).join("menu.json")).unwrap();
         assert!(menu_json.contains("https://github.com/gklijs"));
 
-        let stylesheet = fs::read_to_string(dir.path.join("sass/main.scss")).unwrap();
-        assert!(stylesheet.contains("@use \"bulma/sass\" with ("));
-        assert!(stylesheet.contains("$primary: #ff00aa"));
-        assert!(!stylesheet.contains("@import"));
+        let config: serde_json::Value = serde_json::from_str(&main_json).unwrap();
+        assert_eq!(config["colors"]["primary"], "#ff00aa");
+        assert_eq!(config["cssFiles"], serde_json::json!([]));
+        assert!(config["includeDefaultCss"].is_null());
+    }
 
-        let package = fs::read_to_string(dir.path.join("package.json")).unwrap();
-        assert!(package.contains("\"bulma\": \"^1.0.4\""));
-        assert!(package.contains("--load-path=node_modules"));
+    #[test]
+    fn a_primary_colour_that_isnt_hex_is_refused_before_anything_is_written() {
+        let dir = TestDir::new("primary_not_hex");
+        let mut b = basics("Site");
+        b.primary_color = Some("teal".to_string());
+
+        let error = scaffold(&dir.path, b).unwrap_err();
+
+        assert!(error.to_string().contains("hex"), "{error}");
+        assert!(detect_conflicts(&dir.path).is_empty());
     }
 
     #[test]

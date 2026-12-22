@@ -1,4 +1,4 @@
-use crate::bulma::{default_css_links, default_js_links, vados_js, Color, NavbarTheme};
+use crate::bulma::{default_js_links, vados_js, Color, NavbarTheme};
 use crate::event::DeclaredEvent;
 use crate::files::write_raw;
 use crate::luma::LumaEvent;
@@ -55,9 +55,16 @@ pub(crate) struct MainConfig {
     /// root. They must use Bulma 1.0 or later.
     #[serde(default)]
     pub(crate) css_files: Vec<String>,
-    /// Whether pages also load Bulma from jsDelivr. On when absent; turn it
-    /// off when `cssFiles` holds a compiled Bulma of your own.
+    /// Whether vados publishes the part of Bulma its pages use, compiled
+    /// with `colors`, as `/css/bulma.min.css`, and pages load it. On when
+    /// absent; turn it off when `cssFiles` holds a Bulma of your own.
+    //
+    // See `vados.allium`'s `PublishesItsOwnStylesheet`.
     pub(crate) include_default_css: Option<bool>,
+    /// Bulma's named colours in the stylesheet vados compiles, as hex
+    /// colours such as `#00796b`. Bulma's own for those left out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) colors: Option<ColorsConfig>,
     /// The CSS class(es) on the page's background; `has-background-light-soft`
     /// when absent.
     pub(crate) background_class: Option<String>,
@@ -564,6 +571,50 @@ impl ColorScheme {
     }
 }
 
+/// Bulma's named colours, for the stylesheet vados compiles.
+#[derive(Debug, Deserialize, Serialize, Clone, Default)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(deny_unknown_fields))]
+pub(crate) struct ColorsConfig {
+    /// The site's main colour, of `primary` notifications and the like.
+    /// Bulma's turquoise, `#00d1b2`, when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) primary: Option<String>,
+    /// The colour of links. Bulma's blue when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) link: Option<String>,
+    /// The colour of `info` notifications. Bulma's cyan when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) info: Option<String>,
+    /// The colour of `success` notifications. Bulma's green when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) success: Option<String>,
+    /// The colour of `warning` notifications and the navbar's default.
+    /// Bulma's yellow when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) warning: Option<String>,
+    /// The colour of `danger` notifications. Bulma's red when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) danger: Option<String>,
+}
+
+impl ColorsConfig {
+    /// The colours given, as `(name, value)` pairs in Bulma's order.
+    pub(crate) fn named(&self) -> Vec<(&'static str, &str)> {
+        [
+            ("primary", &self.primary),
+            ("link", &self.link),
+            ("info", &self.info),
+            ("success", &self.success),
+            ("warning", &self.warning),
+            ("danger", &self.danger),
+        ]
+        .into_iter()
+        .filter_map(|(name, value)| value.as_deref().map(|v| (name, v.trim())))
+        .collect()
+    }
+}
+
 /// Who writes the site.
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[cfg_attr(test, derive(schemars::JsonSchema))]
@@ -712,15 +763,23 @@ impl MainConfig {
     pub(crate) fn get_title_separator(&self) -> &str {
         self.title_separator.as_deref().unwrap_or(" · ")
     }
+    /// Whether vados compiles and publishes its own Bulma stylesheet.
+    pub(crate) fn publishes_default_css(&self) -> bool {
+        self.include_default_css != Some(false)
+    }
+    /// `colors` as `(name, value)` pairs, in Bulma's order.
+    pub(crate) fn get_colors(&self) -> Vec<(&'static str, &str)> {
+        self.colors
+            .as_ref()
+            .map(ColorsConfig::named)
+            .unwrap_or_default()
+    }
     pub(crate) fn get_css_links(&self) -> Vec<String> {
-        match self.include_default_css {
-            Some(b) if !b => self.css_files.clone(),
-            _ => {
-                let mut result = self.css_files.clone();
-                result.append(&mut default_css_links());
-                result
-            }
+        let mut result = self.css_files.clone();
+        if self.publishes_default_css() {
+            result.push(String::from(crate::stylesheet::STYLESHEET_PATH));
         }
+        result
     }
     pub(crate) fn get_js_links(
         &self,

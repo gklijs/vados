@@ -28,6 +28,7 @@ pub mod search;
 mod sitemap;
 mod structure;
 mod structured_data;
+mod stylesheet;
 mod tags;
 mod templates;
 mod ui_text;

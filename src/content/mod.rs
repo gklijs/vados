@@ -140,6 +140,23 @@ fn publish_highlight_stylesheet(
     Ok(highlight)
 }
 
+/// Writes vados's Bulma stylesheet in the site's colours, unless the site
+/// brings its own. `check` has already refused colours that aren't hex.
+fn publish_default_stylesheet(
+    destination: &crate::files::Output,
+    main_config: &MainConfig,
+) -> Result<(), crate::generator::GenerateError> {
+    if !main_config.publishes_default_css() {
+        return Ok(());
+    }
+    let css = crate::stylesheet::stylesheet(&main_config.get_colors());
+    write_raw(
+        destination,
+        crate::stylesheet::STYLESHEET_PATH,
+        css.as_bytes(),
+    )
+}
+
 impl GenericContent {
     pub(crate) fn new(
         source: &str,
@@ -148,6 +165,7 @@ impl GenericContent {
         menu_config: &MenuConfig,
     ) -> Result<GenericContent, crate::generator::GenerateError> {
         let background_class = main_config.get_background_class();
+        publish_default_stylesheet(destination, main_config)?;
         let css_links = main_config.get_css_links();
         let js_links = main_config.get_js_links(destination)?;
         let footer = get_footer(source, main_config);

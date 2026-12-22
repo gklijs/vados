@@ -77,13 +77,6 @@ impl NavbarTheme {
     }
 }
 
-pub(crate) fn default_css_links() -> Vec<String> {
-    // No icon font: icons are inlined as SVG (see `icons.rs`).
-    vec![String::from(
-        "https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css",
-    )]
-}
-
 /// Where a notification sits on its page. Child tiles are cells of a
 /// two-column Bulma grid, read row by row: on a phone every cell spans both
 /// columns, so they stack in the order they pair up on wider screens. See

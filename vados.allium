@@ -100,11 +100,14 @@
 --     bundle of basics gathered and their defaults are domain, the same way
 --     JSON parsing mechanics are excluded above
 --   - The literal contents of every file `init` creates (netlify.toml,
---     package.json, the Sass entry file, main.json, menu.json, page.json, the
---     README) and the exact shell commands a Netlify build runs. Only the
+--     main.json, menu.json, page.json, the README) and the exact shell commands a Netlify build runs. Only the
 --     artifact categories and what they are wired from are domain
---   - Downloading and verifying the `vados` binary or installing npm packages
---     during a Netlify build, and the release archives and their names
+--   - Downloading and verifying the `vados` binary during a Netlify build,
+--     and the release archives and their names
+--   - How the default stylesheet is made: Bulma compiled ahead of time by
+--     Dart Sass, the CSS variables vados works out for a site's colours the
+--     way Bulma's Sass does, and the stylesheet's literal contents. Only
+--     which Bulma modules it holds and which colours it takes are domain
 --   - The `git` invocation and the literal lines a .gitignore ends up with.
 --     Only the choice to initialize-if-absent and merge-if-present is domain
 --   - The JSON Schemas published for main.json, menu.json, page.json and
@@ -281,6 +284,10 @@ enum FindingKind {
                                -- the compiled stylesheet has the same problem
     bulma_sass_import          -- sass/main.scss next to the source tree loads
                                -- Bulma with the deprecated @import; a warning
+    invalid_color              -- a colour that isn't hex, which the default
+                               -- stylesheet can't be compiled with
+    colors_ignored             -- colours given while include_default_css is
+                               -- false, so nothing uses them; a warning
 
     -- Notifications.
     dead_internal_notification_link
@@ -424,8 +431,6 @@ enum ScaffoldArtifactKind {
     menu_config       -- menu.json
     home_page         -- page.json for the site root
     image_tree        -- the image tree's root directory
-    stylesheet_entry  -- the Sass file overriding Bulma's $primary
-    package_manifest  -- package.json and its Sass dev-dependency
     netlify_config    -- netlify.toml
     readme            -- README.md
     static_dir        -- the static directory, configured as main.json's
@@ -616,6 +621,10 @@ entity SiteConfig {
     include_default_css: Boolean?
     include_default_js: Boolean?
 
+    -- Bulma's named colours for the default stylesheet, each a hex colour;
+    -- Bulma's own for those not given. See PublishesItsOwnStylesheet.
+    colors: List<ColorSetting>
+
     background_class: String?
     navbar_color: Color?
 
@@ -780,11 +789,13 @@ entity SiteConfig {
     -- interface language.
     luma_button_label: register_label_in(interface_language)
 
-    -- The default stylesheet is the Bulma stylesheet; icons need none, since
-    -- they are inlined (see IconsAreInlined). The default script supplies the burger-menu and side-menu
-    -- toggling behaviour. Maintainer-supplied files come first.
+    -- The default stylesheet is the part of Bulma vados compiles and
+    -- publishes itself (see PublishesItsOwnStylesheet); icons need none,
+    -- since they are inlined (see IconsAreInlined). The default script
+    -- supplies the burger-menu and side-menu toggling behaviour.
+    -- Maintainer-supplied files come first.
     css_links: if default_css_included:
-                   concat(extra_css_files, config.default_css_links)
+                   concat(extra_css_files, [config.default_stylesheet_path])
                else: extra_css_files
     js_links: if default_js_included:
                   concat(extra_js_files, config.default_js_links)
@@ -802,6 +813,15 @@ value PageSelection {
 }
 
 -- A block of links for the cells the shorter column of child tiles leaves over.
+-- One of Bulma's named colours, set for the default stylesheet.
+value ColorSetting {
+    name: primary | link | info | success | warning | danger
+    -- Only a hex colour, `#` and three or six hex digits, is compiled in;
+    -- anything else is an error check reports and generate stops on.
+    value: String
+    valid: is_hex_color(value)
+}
+
 value SpareTile {
     title: String?
     links: List<String>
@@ -1778,9 +1798,8 @@ config {
     default_background_class: String = "has-background-light-soft"
     default_language: String = "en"
     default_title_separator: String = " · "
-    default_css_links: List<String> = [
-        "https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"
-    ]
+    -- Where the default stylesheet is published, from the site root.
+    default_stylesheet_path: String = "/css/bulma.min.css"
     default_js_links: List<String> = [ "/js/vados.js" ]
 
     -- Notification colouring.
@@ -1850,6 +1869,7 @@ config {
         feed_without_site_url,
         outdated_bulma_stylesheet,
         outdated_bulma_dependency,
+        invalid_color,
         invalid_event,
         broken_internal_link,
         missing_link_fragment,
@@ -1879,8 +1899,6 @@ config {
         menu_config,
         home_page,
         image_tree,
-        stylesheet_entry,
-        package_manifest,
         netlify_config,
         readme,
         static_dir,
@@ -2365,6 +2383,22 @@ rule RunStructuralChecks {
                 detail: css
             )
 
+        for c in (site?.colors ?? []) where not c.valid:
+            Finding.created(
+                run: run,
+                kind: invalid_color,
+                location: run.source_location,
+                detail: c.name + ": " + c.value
+            )
+
+        if site != null and site.colors.count > 0 and not site.default_css_included:
+            Finding.created(
+                run: run,
+                kind: colors_ignored,
+                location: run.source_location,
+                detail: null
+            )
+
         if run.bulma_package_version != null
             and is_outdated_bulma_version(run.bulma_package_version):
             Finding.created(
@@ -2762,6 +2796,7 @@ rule ScaffoldProject {
         site_url?, socials, hosting, contact?
     )
     requires: run.status = init_requested
+    requires: primary_color = null or is_hex_color(primary_color)
     ensures:
         run.site_title = site_title
         run.given_home_intro = home_intro
@@ -3665,6 +3700,12 @@ surface InitBasics {
         -- A site URL is only provided once it is an absolute http(s) URL.
         -- Anything else is asked about again, and a blank answer leaves it
         -- for later.
+
+    @guarantee InitPrimaryColorIsHex
+        -- A primary colour is only provided once it is a hex colour, which
+        -- is written to main.json as the primary of SiteConfig.colors.
+        -- Anything else is asked about again, and a blank answer keeps
+        -- Bulma's own.
 
     @guarantee ConflictsAreCheckedBeforeAnyPrompt
         -- By the time this surface is reachable, every artifact init would
@@ -4594,6 +4635,16 @@ surface PublishedPage {
         -- where a taller side column does; and, only when the site sets
         -- stretch_side_notification, the last side notification grows to
         -- end where the page's content does.
+
+    @guarantee PublishesItsOwnStylesheet
+        -- Unless the site turns the default stylesheet off, generate
+        -- compiles the Bulma modules vados's pages use (the README's list,
+        -- kept complete by a test) with the site's colours into one
+        -- stylesheet, publishes it at config.default_stylesheet_path and
+        -- links it from every page. Pages load no stylesheet from another
+        -- site unless the maintainer lists one, and building one needs
+        -- nothing besides vados. A colour that isn't hex stops generation
+        -- before anything is written, as it can't be compiled in.
 
     @guarantee FollowsTheReadersColourScheme
         -- With the default stylesheet a page is shown in Bulma's light or

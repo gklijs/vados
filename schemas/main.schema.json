@@ -84,6 +84,55 @@
       ],
       "type": "string"
     },
+    "ColorsConfig": {
+      "additionalProperties": false,
+      "description": "Bulma's named colours, for the stylesheet vados compiles.",
+      "properties": {
+        "danger": {
+          "description": "The colour of `danger` notifications. Bulma's red when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "info": {
+          "description": "The colour of `info` notifications. Bulma's cyan when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "description": "The colour of links. Bulma's blue when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "primary": {
+          "description": "The site's main colour, of `primary` notifications and the like. Bulma's turquoise, `#00d1b2`, when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "success": {
+          "description": "The colour of `success` notifications. Bulma's green when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "warning": {
+          "description": "The colour of `warning` notifications and the navbar's default. Bulma's yellow when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "ContactBackend": {
       "description": "Where a contact form sends what visitors fill in.",
       "oneOf": [
@@ -400,6 +449,17 @@
       ],
       "description": "Pins every page to Bulma's light or dark theme. Without it, pages follow the reader's colour-scheme preference."
     },
+    "colors": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ColorsConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Bulma's named colours in the stylesheet vados compiles, as hex colours such as `#00796b`. Bulma's own for those left out."
+    },
     "contact": {
       "anyOf": [
         {
@@ -452,7 +512,7 @@
       "type": "string"
     },
     "includeDefaultCss": {
-      "description": "Whether pages also load Bulma from jsDelivr. On when absent; turn it off when `cssFiles` holds a compiled Bulma of your own.",
+      "description": "Whether vados publishes the part of Bulma its pages use, compiled with `colors`, as `/css/bulma.min.css`, and pages load it. On when absent; turn it off when `cssFiles` holds a Bulma of your own.",
       "type": [
         "boolean",
         "null"

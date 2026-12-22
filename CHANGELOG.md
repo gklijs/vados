@@ -26,6 +26,17 @@
 
 ### Changed
 
+- Pages no longer load Bulma from jsDelivr (#106). `generate` compiles the part of Bulma 1.0.4 vados's pages use into
+  `/css/bulma.min.css` and links that, so visitors' addresses aren't sent to a CDN: 580 KB, 53.3 KB with gzip, against
+  678 KB and 65.2 KB for all of Bulma. `colors` in `main.json` sets `primary`, `link`, `info`, `success`, `warning`
+  and `danger` as hex colours; `check` fails on one that isn't hex and warns about colours while
+  `"includeDefaultCss": false` turns the stylesheet off. vados carries Bulma compiled by Dart Sass and works out the
+  colour variables itself, as Bulma's Sass does, so no Node.js or Sass is needed. Sites that bring their own stylesheet keep `cssFiles` and `"includeDefaultCss":
+  false`; to keep loading Bulma from jsDelivr, put its address there. The README's list of Bulma modules is now in
+  Bulma's own order.
+- `vados init` no longer writes `package.json` or `sass/main.scss`: the primary colour goes into `main.json`'s
+  `colors`, and the Netlify build has no npm step. It asks again for a primary colour that isn't hex. The README
+  explains how to move a site an earlier `init` made.
 - `og:locale` is now `language_TERRITORY`, as Open Graph defines it (#99): the region in `language` when it has one
   (`nl-BE` gives `nl_BE`), or else the territory the language is usually published from (`nl` gives `nl_NL`, `en`
   gives `en_US`). For a language vados has no territory for, pages leave `og:locale` out and `check` warns,

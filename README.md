@@ -53,10 +53,9 @@ cargo install vados
 
 `vados init` scaffolds a fresh, deployable project into the current directory: a `root/` source tree (`main.json`,
 `menu.json`, a home `page.json`, an empty `static/` directory for [static files](#static-files-and-unlisted-pages)),
-an `imgroot/` image tree, a Sass entry that loads Bulma with its `$primary` overridden, and the
-deployment files for where the site will be hosted: a `netlify.toml` that builds and deploys on Netlify with no further
+an `imgroot/` image tree, and the deployment files for where the site will be hosted: a `netlify.toml` that builds and deploys on Netlify with no further
 setup, or a `wrangler.jsonc` for a [Cloudflare Worker](#hosting) serving the site. It asks a few questions
-interactively (site title, home intro, primary color, footer text, site language, an optional favicon file to copy in,
+interactively (site title, home intro, primary color for [the stylesheet](#bulma-and-dark-mode), footer text, site language, an optional favicon file to copy in,
 an optional site URL, social handles, the host, and whether to add a [contact form](#contact-form)) and refuses to run
 if anything it would create already exists.
 
@@ -290,13 +289,20 @@ and block authoring rewrites that would lose them.
 | `contact.page` | string | `/contact` | The page showing the form. A page of your own there gives the title and text above it. [Details](#contact-form). |
 | `contact.successPage` | string | `page` + `/thanks` | The page visitors see after sending, made by vados when the site has none there. No default for `custom`, where the form service decides. [Details](#contact-form). |
 | `contact.turnstileSiteKey` | string | Absent | `cloudflare` only: your Turnstile widget's site key, checked by the Worker with its secret key. [Details](#contact-form). |
+| `colors` | object | Absent | Bulma's named colours in the stylesheet vados compiles, as hex colours such as `#00796b`. Bulma's own for those left out. [Details](#the-stylesheet). |
+| `colors.danger` | string | Bulma's red | The colour of `danger` notifications. [Details](#the-stylesheet). |
+| `colors.info` | string | Bulma's cyan | The colour of `info` notifications. [Details](#the-stylesheet). |
+| `colors.link` | string | Bulma's blue | The colour of links. [Details](#the-stylesheet). |
+| `colors.primary` | string | `#00d1b2` | The site's main colour, of `primary` notifications and the like. [Details](#the-stylesheet). |
+| `colors.success` | string | Bulma's green | The colour of `success` notifications. [Details](#the-stylesheet). |
+| `colors.warning` | string | Bulma's yellow | The colour of `warning` notifications and the navbar's default. [Details](#the-stylesheet). |
 | `cssFiles` | array of strings | `[]` | Extra stylesheets every page loads, as URLs or paths from the site root. They must use Bulma 1.0 or later. [Details](#bulma-and-dark-mode). |
 | `defaultImage` | string | Absent | An image reference, like a page's `image` (`/team/alice`), shown in link previews of pages without a hero image of their own. [Details](#search-engines-and-browser-tabs). |
 | `description` | string | Absent | A short description of the site for search engines and link previews, used on every page without a `summary` of its own. [Details](#search-engines-and-browser-tabs). |
 | `favicon` | string | Absent | A file in the source root, such as `favicon.svg`, `favicon.png` or `favicon.ico`, published at the site root as every page's icon. [Details](#search-engines-and-browser-tabs). |
 | `fediverseCreator` | string | From Mastodon social link | Your fediverse handle, `@user@instance`, which Mastodon shows as the author of link previews. Taken from a Mastodon social link when absent. [Details](#search-engines-and-browser-tabs). |
 | `footerContent` | string | Required | The footer on every page: inline HTML, or the name of a `.md` or `.html` file in the source root. [Details](#project-layout). |
-| `includeDefaultCss` | boolean | `true` | Whether pages also load Bulma from jsDelivr. On when absent; turn it off when `cssFiles` holds a compiled Bulma of your own. [Details](#bulma-and-dark-mode). |
+| `includeDefaultCss` | boolean | `true` | Whether vados publishes the part of Bulma its pages use, compiled with `colors`, as `/css/bulma.min.css`, and pages load it. On when absent; turn it off when `cssFiles` holds a Bulma of your own. [Details](#the-stylesheet). |
 | `includeDefaultJs` | boolean | `true` | Whether pages also load vados's own script, which runs the navbar's dropdowns and burger menu. On when absent. [Details](#project-layout). |
 | `jsFiles` | array of strings | `[]` | Extra scripts every page loads, as URLs or paths from the site root. [Details](#project-layout). |
 | `language` | string | `en` | The site's language as a BCP 47 tag, such as `en`, `nl` or `nl-BE`; `en` when absent. It sets each page's `lang` and the language of the text vados adds itself. [Details](#search-engines-and-browser-tabs). |
@@ -648,7 +654,7 @@ with `/`, since it's served at any depth.
 
 ## Bulma and dark mode
 
-Pages are styled with [Bulma](https://bulma.io/) 1.0, by default loaded from jsDelivr. Bulma follows the reader's
+Pages are styled with [Bulma](https://bulma.io/) 1.0, by default [compiled by vados](#the-stylesheet). Bulma follows the reader's
 colour-scheme preference, so pages show its dark theme to readers who prefer one, and so does the default background
 (`has-background-light-soft`). Colours a site chooses -- the navbar, notification colours, brand colours of social
 icons -- stay as chosen in both themes. What sits on a chosen colour follows that colour instead of the reader's
@@ -673,8 +679,8 @@ It's shown on a tablet and wider, since tiles stack on a phone and leave no cell
 warns about a link to a page that doesn't exist. Without one, the shorter column's last tile stretches down alongside
 the longer one, unless it has an image: then the stretch would look like a large empty block, so the cell stays empty. With
 `"stretchSideNotification": true` in `main.json` the last side notification also grows to end with the page's content;
-without it, side notifications keep their own height. A site that sets its own `cssFiles`, or compiles Bulma through
-`package.json`, must use Bulma 1.0 or later: Bulma 0.9's tiles are no longer used, and `check` fails on a stylesheet
+without it, side notifications keep their own height. A site that brings its own stylesheet in `cssFiles`, or compiles
+Bulma through `package.json`, must use Bulma 1.0 or later: Bulma 0.9's tiles are no longer used, and `check` fails on a stylesheet
 or dependency still on Bulma 0.x. After bumping `package.json`, run `npm run build` to rewrite the compiled CSS.
 
 A site with a fixed palette, which isn't meant to change with the reader's preference, can opt out: `"colorScheme":
@@ -682,6 +688,41 @@ A site with a fixed palette, which isn't meant to change with the reader's prefe
 for notifications and the navbar keep their own theme either way. The theme a chosen colour carries is based on Bulma's
 default colours (a light `warning` and `info`, a dark `link`), so a site that recolours these to something of the
 opposite brightness gets the wrong hint on that colour and needs CSS of its own for what sits on it.
+
+### The stylesheet
+
+`generate` compiles the part of Bulma vados's pages use (the [list below](#compiling-only-what-vados-needs)) into one
+stylesheet, publishes it as `/css/bulma.min.css` and links it from every page. Nothing is loaded from another site, so
+visitors' addresses aren't sent to a CDN, and no Node.js or Sass is needed: vados carries Bulma 1.0.4 compiled by Dart
+Sass, and puts in the site's colours as Bulma's Sass would; see [`assets/bulma`](assets/bulma/README.md).
+
+Give the site's colours in `main.json`, as hex colours; those left out keep Bulma's own:
+
+```json
+"colors": { "primary": "#00796b", "link": "#1a5fb4" }
+```
+
+The names are Bulma's: `primary`, `link`, `info`, `success`, `warning` and `danger`, which also colour notifications
+and the navbar (`navbarColor`). `check` fails on a colour that isn't hex (`#00796b` or `#077`), and warns about colours
+set while `"includeDefaultCss": false` turns the compiled stylesheet off.
+
+With `#00796b` as primary, the stylesheet is 580 KB, 53.3 KB with gzip, against 678 KB and 65.2 KB for all of Bulma
+from jsDelivr: 18% less to download, over a connection the browser already has open. Most of what's left are Bulma's
+colour variables for both themes and its colour helper classes.
+
+To compile Bulma yourself, with other variables or modules, put your stylesheet in `cssFiles` and set
+`"includeDefaultCss": false`; the [next sections](#moving-an-existing-site-to-bulma-10) show how. To keep loading all
+of Bulma from jsDelivr, do the same with its address:
+
+```json
+"cssFiles": ["https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"],
+"includeDefaultCss": false
+```
+
+A site scaffolded by an earlier `vados init` compiles Bulma with npm. To let vados do it instead, move the `$primary`
+from `sass/main.scss` to `colors.primary`, remove `/css/main.min.css` from `cssFiles` and the `includeDefaultCss` line,
+delete `package.json`, `package-lock.json` and `sass/`, and drop `npm install && npm run build` from the `command` in
+`netlify.toml`.
 
 ### Moving an existing site to Bulma 1.0
 
@@ -704,15 +745,13 @@ opposite brightness gets the wrong hint on that colour and needs CSS of its own 
 
 ### Compiling only what vados needs
 
-A site that compiles its own stylesheet can load just the parts of Bulma that vados's templates use, instead of all of
-it. This is the complete list; a test keeps it in step with the templates, so check it again when you upgrade vados:
+These are the parts of Bulma that vados's templates use, in Bulma's own order, and what [its own
+stylesheet](#the-stylesheet) compiles. A site that compiles its own stylesheet can load just these instead of all of
+Bulma. A test keeps the list in step with the templates, so check it again when you upgrade vados:
 
 ```scss
-@use "bulma/sass/base";
 @use "bulma/sass/themes";
-@use "bulma/sass/components/breadcrumb";
-@use "bulma/sass/components/menu";
-@use "bulma/sass/components/navbar";
+@use "bulma/sass/base";
 @use "bulma/sass/elements/block";
 @use "bulma/sass/elements/box";
 @use "bulma/sass/elements/button";
@@ -724,17 +763,20 @@ it. This is the complete list; a test keeps it in step with the templates, so ch
 @use "bulma/sass/form/shared";          // these three only for the site search and contact form
 @use "bulma/sass/form/input-textarea";
 @use "bulma/sass/form/tools";
+@use "bulma/sass/components/breadcrumb";
+@use "bulma/sass/components/menu";
+@use "bulma/sass/components/navbar";
 @use "bulma/sass/grid/columns";
 @use "bulma/sass/grid/grid";
+@use "bulma/sass/layout/container";
+@use "bulma/sass/layout/footer";
+@use "bulma/sass/layout/section";
 @use "bulma/sass/helpers/color";
 @use "bulma/sass/helpers/flexbox";
 @use "bulma/sass/helpers/gap";
 @use "bulma/sass/helpers/spacing";
 @use "bulma/sass/helpers/typography";
 @use "bulma/sass/helpers/visibility";
-@use "bulma/sass/layout/container";
-@use "bulma/sass/layout/footer";
-@use "bulma/sass/layout/section";
 ```
 
 Give your colours to the first one that takes them, for example `@use "bulma/sass/utilities" with ($primary: #00796b);`
@@ -755,7 +797,8 @@ lists up to 12 children, newest first in a section ordered by date, then ends in
 `"menuDropdownLimit"` in `main.json` changes the number. Pages not shown there stay listed everywhere else.
 
 Bulma's burger breakpoint, 1024px by default, is compiled into its stylesheet, so `main.json` can't set it. A long menu
-that looks better with a burger on a small laptop can raise it where Bulma is loaded:
+that looks better with a burger on a small laptop can raise it in a [stylesheet of its own](#the-stylesheet), where
+Bulma is loaded:
 `@use "bulma/sass/components/navbar" with ($navbar-breakpoint: 1216px);`. vados's own rules follow whichever one you
 compile.
 
@@ -1185,6 +1228,9 @@ Netlify, with source in [vados_bass](https://github.com/gklijs/vados_bass).
 ## License
 
 This project is licensed under MIT license ([LICENSE-MIT](LICENSE-MIT) or (http://opensource.org/licenses/MIT)
+
+vados includes Bulma, compiled, MIT licensed by Jeremy Thomas (see [`assets/bulma/LICENSE`](assets/bulma/LICENSE)),
+and the icon sets described in [icon sources](assets/mdi/README.md).
 
 ### Contribution
 

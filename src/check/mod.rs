@@ -32,7 +32,7 @@ mod tags;
 #[cfg(test)]
 mod test_support;
 
-use bulma::{bulma_sass_import, is_outdated_bulma_link, outdated_bulma_dependency};
+use bulma::{bulma_sass_import, color_findings, is_outdated_bulma_link, outdated_bulma_dependency};
 use config::read_json;
 use content_links::check_content_links;
 use events::check_luma_events;
@@ -115,6 +115,8 @@ pub enum FindingKind {
     OutdatedBulmaStylesheet,
     OutdatedBulmaDependency,
     BulmaSassImport,
+    InvalidColor,
+    ColorsIgnored,
     EmptyFeed,
     UnresolvedSelectionSource,
     SpareTileLinkMatchesNoPage,
@@ -170,6 +172,7 @@ impl FindingKind {
             | FeedWithoutSiteUrl
             | OutdatedBulmaStylesheet
             | OutdatedBulmaDependency
+            | InvalidColor
             | InvalidEvent
             | BrokenInternalLink
             | MissingLinkFragment
@@ -208,6 +211,7 @@ impl FindingKind {
             | UnknownIcon
             | UnknownConfigKey
             | BulmaSassImport
+            | ColorsIgnored
             | EmptyFeed
             | UnresolvedSelectionSource
             | SpareTileLinkMatchesNoPage
@@ -300,6 +304,12 @@ impl fmt::Display for FindingKind {
             }
             BulmaSassImport => {
                 "sass/main.scss loads Bulma with the deprecated @import; Bulma 1.0 is loaded with @use \"bulma/sass\" with (...)"
+            }
+            InvalidColor => {
+                "colour is not a hex colour such as #00796b, so vados can't compile the stylesheet with it"
+            }
+            ColorsIgnored => {
+                "colors only apply to the stylesheet vados compiles, which includeDefaultCss: false turns off"
             }
             OutdatedBulmaDependency => {
                 "package.json asks for Bulma before 1.0, so the compiled stylesheet lacks the classes vados now lays pages out with"
@@ -655,6 +665,13 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
                     detail: Some(favicon.clone()),
                 });
             }
+        }
+        for (kind, detail) in color_findings(main_config) {
+            findings.push(Finding {
+                kind,
+                location: format!("{}/main.json", source),
+                detail: Some(detail),
+            });
         }
         for css in main_config
             .css_files
