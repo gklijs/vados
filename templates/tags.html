@@ -1,0 +1,7 @@
+<div class="content is-medium mt-4">
+    <ul>
+        {% for t in tags %}
+        <li><a href="{{ t.href }}">{{ t.name }}</a> ({{ t.count }})</li>
+        {% endfor %}
+    </ul>
+</div>

@@ -83,6 +83,8 @@ pub(crate) struct Item {
     /// `None` when page.json gives no event, or one that isn't valid.
     pub(crate) event: Option<Event>,
     pub(crate) agenda: Option<AgendaConfig>,
+    /// The page's tags, each once, as first written; see `crate::tags`.
+    pub(crate) tags: Vec<String>,
 }
 
 impl Item {
@@ -93,6 +95,7 @@ impl Item {
         let luma_events = published_luma_events(&path, page_config.luma_events);
         let date = published_date(&path, page_config.date.as_deref());
         let updated = published_date(&path, page_config.updated.as_deref());
+        let tags = crate::tags::page_tags(&page_config.tags);
         Item {
             path,
             title: page_config.title,
@@ -112,6 +115,7 @@ impl Item {
             noindex: page_config.noindex.unwrap_or(false),
             event,
             agenda,
+            tags,
         }
     }
     /// When the page last changed: its `updated` date, or else its `date`.
@@ -135,7 +139,7 @@ fn published_event(_path: &str, declared: Option<&DeclaredEvent>) -> Option<Even
 /// or oldest first as asked, and undated ones after them; whatever the date
 /// leaves tied falls back to the `order`-then-title ordering. See
 /// `vados.allium`'s `Page.precedes`.
-fn display_order(child_order: ChildOrder, a: &Item, b: &Item) -> Ordering {
+pub(crate) fn display_order(child_order: ChildOrder, a: &Item, b: &Item) -> Ordering {
     let by_date = match (child_order, &a.date, &b.date) {
         (ChildOrder::Order, _, _) => Ordering::Equal,
         (_, Some(_), None) => Ordering::Less,

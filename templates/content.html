@@ -15,6 +15,9 @@
     <div class="content is-medium mgb-small">
         {{ content|safe }}
     </div>
+    {% if !tags.is_empty() %}
+    <p class="mt-4">{{ ui.tags_title }}: {% for t in tags %}{% if let Some(h) = t.href %}<a href="{{ h }}">{{ t.name }}</a>{% else %}{{ t.name }}{% endif %}{% if !loop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
     {% if let Some(f) = feed %}
     <p class="mt-4">
         <a href="{{ f.href }}" type="application/atom+xml">

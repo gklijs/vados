@@ -709,6 +709,13 @@
         "null"
       ]
     },
+    "tags": {
+      "description": "The topics the page is about, such as `[\"accessibility\", \"events\"]`. Each topic gets a page listing the pages tagged with it.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "title": {
       "description": "The page's title: its heading, and its name in menus and tiles.",
       "type": "string"

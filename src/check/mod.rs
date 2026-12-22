@@ -28,6 +28,7 @@ mod hosting;
 mod images;
 mod menu_and_social;
 mod pages;
+mod tags;
 #[cfg(test)]
 mod test_support;
 
@@ -119,6 +120,9 @@ pub enum FindingKind {
     SpareTileLinkMatchesNoPage,
     NoindexedPageIsListed,
     InvalidEvent,
+    SimilarTags,
+    TagWithoutLetters,
+    UnusableTagsPath,
     EventPriceIncomplete,
     EventSalesOpenAfterStart,
     EventWithoutSiteUrl,
@@ -187,6 +191,9 @@ impl FindingKind {
             | UntranslatedInterfaceLanguage
             | LanguageWithoutOpenGraphLocale
             | EventPriceIncomplete
+            | SimilarTags
+            | TagWithoutLetters
+            | UnusableTagsPath
             | EventSalesOpenAfterStart
             | UndatedPageInDateOrderedSection
             | UndatedPageLeftOutOfFeed
@@ -310,6 +317,13 @@ impl fmt::Display for FindingKind {
                 "page is kept out of search engines but is still in a menu or side tiles; set \"listed\": false if that isn't meant"
             }
             InvalidEvent => "event is not valid, so it is left off the page",
+            SimilarTags => {
+                "these tags are probably meant to be one; write them the same way"
+            }
+            TagWithoutLetters => "tag has no letters or digits, so it is left out",
+            UnusableTagsPath => {
+                "tags.path is not a page path like /topics, so tag pages go to /topics"
+            }
             EventPriceIncomplete => {
                 "event gives a price without a currency, or a currency without a price, so search engines get neither"
             }
@@ -465,6 +479,10 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
         })
         .unwrap_or_default();
     page_paths.extend(contact_paths.iter().map(String::as_str));
+    // And the tag pages, for every tag a listed page carries.
+    let tag_paths = tags::published_tag_paths(main_config.as_ref(), &pages);
+    page_paths.extend(tag_paths.iter().map(String::as_str));
+    tags::check_tags(source, main_config.as_ref(), &pages, &mut findings);
     if let Some(contact) = contact {
         contact::check_contact(source, contact, &pages, &mut findings);
     }

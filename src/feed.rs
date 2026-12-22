@@ -33,6 +33,8 @@ struct FeedEntry {
     updated: String,
     summary: Option<String>,
     content: Option<String>,
+    /// The page's tags, as Atom categories.
+    categories: Vec<String>,
 }
 
 /// Where a page's feed is published, relative to the site root.
@@ -152,6 +154,7 @@ fn render_feed(
                 updated: child.modified().unwrap_or(*date).to_rfc3339(),
                 summary,
                 content,
+                categories: child.tags.iter().map(|t| xml_safe(t)).collect(),
             }
         })
         .collect();

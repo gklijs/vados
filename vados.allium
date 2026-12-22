@@ -329,6 +329,12 @@ enum FindingKind {
     -- Search engines.
     noindexed_page_is_listed
 
+    -- Tags.
+    similar_tags         -- a warning: written differently for one slug, or
+                         -- one slug the other plus "s"
+    tag_without_letters  -- a warning: the tag is left out
+    unusable_tags_path   -- a warning: tag pages go to the default path
+
     -- Events.
     invalid_event
     event_without_site_url
@@ -629,6 +635,13 @@ entity SiteConfig {
     -- Whether the site publishes a search; see SiteSearch.
     search: SiteSearch?
 
+    -- Where tag pages go: the overview at this path, each tag's page below
+    -- it. A path that isn't a plain page path is reported and not used.
+    -- See TagsGroupPages.
+    given_tags_path: String?
+    tags_path: if given_tags_path != null and is_page_path(given_tags_path):
+        given_tags_path else: config.default_tags_path
+
     -- Whether the site publishes a contact form; see ContactForm.
     contact: ContactForm?
 
@@ -907,6 +920,9 @@ entity Page {
     -- unlisted: an unlisted permalink can be indexed, and a listed page can
     -- be noindexed, though check warns about that as noindexed_page_is_listed.
     noindex: Boolean
+    -- The topics the page is about, each once, as first written. Two tags
+    -- with the same tag_slug are one tag. See TagsGroupPages.
+    tags: List<String>
     -- This page's event, if it is one and it's valid.
     event: Event?
     -- Lists the selected pages' events on this page, soonest first. Without
@@ -1797,6 +1813,7 @@ config {
     -- How many of the newest pages a page's latest_sources show when
     -- page.json doesn't say.
     default_latest_limit: Integer = 4
+    default_tags_path: String = "/topics"
 
     -- Where each kind of image sits, which fixes its loading priority and
     -- display size. Fixed policy rather than something a site can change.
@@ -2606,6 +2623,31 @@ rule RunStructuralChecks {
                 kind: event_sales_open_after_start,
                 location: p.path,
                 detail: p.event.valid_from
+            )
+
+        for p in run.pages, t in p.tags where tag_slug(t) = "":
+            Finding.created(
+                run: run,
+                kind: tag_without_letters,
+                location: p.path,
+                detail: t
+            )
+
+        for pair in similar_tag_pairs(run.pages):
+            Finding.created(
+                run: run,
+                kind: similar_tags,
+                location: pair.first_page_of_second_spelling,
+                detail: pair.description
+            )
+
+        if site != null and site.given_tags_path != null
+            and not is_page_path(site.given_tags_path):
+            Finding.created(
+                run: run,
+                kind: unusable_tags_path,
+                location: run.source_location,
+                detail: site.given_tags_path
             )
 
         for p in run.pages where p.noindex and p.listed and not p.is_root:
@@ -4565,6 +4607,19 @@ surface PublishedPage {
         -- the reader: with a colour scheme set, every page is pinned to that
         -- theme whatever the reader prefers, and colours chosen for
         -- notifications keep their own theme as before.
+
+    @guarantee TagsGroupPages
+        -- Every tag a listed page carries has a page at the site's tags_path
+        -- plus its tag_slug -- lowercase, accents off Latin letters, hyphens
+        -- for anything else -- listing every listed page carrying it as
+        -- tiles, dated pages newest first, then the rest in display order.
+        -- The page at tags_path lists every such tag with its number of
+        -- pages. A tag is named as the first page by path writes it. vados
+        -- makes these pages unlisted, unless the site has its own page at a
+        -- path, which keeps its title and text with the list below them.
+        -- Every page shows its tags under its content, linking those that
+        -- have a page; they also go into its site search record, its
+        -- structured data's keywords and its feed entries' categories.
 
     @guarantee UnlistedPagesAreListedNowhere
         -- A page that is not listed is published like any other, in the

@@ -5,19 +5,43 @@
 Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 `serve`/watch command and drafts or scheduled posts (simplicity first).
 
-1. [ ] Open issues #99, #98, #100 (structured data), on branch
-   `structured-data-issues-98-100`; see below.
-2. [ ] Tags and topic pages.
+1. [x] Open issues #99, #98, #100 (structured data): PR #104, merged.
+2. [ ] Tags and topic pages (#105), on branch `tags-105`; see below.
 3. [ ] Self-hosted Bulma: compile the module subset into the site instead of
-   loading all of Bulma from jsDelivr.
-4. [ ] AVIF variants in `<picture>`, WebP as fallback.
+   loading all of Bulma from jsDelivr (#106).
+4. [ ] AVIF variants in `<picture>`, WebP as fallback (#107).
 5. [ ] More accessibility checks in `check` (vague link text, skipped heading
-   levels, file-name alt text, brand colour contrast on the navbar).
-6. [ ] Readability help (cognitive accessibility).
-7. [ ] Page weight and sustainability report.
-8. [ ] Speculation rules and cross-document view transitions.
+   levels, file-name alt text, brand colour contrast on the navbar) (#108).
+6. [ ] Readability help (cognitive accessibility) (#109).
+7. [ ] Page weight and sustainability report (#110).
+8. [ ] Speculation rules and cross-document view transitions (#111).
 
-Tags onward need their own issues; none are opened yet.
+Issues #105-#111 opened on 2026-12-21, one per item.
+
+### Tags and topic pages (#105)
+
+- [x] `tags` in page.json (`src/tags.rs`): slug = lowercase, Latin accents
+  folded, hyphens; one tag per slug, named as the first page by path
+  writes it. Only listed pages make a topic page.
+- [x] Generated, unlisted pages at `tags.path` (default `/topics`) and one
+  per tag below it; a site's own page.json there keeps title and text.
+  Overview lists tags with localized page counts (en/nl/de/fr/es); a tag's
+  page lists its pages as tiles (`page_tiles`, shared with `latest`),
+  dated newest first, then display order. No menu entry, not in sitemap.
+- [x] Pages show their tags under the content ("Topics: ..."), linked when
+  they have a page; tags go into JSON-LD `keywords`, Atom `<category>` and
+  the search index (matched by `search.js`).
+- [x] `page add-tag`, `page remove-tag`, `page new --tag`.
+- [x] `check`: `similar_tags` (same slug written differently, or plural
+  pair), `tag_without_letters`, `unusable_tags_path`; tag pages count as
+  link targets.
+- [x] README (section, reference rows, commands), changelog, schemas,
+  `vados.allium`.
+- [x] Locally: fmt, Clippy `-D warnings` (both feature sets), full suite.
+- [ ] Not run locally: browser tests and the 1.88.0 check; CI.
+- [ ] Not done, possible follow-up: a feed per tag.
+- [ ] Maintainer commit, push, PR; CI.
+- [ ] Follow-up: `add-tag`/`remove-tag` and `page new --tag` in vados-swamp.
 
 ### Structured data issues (#99, #98, #100)
 

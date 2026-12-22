@@ -64,6 +64,9 @@ pub(crate) fn structured_data(item: &Item, page: &PageFacts, site: &SiteFacts) -
             posting.insert("image".into(), json!([image]));
         }
         posting.insert("author".into(), author(site));
+        if !item.tags.is_empty() {
+            posting.insert("keywords".into(), json!(item.tags));
+        }
         insert_some(&mut posting, "mainEntityOfPage", page.url);
         Value::Object(posting)
     } else if item.path == "/" {

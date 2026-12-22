@@ -264,9 +264,20 @@ fn generate_inner(
             }
         }
     }
+    // Tag pages, where the site has none of its own, for every tag a listed
+    // page carries.
+    let tags = crate::tags::collect_tags(&structure);
+    let tags_path = main_config.get_tags_path();
+    for page in crate::tags::generated_pages(&tags_path, &tags, ui) {
+        if structure.find_item(&page.path).is_none() {
+            all_paths.push(page.path.clone());
+            structure.add_item(page);
+        }
+    }
     structure.sort();
 
-    let generic_content = GenericContent::new(source, destination, &main_config, &menu_config)?;
+    let generic_content =
+        GenericContent::new(source, destination, &main_config, &menu_config)?.with_tags(tags);
     // Both `/` and `/index` publish index.html (and index.md). Keep their
     // established precedence if a site declares both.
     let page_jobs = if all_paths.iter().any(|path| path == "/index") {

@@ -235,6 +235,17 @@ pub(super) fn latest_tiles(
         return (vec![], vec![]);
     };
     let pages = structure.get_latest(path, &latest.sources(), latest.depth, latest.get_limit());
+    page_tiles(&pages, "latest", structure, ui)
+}
+
+/// Tiles advertising `pages`, alternating between the columns: each with its
+/// title, date, image and summary. `id_prefix` keeps the tiles' ids apart.
+pub(super) fn page_tiles(
+    pages: &[Arc<Item>],
+    id_prefix: &str,
+    structure: &Structure,
+    ui: &UiText,
+) -> (Vec<String>, Vec<String>) {
     let (mut left, mut right) = (vec![], vec![]);
     for (i, page) in pages.iter().enumerate() {
         let image = page
@@ -255,7 +266,7 @@ pub(super) fn latest_tiles(
             url: &page.path,
             image,
             content,
-            id: format!("latest-{}", i),
+            id: format!("{id_prefix}-{i}"),
             placement: if i % 2 == 0 {
                 TilePlacement::Left
             } else {

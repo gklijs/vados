@@ -174,7 +174,30 @@ pub(crate) struct ContentTemplate<'a> {
     pub(crate) content: String,
     pub(crate) feed: Option<FeedLink>,
     pub(crate) event_details: Option<String>,
+    /// The page's tags, linking to their pages.
+    pub(crate) tags: Vec<TagLink>,
     pub(crate) ui: &'a UiText,
+}
+
+/// One of a page's tags, as the page shows it.
+pub(crate) struct TagLink {
+    pub(crate) name: String,
+    /// The tag's page; `None` for a tag only unlisted pages carry.
+    pub(crate) href: Option<String>,
+}
+
+/// The page listing every tag.
+#[derive(Template)]
+#[template(path = "tags.html")]
+pub(crate) struct TagsOverviewTemplate {
+    pub(crate) tags: Vec<TagOverviewEntry>,
+}
+
+pub(crate) struct TagOverviewEntry {
+    pub(crate) name: String,
+    pub(crate) href: String,
+    /// "3 pages", in the site language.
+    pub(crate) count: String,
 }
 
 #[derive(Template)]

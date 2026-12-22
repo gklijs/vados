@@ -339,6 +339,20 @@
         "title"
       ],
       "type": "object"
+    },
+    "TagsConfig": {
+      "additionalProperties": false,
+      "description": "Where the pages for pages' `tags` are published.",
+      "properties": {
+        "path": {
+          "description": "The path of the page listing every topic, such as `/onderwerpen`; each topic's page goes below it. `/topics` when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
     }
   },
   "description": "Site-wide settings: `main.json` in the root of the source tree.",
@@ -564,6 +578,17 @@
         "boolean",
         "null"
       ]
+    },
+    "tags": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TagsConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Where the pages for pages' `tags` are published."
     },
     "titleSeparator": {
       "description": "What goes between a page's title and the site title in `<title>`; ` · ` when absent.",

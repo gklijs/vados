@@ -50,6 +50,9 @@ impl MarkdownOptions {
 }
 
 pub(crate) struct GenericContent {
+    /// Where tag pages are published, and the tags they list.
+    tags_path: String,
+    tags: std::collections::BTreeMap<String, crate::tags::Tag>,
     markdown: bool,
     background_class: String,
     /// Bulma's `data-theme` for `<html>`, when the site is pinned to one.
@@ -158,6 +161,8 @@ impl GenericContent {
             .transpose()?
             .flatten();
         Ok(GenericContent {
+            tags_path: main_config.get_tags_path(),
+            tags: Default::default(),
             markdown: main_config.markdown == Some(true),
             background_class,
             data_theme: main_config.color_scheme.map(ColorScheme::to_data_theme),
@@ -196,6 +201,17 @@ impl GenericContent {
             search: main_config.get_search().is_some(),
             contact: main_config.get_contact().cloned(),
         })
+    }
+}
+
+impl GenericContent {
+    /// The tags pages carry, collected once every page is known.
+    pub(crate) fn with_tags(
+        mut self,
+        tags: std::collections::BTreeMap<String, crate::tags::Tag>,
+    ) -> Self {
+        self.tags = tags;
+        self
     }
 }
 

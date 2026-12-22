@@ -25,7 +25,8 @@
             }).then(function (records) {
                 return records.map(function (record) {
                     record.normalTitle = normalize(record.title)
-                    record.normalText = normalize(record.title + " " + (record.text || ""))
+                    record.normalText = normalize([record.title, record.text || ""]
+                        .concat(record.tags || []).join(" "))
                     return record
                 })
             }).catch(function (error) {
