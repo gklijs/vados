@@ -76,6 +76,8 @@ pub(crate) struct UiText {
     pub(crate) contact_markdown_note: &'static str,
     /// The link to a section's Atom feed, on the section's own page.
     pub(crate) subscribe_feed: &'static str,
+    /// How long a page takes to read, after its date: `{n}` is the minutes.
+    pub(crate) reading_time: &'static str,
     /// Month names, January first, as they appear inside a written date.
     months: [&'static str; 12],
     /// Writes a date from its day, month name and year.
@@ -155,6 +157,7 @@ const EN: UiText = UiText {
     contact_error_text: "Your message could not be sent. Please go back and try again.",
     contact_markdown_note: "The contact form is on the HTML version of this page.",
     subscribe_feed: "Subscribe (Atom feed)",
+    reading_time: "{n} min read",
     months: [
         "January",
         "February",
@@ -235,6 +238,7 @@ const NL: UiText = UiText {
     contact_error_text: "Je bericht kon niet worden verstuurd. Ga terug en probeer het opnieuw.",
     contact_markdown_note: "Het contactformulier staat op de HTML-versie van deze pagina.",
     subscribe_feed: "Abonneren (Atom-feed)",
+    reading_time: "{n} min. leestijd",
     months: [
         "januari",
         "februari",
@@ -314,6 +318,7 @@ const DE: UiText = UiText {
     contact_error_text: "Ihre Nachricht konnte nicht gesendet werden. Bitte gehen Sie zurück und versuchen Sie es erneut.",
     contact_markdown_note: "Das Kontaktformular steht in der HTML-Version dieser Seite.",
     subscribe_feed: "Abonnieren (Atom-Feed)",
+    reading_time: "{n} Min. Lesezeit",
     months: [
         "Januar",
         "Februar",
@@ -394,6 +399,7 @@ const FR: UiText = UiText {
     contact_error_text: "Votre message n'a pas pu être envoyé. Veuillez revenir en arrière et réessayer.",
     contact_markdown_note: "Le formulaire de contact se trouve sur la version HTML de cette page.",
     subscribe_feed: "S'abonner (flux Atom)",
+    reading_time: "{n} min de lecture",
     months: [
         "janvier",
         "février",
@@ -477,6 +483,7 @@ const ES: UiText = UiText {
     contact_error_text: "No se ha podido enviar tu mensaje. Vuelve atrás e inténtalo de nuevo.",
     contact_markdown_note: "El formulario de contacto está en la versión HTML de esta página.",
     subscribe_feed: "Suscribirse (canal Atom)",
+    reading_time: "{n} min de lectura",
     months: [
         "enero",
         "febrero",

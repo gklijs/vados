@@ -25,6 +25,7 @@ pub(crate) fn to_content_items(
     page_config: PageConfig,
     structure: &Structure,
     options: MarkdownOptions,
+    reading_time: bool,
 ) -> ContentItems {
     let path = match dir_path {
         root if root == source => String::from("/"),
@@ -38,7 +39,24 @@ pub(crate) fn to_content_items(
         .right_notifications
         .as_ref()
         .map(|n| resolve_notifications(source, &path, n, TilePlacement::Right, structure, options));
-    let item = Item::new(path, page_config);
+    let mut item = Item::new(path, page_config);
+    // Rendered without highlighting, which only changes markup, not words. A
+    // missing file is reported once, when the page itself is rendered.
+    let readable = || {
+        !matches!(
+            super::classify_content_reference(&item.content),
+            super::ContentKind::MarkdownFile | super::ContentKind::HtmlFile
+        ) || std::path::Path::new(&super::get_file_path(source, &item.path, &item.content)).exists()
+    };
+    if reading_time && item.date.is_some() && readable() {
+        let html = get_content(
+            source,
+            &item.path,
+            &item.content,
+            MarkdownOptions::default(),
+        );
+        item.reading_minutes = Some(crate::reading_time::minutes(&html));
+    }
     ContentItems {
         item,
         left_sub_notifications,
@@ -155,7 +173,7 @@ pub(crate) fn items_to_side_notifications(
         let notification = InternalNotificationTemplate {
             title: &Some(item.title.clone()),
             sub_title: &item.sub_title,
-            date: item.date.map(|d| DisplayDate::new(&d, ui)),
+            date: DisplayDate::of(item, ui),
             color,
             url: &item.path,
             image,
@@ -261,7 +279,7 @@ pub(super) fn page_tiles(
         let tile = InternalNotificationTemplate {
             title: &Some(page.title.clone()),
             sub_title: &page.sub_title,
-            date: page.date.map(|d| DisplayDate::new(&d, ui)),
+            date: DisplayDate::of(page, ui),
             color: Color::Link.to_css_class(),
             url: &page.path,
             image,

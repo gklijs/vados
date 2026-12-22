@@ -49,7 +49,7 @@
     <link rel="alternate" type="application/atom+xml" title="{{ f.title }}" href="{{ f.href }}">
     {% endfor %}
     {# Before the stylesheets: a site's own rule of the same weight wins. #}
-    <style>{% include "inline_style.css" %}</style>
+    <style>{% include "inline_style.css" %}{% if comfortable_typography %}{% include "comfortable_typography.css" %}{% endif %}</style>
     {% for css_link in css_links %}
     <link href="{{ css_link }}" rel="stylesheet">
     {% endfor %}

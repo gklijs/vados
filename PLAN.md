@@ -6,20 +6,50 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 `serve`/watch command and drafts or scheduled posts (simplicity first).
 
 1. [x] Open issues #99, #98, #100 (structured data): PR #104, merged.
-2. [ ] Tags and topic pages (#105), on branch `tags-105`; see below.
-3. [ ] Self-hosted Bulma: compile the module subset into the site instead of
-   loading all of Bulma from jsDelivr (#106), on branch
-   `self-hosted-bulma-106`; see below.
-4. [ ] AVIF variants in `<picture>`, WebP as fallback (#107): PR #114,
-   CI green; see below.
-5. [ ] More accessibility checks in `check` (vague link text, skipped heading
-   levels, file-name alt text, brand colour contrast on the navbar) (#108),
-   on branch `a11y-checks-108` (stacked on `avif-107`); see below.
-6. [ ] Readability help (cognitive accessibility) (#109).
+2. [x] Tags and topic pages (#105): PR #112, merged; see below.
+3. [x] Self-hosted Bulma: compile the module subset into the site instead of
+   loading all of Bulma from jsDelivr (#106): PR #113, merged; see below.
+4. [x] AVIF variants in `<picture>`, WebP as fallback (#107): PR #114,
+   merged; see below.
+5. [x] More accessibility checks in `check` (vague link text, skipped heading
+   levels, file-name alt text, brand colour contrast on the navbar) (#108):
+   PR #115, merged; see below.
+6. [ ] Readability help (cognitive accessibility) (#109), on branch
+   `readability-109`; see below.
 7. [ ] Page weight and sustainability report (#110).
 8. [ ] Speculation rules and cross-document view transitions (#111).
 
 Issues #105-#111 opened on 2026-12-21, one per item.
+
+### Readability help (#109)
+
+- [x] `"readingTime": true` (off when absent): `Item.reading_minutes` for
+  dated pages, from the content rendered without highlighting, words (with a
+  letter or digit) at 200 a minute, rounded up, at least 1
+  (`src/reading_time.rs`). Shown after the date on the page, `latest`/tag
+  tiles and side notifications, "· 4 min read", in en/nl/de/fr/es.
+- [x] `"comfortableTypography": true` (off when absent, so existing sites
+  stay byte-identical): `templates/comfortable_typography.css` added to the
+  inline style; text blocks in `#main-content-box>.content` at most 70ch,
+  line height 1.6, 1.5em between paragraphs, 0.5em between list items.
+  Images, tables and code keep the full width.
+- [x] `long_sentence` (> 40 words) and `long_paragraph` (> 150 words)
+  warnings in `src/check/readability.rs`, always on, for page and
+  notification content (not the footer). Sentence ends: `.!?…` unless an
+  initial, a dotted short abbreviation (e.g., d.w.z., z.B.), a German
+  ordinal or one of the language's common abbreviations; an ellipsis only
+  before a capital; `<br>` ends one. A lower-case word after a stop starts a
+  sentence, since names like "skilj" do. Thresholds measured: vados_blog
+  gets 3 genuine findings, skilj_dev, vados_pro_neurodiversity and the bass
+  fixture none; the longest real paragraph is 142 words.
+- [x] README (config rows, Readability section under Accessibility),
+  changelog, `vados.allium` (`ReadingTimeIsShown`, `ComfortableTypography`,
+  `ReadabilityIsChecked`; no new allium errors).
+- [x] Locally: fmt, Clippy `-D warnings` (both feature sets), full suite;
+  a vados_blog copy generated with both settings and looked at in Chromium.
+- [ ] Not run locally: browser tests and the 1.88.0 check; CI.
+- [ ] Not done: `timeRequired` in structured data (possible follow-up).
+- [ ] Maintainer commit, push, PR; CI.
 
 ### More accessibility checks (#108)
 

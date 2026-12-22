@@ -29,6 +29,7 @@ mod hosting;
 mod images;
 mod menu_and_social;
 mod pages;
+mod readability;
 mod tags;
 #[cfg(test)]
 mod test_support;
@@ -49,6 +50,7 @@ use pages::{
     check_content_reference, check_mermaid_reference, check_noindex, check_notification,
     check_page_date, collect_pages,
 };
+use readability::check_content_readability;
 
 /// Whether a finding fails the check. Fixed policy, mirroring
 /// `config.error_finding_kinds` in the spec: a finding is an error when it
@@ -157,6 +159,8 @@ pub enum FindingKind {
     TableWithoutHeaderCells,
     MeaninglessAltText,
     LowContrastSocialIcon,
+    LongSentence,
+    LongParagraph,
 }
 
 impl FindingKind {
@@ -245,7 +249,9 @@ impl FindingKind {
             | SkippedHeadingLevel
             | TableWithoutHeaderCells
             | MeaninglessAltText
-            | LowContrastSocialIcon => Severity::Warning,
+            | LowContrastSocialIcon
+            | LongSentence
+            | LongParagraph => Severity::Warning,
         }
     }
 }
@@ -398,6 +404,12 @@ impl fmt::Display for FindingKind {
             }
             MeaninglessAltText => "alternative text doesn't describe the image",
             LowContrastSocialIcon => "social icon hardly stands out from the navbar",
+            LongSentence => {
+                "sentence is very long, which is hard to follow for many readers; consider splitting it"
+            }
+            LongParagraph => {
+                "paragraph is very long, a wall of text for many readers; consider splitting it"
+            }
             DatedPageWithoutSummary => {
                 "dated page has no summary, so search engines and feeds have no description of it"
             }
@@ -560,6 +572,7 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
         }
     }
 
+    let language = main_config.as_ref().map_or("en", MainConfig::get_language);
     for (path, page_config) in &pages {
         check_content_reference(source, path, &page_config.content, &mut findings);
         let references = std::iter::once(&page_config.content).chain(
@@ -582,6 +595,14 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
             HeadingContext::PageContent,
             &mut findings,
         );
+        check_content_readability(
+            source,
+            path,
+            path,
+            &page_config.content,
+            language,
+            &mut findings,
+        );
         for notification in page_config
             .left_notifications
             .iter()
@@ -599,6 +620,14 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
                 path,
                 &notification.content,
                 context,
+                &mut findings,
+            );
+            check_content_readability(
+                source,
+                path,
+                path,
+                &notification.content,
+                language,
                 &mut findings,
             );
         }

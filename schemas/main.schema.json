@@ -460,6 +460,13 @@
       ],
       "description": "Bulma's named colours in the stylesheet vados compiles, as hex colours such as `#00796b`. Bulma's own for those left out."
     },
+    "comfortableTypography": {
+      "description": "Typography that is easier on the eyes in a page's own content: lines of at most about 70 characters, and more space between lines and paragraphs. Off when absent.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "contact": {
       "anyOf": [
         {
@@ -591,6 +598,13 @@
         }
       ],
       "description": "Which Bulma theme sits on the navbar, for a stylesheet that recolours `navbarColor` to the opposite brightness. Without it, the colour's default brightness decides."
+    },
+    "readingTime": {
+      "description": "Shows how long a dated page takes to read, next to its date on the page and on the tiles that link to it. Off when absent.",
+      "type": [
+        "boolean",
+        "null"
+      ]
     },
     "search": {
       "anyOf": [

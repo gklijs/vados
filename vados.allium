@@ -388,6 +388,11 @@ enum FindingKind {
     meaningless_alt_text        -- a file name, or "image of ..."
     low_contrast_social_icon    -- under config.min_icon_contrast against the
                                 -- navbar
+
+    -- Readability of what the maintainer wrote, for cognitive
+    -- accessibility; warnings too. See ReadabilityIsChecked.
+    long_sentence               -- more than config.sentence_word_limit words
+    long_paragraph              -- more than config.paragraph_word_limit words
 }
 
 -- How someone attends an event.
@@ -767,6 +772,12 @@ entity SiteConfig {
     -- notification. Off unless the maintainer turns it on. See
     -- ChildTilesPairUp.
     stretch_side_notification: Boolean?
+
+    -- Readability help, both off unless the maintainer turns them on, so
+    -- existing sites look the same. See ReadingTimeIsShown and
+    -- ComfortableTypography.
+    reading_time: Boolean?
+    comfortable_typography: Boolean?
 
     fediverse_creator: String?
     effective_fediverse_creator:
@@ -1810,6 +1821,13 @@ config {
     -- WCAG 2's least contrast for graphics needed to understand a page
     -- (success criterion 1.4.11), such as an icon-only social link.
     min_icon_contrast: Decimal = 3.0
+    -- Readability. Plain-language guides advise 15 to 25 words a sentence
+    -- on average; check only flags the sentences and paragraphs well past
+    -- that. Reading time assumes a pace a bit below the average adult's
+    -- 240 words a minute, so it holds for slower readers too.
+    sentence_word_limit: Integer = 40
+    paragraph_word_limit: Integer = 150
+    reading_words_per_minute: Integer = 200
     -- Bulma's soft light: a light grey behind white boxes, and a dark grey
     -- in Bulma's dark theme, so it follows the reader's colour scheme.
     default_background_class: String = "has-background-light-soft"
@@ -2575,6 +2593,27 @@ rule RunStructuralChecks {
                     run: run,
                     kind: problem.kind,
                     location: run.source_location,
+                    detail: problem.detail
+                )
+
+        -- Long sentences and paragraphs in the same content, the footer
+        -- aside, with sentence ends found in the site language.
+        let content_language = site?.effective_language ?? config.default_language
+        for p in run.pages:
+            for problem in content_readability_problems(p.content, content_language):
+                Finding.created(
+                    run: run,
+                    kind: problem.kind,
+                    location: p.path,
+                    detail: problem.detail
+                )
+
+        for n in run.notifications:
+            for problem in content_readability_problems(n.content, content_language):
+                Finding.created(
+                    run: run,
+                    kind: problem.kind,
+                    location: n.page.path,
                     detail: problem.detail
                 )
 
@@ -4502,6 +4541,32 @@ surface PublishedPage {
         -- label -- is written in the site's interface language (see
         -- SiteConfig.interface_language), so a Dutch site never reads out an
         -- English "Skip to main content" between Dutch content.
+
+    @guarantee ReadingTimeIsShown
+        -- When the site sets reading_time, a dated page's date is followed
+        -- by how many minutes its content takes to read, in the interface
+        -- language: on the page, and on every tile and side notification
+        -- that shows that date. The minutes are the content's words at
+        -- config.reading_words_per_minute, rounded up, and at least one.
+        -- Undated pages show none, and no script is involved.
+
+    @guarantee ComfortableTypography
+        -- When the site sets comfortable_typography, the text of a
+        -- page's own content (paragraphs, lists, quotes, captions and
+        -- headings, not images, tables or code) is at most about 70
+        -- characters wide, with lines 1.6 times the font size apart and
+        -- more space between paragraphs and list items. It is in the inline
+        -- style, so it holds with the site's own stylesheet too, and in
+        -- relative units, so it follows the reader's font size.
+
+    @guarantee ReadabilityIsChecked
+        -- check warns about every sentence longer than
+        -- config.sentence_word_limit words and every paragraph longer than
+        -- config.paragraph_word_limit words in pages' content and
+        -- notifications. A full stop after an initial or one of the site
+        -- language's common abbreviations doesn't end a sentence; a line
+        -- break does. Lists, table cells and nested blocks count on their
+        -- own, and code doesn't count. No dictionary or score is involved.
 
     @guarantee PagesAreDescribed
         -- Every page with a description (see Page.description) declares it

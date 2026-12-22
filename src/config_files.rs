@@ -150,6 +150,19 @@ pub(crate) struct MainConfig {
     // See `vados.allium`'s `SiteConfig.stretch_side_notification`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) stretch_side_notification: Option<bool>,
+    /// Shows how long a dated page takes to read, next to its date on the
+    /// page and on the tiles that link to it. Off when absent.
+    //
+    // See `vados.allium`'s `SiteConfig.reading_time`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) reading_time: Option<bool>,
+    /// Typography that is easier on the eyes in a page's own content: lines
+    /// of at most about 70 characters, and more space between lines and
+    /// paragraphs. Off when absent.
+    //
+    // See `vados.allium`'s `SiteConfig.comfortable_typography`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) comfortable_typography: Option<bool>,
     /// Which Bulma theme sits on the navbar, for a stylesheet that recolours
     /// `navbarColor` to the opposite brightness. Without it, the colour's
     /// default brightness decides.
@@ -747,6 +760,14 @@ impl MainConfig {
             .filter(|n| !n.is_empty())
             .unwrap_or(&self.site_title)
     }
+    pub(crate) fn shows_reading_time(&self) -> bool {
+        self.reading_time == Some(true)
+    }
+
+    pub(crate) fn has_comfortable_typography(&self) -> bool {
+        self.comfortable_typography == Some(true)
+    }
+
     pub(crate) fn renders_mermaid(&self) -> bool {
         self.mermaid.unwrap_or(true)
     }

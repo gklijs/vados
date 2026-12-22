@@ -38,7 +38,7 @@ pub(super) fn get_main_content(
     ContentTemplate {
         title: &item.title,
         sub_title: &item.sub_title,
-        date: item.date.map(|d| DisplayDate::new(&d, ui)),
+        date: DisplayDate::of(item, ui),
         image,
         content: get_content(source, path, &item.content, options),
         feed: item
@@ -287,6 +287,7 @@ pub(super) fn get_page(
         background_class: &generic_content.background_class,
         data_theme: generic_content.data_theme,
         stretch_side_notification: generic_content.stretch_side_notification,
+        comfortable_typography: generic_content.comfortable_typography,
         navigation: page_helper.navigation,
         breadcrumbs: page_helper.breadcrumbs,
         side_menu: page_helper.side_menu,

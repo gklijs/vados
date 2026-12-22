@@ -303,6 +303,7 @@ and block authoring rewrites that would lose them.
 | `colors.primary` | string | `#00d1b2` | The site's main colour, of `primary` notifications and the like. [Details](#the-stylesheet). |
 | `colors.success` | string | Bulma's green | The colour of `success` notifications. [Details](#the-stylesheet). |
 | `colors.warning` | string | Bulma's yellow | The colour of `warning` notifications and the navbar's default. [Details](#the-stylesheet). |
+| `comfortableTypography` | boolean | `false` | Typography that is easier on the eyes in a page's own content: lines of at most about 70 characters, and more space between lines and paragraphs. Off when absent. [Details](#readability). |
 | `cssFiles` | array of strings | `[]` | Extra stylesheets every page loads, as URLs or paths from the site root. They must use Bulma 1.0 or later. [Details](#bulma-and-dark-mode). |
 | `defaultImage` | string | Absent | An image reference, like a page's `image` (`/team/alice`), shown in link previews of pages without a hero image of their own. [Details](#search-engines-and-browser-tabs). |
 | `description` | string | Absent | A short description of the site for search engines and link previews, used on every page without a `summary` of its own. [Details](#search-engines-and-browser-tabs). |
@@ -319,6 +320,7 @@ and block authoring rewrites that would lose them.
 | `mermaidScript` | string | jsDelivr Mermaid module | Where pages with a diagram load Mermaid from: an http(s) module URL, or a path from the site root to a file in `staticDir`. jsDelivr when absent. [Details](#diagrams). |
 | `navbarColor` | `White`, `Black`, `Light`, `Dark`, `Primary`, `Link`, `Info`, `Success`, `Warning`, `Danger` | `Warning` | The navbar's Bulma colour; `Warning` when absent. [Details](#the-navbar). |
 | `navbarTheme` | `light`, `dark` | Navbar colour brightness | Which Bulma theme sits on the navbar, for a stylesheet that recolours `navbarColor` to the opposite brightness. Without it, the colour's default brightness decides. [Details](#the-navbar). |
+| `readingTime` | boolean | `false` | Shows how long a dated page takes to read, next to its date on the page and on the tiles that link to it. Off when absent. [Details](#readability). |
 | `search` | boolean / object | Disabled | Publishes a site search at `/search`: `true`, or which pages to search. [Details](#site-search). |
 | `search.depth` | unsigned integer | Unlimited | How many levels below `from` to look; any depth when absent. [Details](#site-search). |
 | `search.from` | string / array of strings | Every page | Only pages below this path, or these paths. Every page when absent. [Details](#site-search). |
@@ -1202,11 +1204,37 @@ warnings, so a site still builds:
   "picture of" or "photo of" (or "foto van", "Bild von", "photo de", "imagen de"), which screen readers already
   announce. An empty `alt=""` in content marks a decorative image and is left alone.
 - **Social icons that hardly stand out from the navbar**; see [Bulma and dark mode](#bulma-and-dark-mode).
+- **Very long sentences and paragraphs**; see [Readability](#readability).
 
 The text vados adds itself -- the skip link, the names of the navigation landmarks and menu toggles, event details, the
 site search and a Luma register button's default label -- follows the site language. It's available in English, Dutch, German, French and
 Spanish (matched on the language alone, so `nl-BE` gets Dutch); for any other language it falls back to English and
 `check` warns about it.
+
+### Readability
+
+Accessibility is more than screen readers. Readers with dyslexia or ADHD, autistic readers and readers in a second
+language all do better with text that is easy to scan. vados helps with that without any script in the browser:
+
+- **Reading time.** With `"readingTime": true` in `main.json`, dated pages show how long they take to read after
+  their date, such as "12 March 2026 · 4 min read", on the page itself and on the tiles and side notifications that
+  link to it. It counts the words of the page's content at 200 a minute, a bit below the average adult's pace so it
+  also holds for slower readers, rounded up. The text follows the site language.
+- **Comfortable typography.** With `"comfortableTypography": true`, the text of a page's own content -- paragraphs,
+  lists, quotes and headings, not images, tables or code -- runs at most about 70 characters wide, with lines 1.6 times
+  the font size apart and more space between paragraphs and list items. It is part of the inline style, so it works
+  with your own stylesheet too, and like the rest of vados's styling it is in `rem`/`em`, so it follows the reader's
+  font size.
+- **Long sentences and paragraphs.** `check` warns about a sentence of more than 40 words and a paragraph of more than
+  150, in pages' content and tiles, naming how long it is and how it starts. Plain-language guides advise 15 to 25
+  words a sentence on average, so only the sentences far past that are flagged. Sentence ends take the site language's
+  common abbreviations into account (English, Dutch, German, French and Spanish), such as "e.g.", "bijv.", "z.B.",
+  "p.ex." or "p.ej.", and initials. Lists, table cells and lines ended by a line break count on their own; code blocks
+  don't count.
+
+Beyond that, plain language helps most: short sentences, one idea per paragraph, common words, headings that say what
+follows, lists for steps and options, and explaining a term the first time it's used. vados doesn't score readability
+(that needs dictionaries or language models per language), so read your text back, or have someone else read it.
 
 ## Developing vados
 
