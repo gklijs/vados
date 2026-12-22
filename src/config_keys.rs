@@ -100,6 +100,7 @@ pub(crate) fn unknown_keys(path: &Path, value: &Value) -> Vec<String> {
                 "/author/parentOrganization",
                 &mut findings,
             );
+            inspect::<ColorsConfig>(&value["colors"], "/colors", &mut findings);
             inspect::<SearchConfig>(&value["search"], "/search", &mut findings);
             inspect::<ContactConfig>(&value["contact"], "/contact", &mut findings);
             inspect::<SpareTile>(&value["spareTile"], "/spareTile", &mut findings);

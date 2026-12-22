@@ -1238,3 +1238,46 @@ fn a_social_link_to_a_page_of_the_site_stays_on_it_and_is_no_profile() {
     );
     assert!(kinds(&site.check()).contains(&FindingKind::UnresolvedMenuLink));
 }
+
+#[test]
+fn pages_load_bulma_compiled_with_the_sites_colours_from_the_site_itself() {
+    let site = Site::new(r##","colors":{"primary":"#00796b"}"##);
+    site.generate();
+    let css = site.published("css/bulma.min.css");
+    assert!(css.contains("--bulma-primary-h:173deg"));
+    let page = site.published("index.html");
+    assert!(
+        page.contains("/css/bulma.min.css"),
+        "the page doesn't link it"
+    );
+    assert!(
+        !page.contains("cdn.jsdelivr.net"),
+        "the page still loads a CDN"
+    );
+    site.assert_links_are_fine();
+}
+
+#[test]
+fn a_site_with_its_own_stylesheet_gets_no_compiled_one() {
+    let site = Site::new("");
+    site.write(
+        "main.json",
+        r#"{"siteTitle":"T","cssFiles":["https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"],"includeDefaultCss":false,"footerContent":"<p>f</p>"}"#,
+    );
+    site.generate();
+    assert!(!site.exists("css/bulma.min.css"));
+    let page = site.published("index.html");
+    assert!(page.contains("https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"));
+    assert!(!page.contains("\"/css/bulma.min.css\""));
+}
+
+#[test]
+fn a_colour_that_isnt_hex_stops_generation_before_anything_is_written() {
+    let site = Site::new(r#","colors":{"primary":"teal"}"#);
+    let error = site.try_generate().unwrap_err();
+    assert!(error
+        .findings
+        .iter()
+        .any(|f| f.kind == FindingKind::InvalidColor));
+    assert!(!site.exists("index.html"));
+}

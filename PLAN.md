@@ -8,7 +8,8 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 1. [x] Open issues #99, #98, #100 (structured data): PR #104, merged.
 2. [ ] Tags and topic pages (#105), on branch `tags-105`; see below.
 3. [ ] Self-hosted Bulma: compile the module subset into the site instead of
-   loading all of Bulma from jsDelivr (#106).
+   loading all of Bulma from jsDelivr (#106), on branch
+   `self-hosted-bulma-106`; see below.
 4. [ ] AVIF variants in `<picture>`, WebP as fallback (#107).
 5. [ ] More accessibility checks in `check` (vague link text, skipped heading
    levels, file-name alt text, brand colour contrast on the navbar) (#108).
@@ -17,6 +18,33 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 8. [ ] Speculation rules and cross-document view transitions (#111).
 
 Issues #105-#111 opened on 2026-12-21, one per item.
+
+### Self-hosted Bulma (#106)
+
+- [x] First version (PR #113) compiled vendored Bulma Sass with grass at
+  generate time; reworked on review: only Bulma's colour variables in 8
+  theme rules depend on `colors`, so vados now embeds
+  `assets/bulma/bulma.min.css` (Dart Sass, Bulma's colours; `npm run bulma`
+  in tests/browser writes it) and `src/stylesheet.rs` works out the colour
+  variables as `css-variables.scss` does (Dart's own float arithmetic and
+  fuzzy comparisons) and replaces their values in place. No grass, no Sass
+  sources; release binary 21.9 MB (was 24.4 MB with grass).
+- [x] `generate` publishes `/css/bulma.min.css` and links it unless
+  `includeDefaultCss` is false; jsDelivr only when listed in `cssFiles`.
+- [x] `colors` in main.json (primary, link, info, success, warning, danger;
+  hex only). `check`: `invalid_color` (error, stops generate before output)
+  and `colors_ignored` (warning).
+- [x] `init`: no `package.json`/`sass/main.scss`, primary colour into
+  `colors`, re-asked until hex, no npm step in netlify.toml.
+- [x] Sizes (primary #00796b): 580 KB / 53.3 KB gzip against jsDelivr's
+  678 KB / 65.2 KB (-18%).
+- [x] Browser tests: the committed stylesheet matches a fresh Dart compile,
+  and five colour sets come out byte for byte as Dart compiles them. Locally
+  also 466 colour sets (random and edge cases), all identical.
+- [ ] Not run locally: the 1.88.0 check; CI.
+- [ ] Possible follow-up: drop rules for classes no generated page uses
+  (`themes` and `helpers/color` are two thirds of the size).
+- [ ] Maintainer commit, push, PR; CI.
 
 ### Tags and topic pages (#105)
 

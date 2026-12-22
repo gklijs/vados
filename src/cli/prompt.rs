@@ -30,6 +30,17 @@ pub fn prompt_site_url() -> String {
     }
 }
 
+/// Asks for the primary colour until a hex one is given, or none.
+pub fn prompt_optional_color() -> Option<String> {
+    loop {
+        let answer = prompt_optional("Primary color, as hex [default: #00d1b2, Bulma's own]")?;
+        if init::is_hex_color(&answer) {
+            return Some(answer);
+        }
+        println!("  That isn't a hex colour such as #00796b; give another, or leave it blank.");
+    }
+}
+
 /// Asks for the site URL, which can be left blank to set later.
 pub fn prompt_optional_site_url() -> Option<String> {
     loop {

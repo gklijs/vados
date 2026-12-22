@@ -19,7 +19,8 @@ ignore = [
 # crate sources), are allowed. A crate offering several licences needs just one
 # of these. Data shipped inside crates (the time zone database, syntect's syntax
 # definitions) is covered by that crate's licence; the icons in `assets/mdi`
-# aren't a crate and carry their own LICENSE there.
+# and the compiled Bulma in `assets/bulma` aren't crates and carry their own
+# LICENSE there.
 allow = [
     "0BSD",
     "Apache-2.0",

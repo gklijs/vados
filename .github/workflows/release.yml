@@ -54,6 +54,8 @@ jobs:
           cp "target/$TARGET/release/vados" README.md CHANGELOG.md LICENSE-MIT "$name/"
           mkdir -p "$name/assets/mdi"
           cp assets/mdi/README.md assets/mdi/LICENSE assets/mdi/LICENSE-SIMPLE-ICONS "$name/assets/mdi/"
+          mkdir -p "$name/assets/bulma"
+          cp assets/bulma/README.md assets/bulma/LICENSE "$name/assets/bulma/"
           tar -czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
           echo "NAME=$name" >> "$GITHUB_ENV"
@@ -67,6 +69,9 @@ jobs:
           tar -xzf "$NAME.tar.gz"
           for notice in README.md LICENSE LICENSE-SIMPLE-ICONS; do
             cmp "../assets/mdi/$notice" "$NAME/assets/mdi/$notice"
+          done
+          for notice in README.md LICENSE; do
+            cmp "../assets/bulma/$notice" "$NAME/assets/bulma/$notice"
           done
           file "$NAME/vados"
           file "$NAME/vados" | grep -q "static"

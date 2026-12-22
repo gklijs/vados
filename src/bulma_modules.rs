@@ -12,31 +12,8 @@ use std::path::Path;
 /// Each module of `bulma/sass/` the templates need, with the classes they use
 /// from it. `#` stands for a number filled in when rendering.
 const MODULES: &[(&str, &[&str])] = &[
-    ("base", &[]),
     ("themes", &["theme-light", "theme-dark"]),
-    ("components/breadcrumb", &["breadcrumb"]),
-    ("components/menu", &["menu", "menu-label", "menu-list"]),
-    (
-        "components/navbar",
-        &[
-            "navbar",
-            "navbar-brand",
-            "navbar-burger",
-            "navbar-dropdown",
-            "navbar-end",
-            "navbar-item",
-            "navbar-link",
-            "navbar-menu",
-            "navbar-start",
-            "has-dropdown",
-            "has-navbar-fixed-top",
-            "is-fixed-top",
-            "is-hoverable",
-            "is-tab",
-            "is-active",
-            "is-right",
-        ],
-    ),
+    ("base", &[]),
     ("elements/block", &["block"]),
     ("elements/box", &["box"]),
     ("elements/button", &["button"]),
@@ -76,6 +53,29 @@ const MODULES: &[(&str, &[&str])] = &[
         "form/tools",
         &["field", "label", "control", "has-addons", "is-expanded"],
     ),
+    ("components/breadcrumb", &["breadcrumb"]),
+    ("components/menu", &["menu", "menu-label", "menu-list"]),
+    (
+        "components/navbar",
+        &[
+            "navbar",
+            "navbar-brand",
+            "navbar-burger",
+            "navbar-dropdown",
+            "navbar-end",
+            "navbar-item",
+            "navbar-link",
+            "navbar-menu",
+            "navbar-start",
+            "has-dropdown",
+            "has-navbar-fixed-top",
+            "is-fixed-top",
+            "is-hoverable",
+            "is-tab",
+            "is-active",
+            "is-right",
+        ],
+    ),
     ("grid/columns", &["columns", "column", "is-9"]),
     (
         "grid/grid",
@@ -90,6 +90,9 @@ const MODULES: &[(&str, &[&str])] = &[
             "is-row-span-#-tablet",
         ],
     ),
+    ("layout/container", &["container"]),
+    ("layout/footer", &["footer"]),
+    ("layout/section", &["section"]),
     ("helpers/color", &["has-background-light-soft"]),
     (
         "helpers/flexbox",
@@ -122,9 +125,6 @@ const MODULES: &[(&str, &[&str])] = &[
             "is-hidden-touch",
         ],
     ),
-    ("layout/container", &["container"]),
-    ("layout/footer", &["footer"]),
-    ("layout/section", &["section"]),
 ];
 
 /// Classes that are vados's own hooks, styled by the page's inline style or
@@ -278,6 +278,13 @@ fn no_module_is_listed_for_a_class_nothing_uses() {
         unused.is_empty(),
         "no longer used: {unused:?}; remove each, and its module if that was its last"
     );
+}
+
+/// Every class `MODULES` lists, for checking the compiled stylesheet.
+pub(crate) fn module_classes() -> impl Iterator<Item = &'static str> {
+    MODULES
+        .iter()
+        .flat_map(|(_, classes)| classes.iter().copied())
 }
 
 #[test]
