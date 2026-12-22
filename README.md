@@ -11,7 +11,7 @@ a dark mode that follows the reader's preference. Image descriptions are require
 keyboard navigation and screen-reader behaviour are covered by browser tests.
 
 - [Get started](#getting-started) with an interactive scaffold and authoring commands.
-- Publish [dated posts](#blogs-and-dated-pages), [Atom feeds](#feeds) and [site search](#site-search).
+- Publish [dated posts](#blogs-and-dated-pages), [topic pages](#tags-and-topics), [Atom feeds](#feeds) and [site search](#site-search).
 - Share [events and calendars](#events), or embed [Luma events](#luma-events).
 - Generate [Markdown versions](#markdown-versions), [highlight code](#code-blocks) and render [diagrams](#diagrams).
 - [Check configuration and links](#checking-links) before publishing.
@@ -189,6 +189,9 @@ fails fast with a clear message instead of hanging.
   `--registration-url` and `--virtual-url`, and replaces any event the page has. An invalid event is refused. Changing an event raises its calendar `sequence`, unless `--sequence` sets it.
 - **`vados page enable-agenda --source root --path /agenda`** -- lists events on a page. `--from`, `--depth` and
   `--include-unlisted` choose which.
+- **`vados page add-tag --source root --path /blog/my-post --tag accessibility --tag events`** -- tags a page with
+  [topics](#tags-and-topics), keeping the tags it has; `vados page remove-tag` takes them off again, however they're
+  written. `page new` takes `--tag` too.
 - **`vados page set-noindex --source root --path /check-your-email`** -- keeps a page out of search results and the
   sitemap; `--off` undoes it.
 - **`vados search enable --source root`** -- publishes a [site search](#site-search). Takes `--from`, `--depth`,
@@ -317,6 +320,8 @@ and block authoring rewrites that would lose them.
 | `spareTile.title` | string | Absent | The block's heading. [Details](#the-navbar). |
 | `staticDir` | string | Absent | A directory, relative to the source root, whose files are published as they are at the site root: `robots.txt`, `_headers`, downloads. [Details](#static-files-and-unlisted-pages). |
 | `stretchSideNotification` | boolean | `false` | Whether the last side notification grows to end where the page's content does. Off when absent. [Details](#project-layout). |
+| `tags` | object | Absent | Where the pages for pages' `tags` are published. [Details](#tags-and-topics). |
+| `tags.path` | string | `/topics` | The path of the page listing every topic, such as `/onderwerpen`; each topic's page goes below it. `/topics` when absent. [Details](#tags-and-topics). |
 | `titleSeparator` | string | ` · ` | What goes between a page's title and the site title in `<title>`; ` · ` when absent. [Details](#search-engines-and-browser-tabs). |
 
 ### `menu.json`
@@ -408,6 +413,7 @@ and block authoring rewrites that would lose them.
 | `rightNotifications[].url` | string | Absent | Where the tile links to: a page's path or a full URL. [Details](#blogs-and-dated-pages). |
 | `subTitle` | string | Absent | A line shown under the title. [Details](#blogs-and-dated-pages). |
 | `summary` | string | Absent | A short description of the page for search engines, link previews, feeds and the tiles advertising it. [Details](#blogs-and-dated-pages). |
+| `tags` | array of strings | Absent | The topics the page is about, such as `["accessibility", "events"]`. Each topic gets a page listing the pages tagged with it. [Details](#tags-and-topics). |
 | `title` | string | Required | The page's title: its heading, and its name in menus and tiles. [Details](#blogs-and-dated-pages). |
 | `updated` | string | Absent | When the page last changed meaningfully, in the same form as `date`. [Details](#blogs-and-dated-pages). |
 
@@ -527,6 +533,32 @@ unlisted:
 `check` reports a feed without a usable `siteUrl`, and a `siteUrl` that isn't an absolute http(s) URL, as errors. It
 warns about a feed with no entries, a `from` that matches no page and, for a feed of its own children, an undated page
 it leaves out.
+
+## Tags and topics
+
+A page can say which topics it's about, so a post about two subjects can be found under both:
+
+```json
+"tags": ["Accessibility", "Events"]
+```
+
+- **Topic pages.** vados publishes a page per tag at `/topics/<tag>`, such as `/topics/accessibility`, listing every
+  listed page with that tag as tiles: dated pages newest first, then the rest. `/topics` lists every tag with how
+  many pages it has. Link to it from the menu or a [spare tile](#bulma-and-dark-mode); vados doesn't add a menu entry.
+- **On the page** its tags are shown under the content, linking to their pages, in the site's language ("Topics" in
+  English, "Onderwerpen" in Dutch).
+- **Elsewhere** tags go into the site search, the structured data's `keywords` and feeds as Atom categories.
+- **Same tag, same page.** A tag's address is lowercase, without accents and with hyphens for spaces and punctuation,
+  so `Café culture` and `café-culture` are one tag, named as the first page (by path) writes it. `check` warns about
+  tags written differently and about pairs like `event` and `events`, which are probably meant to be one, and about a
+  tag with no letters or digits, which is left out.
+- **Your own words.** `"tags": { "path": "/onderwerpen" }` in `main.json` moves the pages. A `page.json` of your own at
+  the overview or a tag's path gives it a title and text; the list goes below them. The pages vados makes are
+  [unlisted](#static-files-and-unlisted-pages): they stay out of menus, tiles and the sitemap, but search engines
+  may index them. Unlisted pages' tags are shown on those pages, but don't make a topic page by themselves.
+
+To tag existing pages, `vados page add-tag --source root --path /blog/my-post --tag Accessibility` adds tags without
+touching the rest of the page.
 
 ## Search engines and browser tabs
 

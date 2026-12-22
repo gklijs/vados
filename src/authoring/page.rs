@@ -151,6 +151,8 @@ pub struct PageCreationDetails {
     /// (meaning `order`) when not given.
     pub child_order: Option<ChildOrder>,
     pub content: Option<String>,
+    /// The topics the page is about.
+    pub tags: Vec<String>,
 }
 
 /// What `page new` created, once it has. See `vados.allium`'s
@@ -204,6 +206,7 @@ pub fn create_page(
         feed: None,
         latest: None,
         noindex: None,
+        tags: crate::tags::page_tags(&details.tags),
         event: None,
         agenda: None,
     };
@@ -682,6 +685,7 @@ mod tests {
                 order: Some(1),
                 date: Some("2026-10-22T09:30".parse().unwrap()),
                 child_order: Some(ChildOrder::DateDesc),
+                tags: vec![],
                 content: Some("posts.md".to_string()),
             },
         )
@@ -716,6 +720,7 @@ mod tests {
                 order: None,
                 date: None,
                 child_order: None,
+                tags: vec![],
                 content: None,
             },
         )
@@ -768,6 +773,7 @@ mod tests {
                 order: None,
                 date: None,
                 child_order: None,
+                tags: vec![],
                 content: None,
             },
         )
@@ -793,6 +799,7 @@ mod tests {
                 order: None,
                 date: None,
                 child_order: None,
+                tags: vec![],
                 content: None,
             },
         )

@@ -1,6 +1,6 @@
 //! One page's main content and the page template around it.
 
-use super::tiles::{in_reading_order, latest_tiles};
+use super::tiles::{in_reading_order, latest_tiles, page_tiles};
 use super::{get_content, GenericContent, MarkdownOptions, PageHelper, AGENDA_SCRIPT_HREF};
 use crate::bulma::ImageType;
 use crate::config_files::AuthorType;
@@ -13,9 +13,11 @@ use crate::structure::{Item, Structure};
 use crate::structured_data::{
     structured_data, Logo, OrganizationFacts, PageFacts, ParentFacts, SiteFacts,
 };
+use crate::tags::{tag_href, tag_slug, Tag};
 use crate::templates::{
     AgendaEntry, AgendaTemplate, ContentTemplate, DisplayDate, EventDetailsTemplate, FeedLink,
     LinkPreview, LinkPreviewImage, LumaEventView, LumaEventsTemplate, PageTemplate, SearchTemplate,
+    TagLink, TagOverviewEntry, TagsOverviewTemplate,
 };
 use crate::ui_text::{og_locale, UiText};
 use askama::Template;
@@ -45,6 +47,23 @@ pub(super) fn get_main_content(
             .filter(|_| generic_content.feeds_published)
             .map(|_| feed_link(item, generic_content)),
         event_details: get_event_details(item, generic_content),
+        tags: item
+            .tags
+            .iter()
+            .map(|name| {
+                let slug = tag_slug(name);
+                TagLink {
+                    name: generic_content
+                        .tags
+                        .get(&slug)
+                        .map_or_else(|| name.clone(), |t| t.name.clone()),
+                    href: generic_content
+                        .tags
+                        .contains_key(&slug)
+                        .then(|| tag_href(&generic_content.tags_path, &slug)),
+                }
+            })
+            .collect(),
         ui,
     }
     .render()
@@ -108,6 +127,21 @@ fn get_page_extra(
         };
         extra.push_str(&template.render().unwrap());
         scripts.push(AGENDA_SCRIPT_HREF);
+    }
+    if path == generic_content.tags_path && !generic_content.tags.is_empty() {
+        let tags = generic_content
+            .tags
+            .values()
+            .map(|tag| TagOverviewEntry {
+                name: tag.name.clone(),
+                href: tag_href(path, &tag.slug),
+                count: match tag.pages.len() {
+                    1 => String::from(ui.tag_page_count_one),
+                    n => ui.tag_page_count_many.replace("{n}", &n.to_string()),
+                },
+            })
+            .collect();
+        extra.push_str(&TagsOverviewTemplate { tags }.render().unwrap());
     }
     if generic_content.search && path == SEARCH_PATH {
         let template = SearchTemplate {
@@ -179,6 +213,12 @@ pub(super) fn get_page(
     // The newest pages from elsewhere come first, alternating between the
     // columns, then the page's own notifications.
     let (mut left, mut right) = latest_tiles(path, item, structure, generic_content.ui);
+    // A tag's page lists its pages the same way.
+    if let Some(tag) = tag_listed_at(path, generic_content) {
+        let (tag_left, tag_right) = page_tiles(&tag.pages, "tagged", structure, generic_content.ui);
+        left.extend(tag_left);
+        right.extend(tag_right);
+    }
     left.extend(structure.get_left_sub_notifications(path).iter().cloned());
     right.extend(structure.get_right_sub_notifications(path).iter().cloned());
     let child_tiles = in_reading_order(left, right, generic_content.spare_tile.as_ref());
@@ -339,6 +379,14 @@ fn organization_facts<'a>(
             url: p.url.as_deref().map(str::trim).filter(|u| !u.is_empty()),
         }),
     })
+}
+
+/// The tag whose page is at `path`, if it is one.
+fn tag_listed_at<'a>(path: &str, generic_content: &'a GenericContent) -> Option<&'a Tag> {
+    let slug = path
+        .strip_prefix(generic_content.tags_path.as_str())?
+        .strip_prefix('/')?;
+    generic_content.tags.get(slug)
 }
 
 /// A page's `<title>`: its own title followed by the site's, so browser tabs

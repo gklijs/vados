@@ -168,6 +168,11 @@ pub(crate) struct MainConfig {
     // See `vados.allium`'s `SiteSearch`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) search: Option<SearchSetting>,
+    /// Where the pages for pages' `tags` are published.
+    //
+    // See `vados.allium`'s `SiteConfig.tags_path`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) tags: Option<TagsConfig>,
     /// Publishes a contact form, at `/contact` unless `page` says otherwise.
     //
     // See `vados.allium`'s `ContactForm`.
@@ -208,6 +213,18 @@ pub(crate) struct SpareTileLink {
 pub(crate) enum SearchSetting {
     Enabled(bool),
     Configured(SearchConfig),
+}
+
+/// Where the pages for pages' `tags` are published.
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq, Clone, Default)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(deny_unknown_fields))]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct TagsConfig {
+    /// The path of the page listing every topic, such as `/onderwerpen`;
+    /// each topic's page goes below it. `/topics` when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) path: Option<String>,
 }
 
 /// Which pages the site search covers.
@@ -601,6 +618,17 @@ impl MainConfig {
     /// See `vados.allium`'s `config.default_menu_dropdown_limit`.
     pub(crate) const DEFAULT_MENU_DROPDOWN_LIMIT: u32 = 12;
 
+    /// Where tag pages are published: `tags.path` when it's a usable page
+    /// path, `/topics` otherwise. See `vados.allium`'s `SiteConfig.tags_path`.
+    pub(crate) fn get_tags_path(&self) -> String {
+        self.tags
+            .as_ref()
+            .and_then(|t| t.path.as_deref())
+            .filter(|p| crate::tags::is_usable_tags_path(p))
+            .map(|p| p.trim().trim_end_matches('/').to_string())
+            .unwrap_or_else(|| String::from(crate::tags::DEFAULT_TAGS_PATH))
+    }
+
     /// The contact form, when the site publishes one.
     pub(crate) fn get_contact(&self) -> Option<&ContactConfig> {
         self.contact.as_ref()
@@ -815,6 +843,11 @@ pub(crate) struct PageConfig {
     // See `vados.allium`'s `Page.noindex`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) noindex: Option<bool>,
+    /// The topics the page is about, such as `["accessibility", "events"]`.
+    /// Each topic gets a page listing the pages tagged with it.
+    // See `vados.allium`'s `Page.tags`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) tags: Vec<String>,
     /// Makes the page an event.
     // See `vados.allium`'s `Event`. An event that doesn't match is still read,
     // so `check` can report it, but the schema only describes a valid one.
@@ -1037,6 +1070,7 @@ impl PageConfig {
             feed: None,
             latest: None,
             noindex: None,
+            tags: vec![],
             event: None,
             agenda: None,
         }

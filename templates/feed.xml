@@ -14,6 +14,9 @@
         <link rel="alternate" type="text/html" href="{{ e.url }}"/>
         <published>{{ e.published }}</published>
         <updated>{{ e.updated }}</updated>
+        {%- for c in e.categories %}
+        <category term="{{ c }}"/>
+        {%- endfor %}
         {%- if let Some(s) = e.summary %}
         <summary>{{ s }}</summary>
         {%- endif %}

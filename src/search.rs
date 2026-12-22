@@ -32,6 +32,9 @@ struct SearchRecord {
     /// The title of the top-level section the page is in, as a label.
     #[serde(skip_serializing_if = "Option::is_none")]
     section: Option<String>,
+    /// The page's tags, which a search matches too.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    tags: Vec<String>,
 }
 
 /// The page to publish at `/search` when the site has none there: unlisted
@@ -121,6 +124,7 @@ fn record(source: &str, item: &Item, structure: &Structure, ui: &UiText) -> Sear
         date: item.date.map(|d| d.to_rfc3339()),
         date_text: item.date.map(|d| ui.format_date(&d)),
         section,
+        tags: item.tags.clone(),
     }
 }
 

@@ -48,6 +48,9 @@ pub enum PageCommand {
         /// A `.md`/`.html` file, inline HTML, or omit for a bare heading.
         #[arg(long)]
         content: Option<String>,
+        /// A topic the page is about; repeat for each.
+        #[arg(long = "tag")]
+        tags: Vec<String>,
     },
     /// Attaches an image -- freshly registered or already declared -- to an
     /// existing page, as its hero image or as a notification. The first
@@ -169,6 +172,27 @@ pub enum PageCommand {
         include_unlisted: bool,
     },
     /// Keeps a page out of search results and the sitemap.
+    /// Tags a page with topics, keeping the tags it has. Each topic gets a
+    /// page listing the pages tagged with it.
+    AddTag {
+        #[arg(long)]
+        source: String,
+        #[arg(long)]
+        path: String,
+        /// Repeat for each tag.
+        #[arg(long = "tag", required = true)]
+        tags: Vec<String>,
+    },
+    /// Removes tags from a page, however they're written.
+    RemoveTag {
+        #[arg(long)]
+        source: String,
+        #[arg(long)]
+        path: String,
+        /// Repeat for each tag.
+        #[arg(long = "tag", required = true)]
+        tags: Vec<String>,
+    },
     SetNoindex {
         #[arg(long)]
         source: String,
@@ -352,6 +376,7 @@ pub fn run(command: PageCommand) -> ExitCode {
             date,
             child_order,
             content,
+            tags,
         } => run_page_new(
             source,
             img_source,
@@ -365,6 +390,7 @@ pub fn run(command: PageCommand) -> ExitCode {
             date,
             child_order.map(ChildOrder::from),
             content,
+            tags,
         ),
         PageCommand::AddImage {
             source,
@@ -527,6 +553,19 @@ pub fn run(command: PageCommand) -> ExitCode {
             site_features::enable_agenda(&source, &path, from, depth, include_unlisted)
                 .map(|_| format!("{path} now shows an agenda.")),
         ),
+        PageCommand::AddTag { source, path, tags } => report_change(
+            site_features::add_tags(&source, &path, &tags)
+                .map(|all| format!("{path} is tagged {}.", all.join(", "))),
+        ),
+        PageCommand::RemoveTag { source, path, tags } => report_change(
+            site_features::remove_tags(&source, &path, &tags).map(|all| {
+                if all.is_empty() {
+                    format!("{path} has no tags left.")
+                } else {
+                    format!("{path} is tagged {}.", all.join(", "))
+                }
+            }),
+        ),
         PageCommand::SetNoindex { source, path, off } => {
             report_change(site_features::set_noindex(&source, &path, !off).map(|_| {
                 if off {
@@ -555,6 +594,7 @@ fn run_page_new(
     date: Option<PageDate>,
     child_order: Option<ChildOrder>,
     content: Option<String>,
+    tags: Vec<String>,
 ) -> ExitCode {
     if image.is_some() && img_source.is_none() {
         eprintln!("`--image` needs `--img-source` to look it up against.");
@@ -610,6 +650,7 @@ fn run_page_new(
             date,
             child_order,
             content,
+            tags,
         },
     ) {
         Ok(outcome) => {

@@ -775,3 +775,95 @@ fn cached_images_remain_tracked_and_are_pruned_when_no_longer_used() {
     assert!(!site.destination.join("img").exists());
     assert!(!site.destination.join(".vados-images").exists());
 }
+
+#[test]
+fn tags_get_topic_pages_and_travel_with_their_pages() {
+    let site = blog(
+        "tags",
+        r#", "siteUrl": "https://example.com", "search": true"#,
+    );
+    site.write_source(
+        "blog/page.json",
+        r#"{"title":"Blog","content":"<p>posts</p>","childOrder":"dateDesc","feed":true}"#,
+    );
+    site.write_source(
+        "blog/post/page.json",
+        r#"{"title":"A post","content":"<p>text</p>","date":"2026-10-22T09:30",
+            "summary":"What the post is about","image":"/batman","tags":["Café culture","Rust"]}"#,
+    );
+    site.write_source(
+        "blog/older/page.json",
+        r#"{"title":"Older","content":"<p>old</p>","date":"2026-01-02","summary":"Old","tags":["Rust"]}"#,
+    );
+    site.write_source(
+        "hidden/page.json",
+        r#"{"title":"Hidden","content":"<p>h</p>","listed":false,"tags":["Secret"]}"#,
+    );
+    let report = site.check();
+    assert!(report.findings.is_empty(), "{:?}", report.findings);
+    site.generate();
+
+    let post = site.published("blog/post.html");
+    assert!(post.contains(r#"Topics: <a href="/topics/cafe-culture">Café culture</a>, <a href="/topics/rust">Rust</a>"#), "{post}");
+    assert_eq!(structured_data(&post)["keywords"][1], "Rust");
+
+    // A tag's page lists its pages newest first, as tiles.
+    let rust = site.published("topics/rust.html");
+    assert!(
+        rust.contains("<h1 class=\"title is-1\">Rust</h1>"),
+        "{rust}"
+    );
+    let (newer, older) = (
+        rust.find("/blog/post").unwrap(),
+        rust.find("/blog/older").unwrap(),
+    );
+    assert!(newer < older);
+    let overview = site.published("topics.html");
+    assert!(
+        overview.contains(r#"<a href="/topics/rust">Rust</a> (2 pages)"#),
+        "{overview}"
+    );
+    assert!(overview.contains(r#"<a href="/topics/cafe-culture">Café culture</a> (1 page)"#));
+    // Only listed pages make a topic page; the hidden page shows its tag unlinked.
+    assert!(!site.destination.join("topics/secret.html").exists());
+    assert!(site.published("hidden.html").contains("Topics: Secret</p>"));
+    // Topic pages stay out of the sitemap, menus and the search.
+    assert!(!site.published("sitemap.xml").contains("/topics"));
+    let index = site.published("search-index.json");
+    assert!(
+        index.contains(r#""tags":["Café culture","Rust"]"#),
+        "{index}"
+    );
+    assert!(!index.contains(r#""url":"/topics"#));
+
+    let feed = site.published("blog/feed.xml");
+    assert!(
+        feed.contains(r#"<category term="Café culture"/>"#),
+        "{feed}"
+    );
+}
+
+#[test]
+fn a_sites_own_topics_page_and_path_keep_their_say() {
+    let site = blog("tags_own", r#", "tags": { "path": "/onderwerpen" }"#);
+    site.write_source(
+        "blog/post/page.json",
+        r#"{"title":"A post","content":"<p>text</p>","date":"2026-10-22T09:30",
+            "summary":"S","tags":["Rust"]}"#,
+    );
+    site.write_source(
+        "onderwerpen/page.json",
+        r#"{"title":"Alle onderwerpen","content":"<p>Waar we over schrijven.</p>"}"#,
+    );
+    let report = site.check();
+    assert!(report.findings.is_empty(), "{:?}", report.findings);
+    site.generate();
+    let overview = site.published("onderwerpen.html");
+    assert!(overview.contains("Alle onderwerpen") && overview.contains("Waar we over schrijven."));
+    assert!(
+        overview.contains(r#"<a href="/onderwerpen/rust">Rust</a>"#),
+        "{overview}"
+    );
+    assert!(site.destination.join("onderwerpen/rust.html").exists());
+    assert!(!site.destination.join("topics.html").exists());
+}

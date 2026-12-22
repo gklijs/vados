@@ -4,6 +4,16 @@
 
 ### Added
 
+- Tags and topic pages (#105): `"tags": ["Accessibility", "Events"]` in `page.json`. vados publishes a page per tag
+  at `/topics/<tag>` listing the tagged pages as tiles, and `/topics` listing every tag with its number of pages;
+  `main.json`'s `tags.path` moves them, and a site's own `page.json` there keeps its say. A page shows its tags under
+  its content, linking to their pages, and they go into the site search, the structured data's `keywords` and feeds
+  as Atom categories. `vados page add-tag` and `remove-tag` change a page's tags, and `page new` takes `--tag`.
+  `check` warns about tags written differently or differing only by a final `s`, about tags without letters or
+  digits, and about an unusable `tags.path`.
+
+### Added
+
 - An organization as the site's author (#98): `"type": "organization"` in `main.json`'s `author` describes it as an
   `Organization` instead of a `Person` in structured data, with an optional `logo` (an image reference) and
   `parentOrganization`. `check` warns about a logo that matches no image, and about either setting on a person.

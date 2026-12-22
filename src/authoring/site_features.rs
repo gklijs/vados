@@ -57,6 +57,43 @@ pub fn set_noindex(source: &str, path: &str, noindex: bool) -> Result<(), String
     })
 }
 
+/// `page add-tag`: adds each tag the page doesn't carry yet (by slug, so
+/// `Rust` and `rust` are one tag), keeping the ones it has. Returns the
+/// page's tags afterwards.
+pub fn add_tags(source: &str, path: &str, tags: &[String]) -> Result<Vec<String>, String> {
+    if let Some(tag) = tags.iter().find(|t| crate::tags::tag_slug(t).is_empty()) {
+        return Err(format!("tag `{tag}` has no letters or digits"));
+    }
+    let mut result = vec![];
+    change_page(source, path, |config| {
+        let mut all = config.tags.clone();
+        all.extend(tags.iter().cloned());
+        config.tags = crate::tags::page_tags(&all);
+        result = config.tags.clone();
+    })?;
+    Ok(result)
+}
+
+/// `page remove-tag`: removes each tag, however it's written, failing when
+/// the page carries none of them. Returns the page's tags afterwards.
+pub fn remove_tags(source: &str, path: &str, tags: &[String]) -> Result<Vec<String>, String> {
+    let slugs: Vec<String> = tags.iter().map(|t| crate::tags::tag_slug(t)).collect();
+    let mut result = vec![];
+    let mut removed = false;
+    change_page(source, path, |config| {
+        let before = config.tags.len();
+        config
+            .tags
+            .retain(|t| !slugs.contains(&crate::tags::tag_slug(t)));
+        removed = config.tags.len() < before;
+        result = config.tags.clone();
+    })?;
+    if !removed {
+        return Err(format!("{path} carries none of these tags"));
+    }
+    Ok(result)
+}
+
 /// `page enable-agenda`.
 pub fn enable_agenda(
     source: &str,
@@ -425,6 +462,28 @@ mod tests {
         let error = set_event(site.source(), "/events", &bad).unwrap_err();
         assert!(error.contains("UTC offset"), "{error}");
         assert_eq!(site.page().event, None);
+    }
+
+    #[test]
+    fn tags_are_added_once_and_removed_however_written() {
+        let site = Site::new();
+        let tags = |t: &[&str]| t.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            add_tags(site.source(), "/events", &tags(&["Rust", "Events"])).unwrap(),
+            ["Rust", "Events"]
+        );
+        assert_eq!(
+            add_tags(site.source(), "/events", &tags(&["rust", "Café"])).unwrap(),
+            ["Rust", "Events", "Café"]
+        );
+        assert!(add_tags(site.source(), "/events", &tags(&["!!"])).is_err());
+        assert_eq!(
+            remove_tags(site.source(), "/events", &tags(&["RUST", "cafe"])).unwrap(),
+            ["Events"]
+        );
+        assert!(remove_tags(site.source(), "/events", &tags(&["rust"])).is_err());
+        assert_eq!(site.page().tags, ["Events"]);
+        assert!(add_tags(site.source(), "/nope", &tags(&["x"])).is_err());
     }
 
     #[test]

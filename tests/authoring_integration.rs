@@ -413,6 +413,7 @@ fn authoring_every_kind_of_content_still_checks_clean() {
             date: None,
             child_order: None,
             content: None,
+            tags: vec![],
         },
     )
     .unwrap();
@@ -434,6 +435,7 @@ fn authoring_every_kind_of_content_still_checks_clean() {
             date: None,
             child_order: None,
             content: None,
+            tags: vec![],
         },
     )
     .unwrap();
@@ -590,6 +592,7 @@ fn a_linked_luma_event_is_published_on_its_own_page_only() {
             date: None,
             child_order: None,
             content: None,
+            tags: vec![],
         },
     )
     .unwrap();
@@ -606,6 +609,7 @@ fn a_linked_luma_event_is_published_on_its_own_page_only() {
             date: None,
             child_order: None,
             content: None,
+            tags: vec![],
         },
     )
     .unwrap();
@@ -692,6 +696,7 @@ fn a_dutch_site_with_a_description_and_favicon_is_published_in_dutch() {
                 date: None,
                 child_order: None,
                 content: None,
+                tags: vec![],
             },
         )
         .unwrap();
@@ -738,6 +743,7 @@ fn a_section_ordered_by_date_lists_its_newest_posts_first() {
             date: None,
             child_order: Some(page::ChildOrder::DateDesc),
             content: None,
+            tags: vec![],
         },
     )
     .unwrap();
@@ -765,6 +771,7 @@ fn a_section_ordered_by_date_lists_its_newest_posts_first() {
                 date: Some(date.parse().unwrap()),
                 child_order: None,
                 content: None,
+                tags: vec![],
             },
         )
         .unwrap();
@@ -818,6 +825,7 @@ fn a_section_with_a_feed_publishes_its_newest_dated_posts_as_atom() {
             date: None,
             child_order: Some(page::ChildOrder::DateDesc),
             content: None,
+            tags: vec![],
         },
     )
     .unwrap();
@@ -866,6 +874,7 @@ fn a_section_with_a_feed_publishes_its_newest_dated_posts_as_atom() {
                 date: Some(date.parse().unwrap()),
                 child_order: None,
                 content: Some("post.md".to_string()),
+                tags: vec![],
             },
         )
         .unwrap();
