@@ -880,7 +880,7 @@ fn a_section_with_a_feed_publishes_its_newest_dated_posts_as_atom() {
         .unwrap();
         fs::write(
             source.join(format!("blog/{slug}/post.md")),
-            format!("## {slug}\n\nSome *text* with a [link](/blog) & an ampersand.\n"),
+            format!("## {slug}\n\nSome *text* with a [link to the blog](/blog) & an ampersand.\n"),
         )
         .unwrap();
     }
@@ -945,7 +945,10 @@ fn a_section_with_a_feed_publishes_its_newest_dated_posts_as_atom() {
     );
     let content = child_text(entries[0], "content").unwrap();
     assert!(content.contains("<em>text</em>"), "{content}");
-    assert!(content.contains(r#"<a href="/blog">link</a>"#), "{content}");
+    assert!(
+        content.contains(r#"<a href="/blog">link to the blog</a>"#),
+        "{content}"
+    );
     assert_eq!(
         child_text(entries[1], "title").as_deref(),
         Some("Middle post")

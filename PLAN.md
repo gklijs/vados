@@ -10,15 +10,45 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
 3. [ ] Self-hosted Bulma: compile the module subset into the site instead of
    loading all of Bulma from jsDelivr (#106), on branch
    `self-hosted-bulma-106`; see below.
-4. [ ] AVIF variants in `<picture>`, WebP as fallback (#107), on branch
-   `avif-107`; see below.
+4. [ ] AVIF variants in `<picture>`, WebP as fallback (#107): PR #114,
+   CI green; see below.
 5. [ ] More accessibility checks in `check` (vague link text, skipped heading
-   levels, file-name alt text, brand colour contrast on the navbar) (#108).
+   levels, file-name alt text, brand colour contrast on the navbar) (#108),
+   on branch `a11y-checks-108` (stacked on `avif-107`); see below.
 6. [ ] Readability help (cognitive accessibility) (#109).
 7. [ ] Page weight and sustainability report (#110).
 8. [ ] Speculation rules and cross-document view transitions (#111).
 
 Issues #105-#111 opened on 2026-12-21, one per item.
+
+### More accessibility checks (#108)
+
+- [x] `src/check/accessibility.rs`, all warnings. Content (page, tiles,
+  footer) is rendered as `generate` renders it and read with scraper:
+  `vague_link_text` (en/nl/de/fr/es list, case and surrounding punctuation
+  ignored; an `aria-label` wins), `link_without_text` (no text, label, image
+  alt or title), `skipped_heading_level` (from h1 for page content, h2 under
+  a tile title), `table_without_header_cells`, `meaningless_alt_text` (file
+  or camera name, a bare "image", "image of ..." in five languages; also in
+  images.json; empty `alt` in content is decorative and left alone).
+- [x] `low_contrast_social_icon`: icon brand colour against the navbar under
+  3:1 (WCAG 1.4.11, graphics), navbar from `navbarColor` + `colors` or
+  Bulma's defaults (light/dark greys per navbar theme); suggests 000000 or
+  ffffff. Skipped with `includeDefaultCss: false` and for text-only links.
+  The README's hand-picking advice is replaced.
+- [x] Not done: `lang` on foreign-language passages (not detectable cheaply).
+- [x] Real findings in fixtures: the bass site gets two (a "Picture of" alt
+  text, h1 -> h3 in a log entry); fixture expectations updated, content
+  untouched. The SEO fixture's Mastodon colour (2.5:1 on yellow) darkened.
+  skilj_dev, vados_blog and vados_pro_neurodiversity check with no new
+  findings.
+- [x] README (Accessibility, Bulma and dark mode, `check`, images.json row),
+  changelog, `vados.allium` (no new allium errors; the 21 existing ones
+  come from `for p in run.pages, t in p.tags`).
+- [x] Locally: fmt, Clippy `-D warnings` (both feature sets), full suite.
+- [ ] Not run locally: browser tests (nothing rendered changed) and the
+  1.88.0 check; CI.
+- [ ] Maintainer commit, push, PR; CI. Rebase onto main once #114 merges.
 
 ### AVIF variants (#107)
 
@@ -43,8 +73,9 @@ Issues #105-#111 opened on 2026-12-21, one per item.
 - [ ] Possible follow-ups: a switch to turn AVIF off, or keeping the image
   cache between Netlify builds (every deploy there re-encodes now); the
   `asm` feature would be several times faster but needs nasm to build.
-- [ ] Not run locally: the 1.88.0 check; CI.
-- [ ] Maintainer commit, push, PR; CI.
+- [x] Not run locally, passed in CI: the 1.88.0 check.
+- [x] PR #114; CI green (build, browser, cargo-deny, minimum Rust version).
+- [ ] Maintainer review and merge.
 
 ### Self-hosted Bulma (#106)
 

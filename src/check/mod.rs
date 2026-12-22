@@ -18,6 +18,7 @@ use std::fmt;
 use std::fs::File;
 use std::path::Path;
 
+mod accessibility;
 mod bulma;
 mod config;
 mod contact;
@@ -32,6 +33,10 @@ mod tags;
 #[cfg(test)]
 mod test_support;
 
+use accessibility::{
+    alt_detail, check_content_accessibility, check_social_contrast, meaningless_alt_text,
+    HeadingContext,
+};
 use bulma::{bulma_sass_import, color_findings, is_outdated_bulma_link, outdated_bulma_dependency};
 use config::read_json;
 use content_links::check_content_links;
@@ -146,6 +151,12 @@ pub enum FindingKind {
     ContactPageNoindexed,
     ContactWithoutTurnstile,
     ContactWorkerNotSetUp,
+    VagueLinkText,
+    LinkWithoutText,
+    SkippedHeadingLevel,
+    TableWithoutHeaderCells,
+    MeaninglessAltText,
+    LowContrastSocialIcon,
 }
 
 impl FindingKind {
@@ -228,7 +239,13 @@ impl FindingKind {
             | ContactRedirectNotAbsolute
             | ContactPageNoindexed
             | ContactWithoutTurnstile
-            | ContactWorkerNotSetUp => Severity::Warning,
+            | ContactWorkerNotSetUp
+            | VagueLinkText
+            | LinkWithoutText
+            | SkippedHeadingLevel
+            | TableWithoutHeaderCells
+            | MeaninglessAltText
+            | LowContrastSocialIcon => Severity::Warning,
         }
     }
 }
@@ -367,6 +384,20 @@ impl fmt::Display for FindingKind {
                 "Cloudflare contact form has no Turnstile site key, so only the honeypot and rate limit stop spam"
             }
             ContactWorkerNotSetUp => "Cloudflare contact form's Worker doesn't look set up",
+            VagueLinkText => {
+                "link text doesn't say where the link goes, which screen reader users listing links need; name the destination"
+            }
+            LinkWithoutText => {
+                "link has no text, so screen readers can only read out its address; give it text, an aria-label or an image with alternative text"
+            }
+            SkippedHeadingLevel => {
+                "heading skips a level, which screen reader users navigating by heading take for missing content"
+            }
+            TableWithoutHeaderCells => {
+                "table has no header cells (th), so screen readers can't say which column or row a cell is in"
+            }
+            MeaninglessAltText => "alternative text doesn't describe the image",
+            LowContrastSocialIcon => "social icon hardly stands out from the navbar",
             DatedPageWithoutSummary => {
                 "dated page has no summary, so search engines and feeds have no description of it"
             }
@@ -460,6 +491,17 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
                 detail: Some(image.reference_key.clone()),
             });
         }
+        if let Some(reason) = meaningless_alt_text(&image.alt_text) {
+            findings.push(Finding {
+                kind: FindingKind::MeaninglessAltText,
+                location: image.source_file.clone(),
+                detail: Some(format!(
+                    "{}, {}",
+                    image.reference_key,
+                    alt_detail(&image.alt_text, reason)
+                )),
+            });
+        }
         if !Path::new(&image.source_file).exists() {
             findings.push(Finding {
                 kind: FindingKind::MissingImageSourceFile,
@@ -513,6 +555,9 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
 
     if let Some(menu_config) = &menu_config {
         check_menu(menu_config, &page_paths, &mut findings);
+        if let Some(main_config) = &main_config {
+            check_social_contrast(main_config, menu_config, &mut findings);
+        }
     }
 
     for (path, page_config) in &pages {
@@ -528,6 +573,34 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
         for reference in references {
             check_mermaid_reference(source, path, reference, main_config.as_ref(), &mut findings);
             check_content_links(source, path, path, reference, &link_targets, &mut findings);
+        }
+        check_content_accessibility(
+            source,
+            path,
+            path,
+            &page_config.content,
+            HeadingContext::PageContent,
+            &mut findings,
+        );
+        for notification in page_config
+            .left_notifications
+            .iter()
+            .flatten()
+            .chain(page_config.right_notifications.iter().flatten())
+        {
+            let context = if notification.title.is_some() {
+                HeadingContext::TitledNotification
+            } else {
+                HeadingContext::Other
+            };
+            check_content_accessibility(
+                source,
+                path,
+                path,
+                &notification.content,
+                context,
+                &mut findings,
+            );
         }
         if let Some(icon) = page_config.icon.as_ref().filter(|i| !is_known_icon(i)) {
             findings.push(Finding {
@@ -655,6 +728,14 @@ pub fn check(source: &str, img_source: &str) -> CheckReport {
             &format!("{}/main.json", source),
             &main_config.footer_content,
             &link_targets,
+            &mut findings,
+        );
+        check_content_accessibility(
+            source,
+            "/",
+            &format!("{}/main.json", source),
+            &main_config.footer_content,
+            HeadingContext::Other,
             &mut findings,
         );
         if let Some(favicon) = &main_config.favicon {

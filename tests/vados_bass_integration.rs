@@ -57,9 +57,11 @@ fn check_reports_no_findings_on_the_real_site() {
     let report = check(&fixture_root(), &fixture_img_root());
 
     // What the real content gets wrong: a log entry opens with a `#` heading of
-    // its own, a second `<h1>` now that the page title is one, and the site has
-    // no siteUrl for link previews to show its images. Both are warnings, so the
-    // check still passes. Sorted by location, since pages come in no set order.
+    // its own, a second `<h1>` now that the page title is one, and goes from it
+    // straight to `###`; one photo's alternative text starts with "Picture
+    // of"; and the site has no siteUrl for link previews to show its images.
+    // All warnings, so the check still passes. Sorted by location, since pages
+    // come in no set order.
     let mut findings: Vec<(FindingKind, &str)> = report
         .findings
         .iter()
@@ -70,12 +72,20 @@ fn check_reports_no_findings_on_the_real_site() {
         findings,
         [
             (
+                FindingKind::MeaninglessAltText,
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tests/fixtures/vados_bass/imgroot/log/30minutesrocksmith.jpg"
+                )
+            ),
+            (
                 FindingKind::PreviewImageWithoutSiteUrl,
                 concat!(
                     env!("CARGO_MANIFEST_DIR"),
                     "/tests/fixtures/vados_bass/root/main.json"
                 )
             ),
+            (FindingKind::SkippedHeadingLevel, "/log/2022/3/7"),
             (FindingKind::TopLevelHeadingInContent, "/log/2022/3/7"),
         ],
         "a real, currently-deployed site should check clean; got {:?}",

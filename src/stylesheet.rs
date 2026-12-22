@@ -46,10 +46,21 @@ pub(crate) fn stylesheet(colors: &[(&str, &str)]) -> Cow<'static, str> {
     Cow::Owned(recolour(STYLESHEET, &light, &dark))
 }
 
-/// Red, green and blue, from 0 to 255 as Sass keeps them.
-type Rgb = [f64; 3];
+/// Bulma's own named colours, as hue, saturation and lightness: what the
+/// embedded stylesheet was compiled with.
+pub(crate) const BULMA_COLORS: [(&str, [f64; 3]); 6] = [
+    ("primary", [171.0, 100.0, 41.0]),
+    ("link", [233.0, 100.0, 63.0]),
+    ("info", [198.0, 100.0, 70.0]),
+    ("success", [153.0, 53.0, 53.0]),
+    ("warning", [42.0, 100.0, 53.0]),
+    ("danger", [348.0, 100.0, 70.0]),
+];
 
-fn parse_hex(value: &str) -> Option<Rgb> {
+/// Red, green and blue, from 0 to 255 as Sass keeps them.
+pub(crate) type Rgb = [f64; 3];
+
+pub(crate) fn parse_hex(value: &str) -> Option<Rgb> {
     let hex = value.strip_prefix('#')?;
     let digits: Vec<u32> = hex.chars().map(|c| c.to_digit(16)).collect::<Option<_>>()?;
     let channels: Vec<u32> = match digits.len() {
@@ -268,7 +279,7 @@ fn rgb_to_hsl(rgb: Rgb) -> (f64, f64, f64) {
 
 /// sRGB from a hue in degrees and a saturation and lightness in percent, as
 /// Dart Sass converts it, unclamped.
-fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> Rgb {
+pub(crate) fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> Rgb {
     let hue = (hue / 360.0).rem_euclid(1.0);
     let saturation = saturation / 100.0;
     let lightness = lightness / 100.0;
@@ -421,17 +432,9 @@ mod tests {
     fn bulmas_own_colours_give_the_compiled_stylesheet_back() {
         // Bulma's defaults are what the stylesheet was compiled with, so
         // putting them in again must change nothing at all.
-        let defaults = [
-            ("primary", [171.0, 100.0, 41.0]),
-            ("link", [233.0, 100.0, 63.0]),
-            ("info", [198.0, 100.0, 70.0]),
-            ("success", [153.0, 53.0, 53.0]),
-            ("warning", [42.0, 100.0, 53.0]),
-            ("danger", [348.0, 100.0, 70.0]),
-        ];
         let mut light = HashMap::new();
         let mut dark = HashMap::new();
-        for (name, [h, s, l]) in defaults {
+        for (name, [h, s, l]) in BULMA_COLORS {
             let palette = Palette::new(name, hsl_to_rgb(h, s, l));
             light.extend(palette.light);
             dark.extend(palette.dark);

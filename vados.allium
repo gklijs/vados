@@ -376,6 +376,18 @@ enum FindingKind {
                                 -- rate limit alone
     contact_worker_not_set_up   -- no Wrangler configuration next to the source
                                 -- names the Worker and routes the form to it
+
+    -- Accessibility of what the maintainer wrote; all warnings, so existing
+    -- sites keep building. See RunStructuralChecks.
+    vague_link_text             -- "click here", "read more" and the like, in
+                                -- any of the translated interface languages
+    link_without_text           -- no text, aria-label or image alternative
+    skipped_heading_level       -- a heading more than one level below the one
+                                -- before it
+    table_without_header_cells
+    meaningless_alt_text        -- a file name, or "image of ..."
+    low_contrast_social_icon    -- under config.min_icon_contrast against the
+                                -- navbar
 }
 
 -- How someone attends an event.
@@ -1795,6 +1807,9 @@ entity FeedEnablementBlock {
 config {
     -- Bulma defaults applied when the maintainer configures nothing.
     default_navbar_color: Color = warning
+    -- WCAG 2's least contrast for graphics needed to understand a page
+    -- (success criterion 1.4.11), such as an icon-only social link.
+    min_icon_contrast: Decimal = 3.0
     -- Bulma's soft light: a light grey behind white boxes, and a dark grey
     -- in Bulma's dark theme, so it follows the reader's colour scheme.
     default_background_class: String = "has-background-light-soft"
@@ -2529,6 +2544,62 @@ rule RunStructuralChecks {
                 location: p.path,
                 detail: p.content.reference
             )
+
+        -- What the maintainer wrote, rendered as generate renders it: link
+        -- text, heading levels, table header cells and image alternative
+        -- text. A page's content sits below its title (an h1), a titled
+        -- notification's below its title (an h2), anything else below no
+        -- heading of its own. Each problem has its own kind and detail.
+        for p in run.pages:
+            for problem in content_accessibility_problems(p.content, 1):
+                Finding.created(
+                    run: run,
+                    kind: problem.kind,
+                    location: p.path,
+                    detail: problem.detail
+                )
+
+        for n in run.notifications:
+            let level_before = if n.title != null: 2 else: 1
+            for problem in content_accessibility_problems(n.content, level_before):
+                Finding.created(
+                    run: run,
+                    kind: problem.kind,
+                    location: n.page.path,
+                    detail: problem.detail
+                )
+
+        if footer != null:
+            for problem in content_accessibility_problems(footer, 1):
+                Finding.created(
+                    run: run,
+                    kind: problem.kind,
+                    location: run.source_location,
+                    detail: problem.detail
+                )
+
+        for i in run.images where alt_text_says_nothing(i.alt_text):
+            Finding.created(
+                run: run,
+                kind: meaningless_alt_text,
+                location: i.source_file,
+                detail: i.alt_text
+            )
+
+        -- Only with the stylesheet vados compiles is the navbar's colour
+        -- known: navbar's Bulma colour, or the site's own from colors. A link
+        -- shown as text, for an unknown icon, takes the navbar's text colour.
+        if site != null and site.default_css_included:
+            for s in run.social_links
+                where is_known_icon(s.icon)
+                    and contrast_ratio(s.brand_color, navbar_background(site))
+                        < config.min_icon_contrast:
+                Finding.created(
+                    run: run,
+                    kind: low_contrast_social_icon,
+                    location: s.url,
+                    detail: s.brand_color
+                )
 
         for n in run.notifications
             where n.content.kind in {markdown_file, html_file}
