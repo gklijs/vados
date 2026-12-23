@@ -1,4 +1,4 @@
-// Compiles the README's list of Bulma modules with Dart Sass. With Bulma's own
+// Compiles the documentation's list of Bulma modules with Dart Sass. With Bulma's own
 // colours this is the stylesheet vados publishes, `assets/bulma/bulma.min.css`;
 // with others it's what the browser tests compare vados's recoloured copy with.
 //
@@ -14,8 +14,8 @@ export const committedStylesheet = path.join(repo, "assets/bulma/bulma.min.css")
 
 // The stylesheet as bytes, for colours such as `{ primary: "#00796b" }`.
 export function compileBulma(colors = {}) {
-  const readme = fs.readFileSync(path.join(repo, "README.md"), "utf8");
-  const modules = readme.match(/^@use "bulma\/sass\/[a-z/-]+";/gm);
+  const guide = fs.readFileSync(path.join(repo, "site/root/guides/look-and-feel/content.md"), "utf8");
+  const modules = guide.match(/^@use "bulma\/sass\/[a-z/-]+";/gm);
   const settings = Object.entries(colors).map(([name, value]) => `$${name}: ${value}`);
   // Loaded first either way, so its rules come first either way too.
   const configuration = [`@use "bulma/sass/utilities"${settings.length ? ` with (${settings.join(", ")})` : ""};`];

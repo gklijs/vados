@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schemas/menu.schema.json",
+  "mainMenu": [
+    {
+      "url": "/getting-started"
+    },
+    {
+      "url": "/commands"
+    },
+    {
+      "url": "/configuration"
+    },
+    {
+      "url": "/guides"
+    },
+    {
+      "url": "/developing"
+    }
+  ],
+  "socials": [
+    {
+      "url": "https://github.com/gklijs/vados"
+    }
+  ]
+}

@@ -239,9 +239,13 @@ mod tests {
     }
 
     #[test]
-    fn readme_configuration_examples_use_accepted_keys() {
+    fn documented_configuration_examples_use_accepted_keys() {
         let mut tested = 0;
-        for block in include_str!("../README.md").split("```json\n").skip(1) {
+        let documents = crate::docs::markdown();
+        let blocks = documents
+            .iter()
+            .flat_map(|(_, text)| text.split("```json\n").skip(1));
+        for block in blocks {
             let text = block.split("```").next().unwrap();
             let Ok(value) = serde_json::from_str::<Value>(text)
                 .or_else(|_| serde_json::from_str(&format!("{{{text}}}")))

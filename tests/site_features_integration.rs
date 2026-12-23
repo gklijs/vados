@@ -1421,3 +1421,50 @@ fn very_long_sentences_and_paragraphs_are_warned_about() {
     assert_eq!(found[1].kind, FindingKind::LongParagraph);
     assert!(report.passed());
 }
+
+#[test]
+fn markdown_tables_and_heading_anchors_survive_generation_and_the_link_check() {
+    let site = Site::new("");
+    site.write(
+        "menu.json",
+        r#"{"mainMenu":[{"url":"/docs","title":"Docs","icon":null}],"socials":[]}"#,
+    );
+    site.write("docs/page.json", r#"{"title":"Docs","content":"docs.md"}"#);
+    site.write(
+        "docs/docs.md",
+        "## `main.json`\n\n| Key | Type |\n|-----|------|\n| `siteTitle` | string |\n\n## Notes\n\n## Notes\n\nSee [the keys](#mainjson), [notes](#notes-1) and [home](/#nowhere-else).\n",
+    );
+    site.write("page.json", r#"{"title":"Home","content":"home.md"}"#);
+    site.write("home.md", "Read [the keys](/docs#mainjson).\n");
+    site.generate();
+    let docs = site.published("docs.html");
+    assert!(
+        docs.contains("<h2 id=\"mainjson\"><code>main.json</code></h2>"),
+        "{docs}"
+    );
+    assert!(docs.contains("<h2 id=\"notes-1\">"), "{docs}");
+    assert!(
+        docs.contains("<div class=\"vados-table\"><table><thead>"),
+        "{docs}"
+    );
+    assert!(
+        site.published("index.html").contains("vados-table"),
+        "the style is inline"
+    );
+    let findings: Vec<String> = check_output(
+        site.root.join("public").to_str().unwrap(),
+        Some("https://example.com"),
+    )
+    .iter()
+    .map(|f| f.to_string())
+    .collect();
+    // Only the deliberately missing anchor on the home page is reported.
+    assert_eq!(findings.len(), 1, "{findings:#?}");
+    assert!(findings[0].contains("nowhere-else"), "{findings:#?}");
+    // A table has its header row, so the accessibility check stays quiet.
+    assert!(!site
+        .check()
+        .findings
+        .iter()
+        .any(|f| f.kind == FindingKind::TableWithoutHeaderCells));
+}

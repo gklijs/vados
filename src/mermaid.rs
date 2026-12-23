@@ -5,6 +5,36 @@ use pulldown_cmark::{CodeBlockKind, CowStr, Event, Tag, TagEnd};
 pub(crate) const DEFAULT_SCRIPT: &str =
     "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs";
 pub(crate) const LOADER_PATH: &str = "/js/vados-mermaid.js";
+
+/// The Subresource Integrity hash of every file of `DEFAULT_SCRIPT`'s
+/// release a browser can load, written by `scripts/mermaid-integrity.py`
+/// from the npm package.
+const INTEGRITY: &str = include_str!("../assets/mermaid/integrity.txt");
+
+/// The inline `<script type='importmap'>` for a diagram page: integrity
+/// hashes for the default Mermaid module and its chunks, so a browser
+/// refuses any file jsDelivr serves differently from the npm release. A
+/// `mermaidScript` of the site's own gets none; a self-hosted copy is
+/// covered by the site's own trust, and another CDN URL is the author's
+/// choice. Browsers without import map integrity load it unchecked, as
+/// before. The same on every page, so one CSP hash covers it.
+pub(crate) fn import_map(script: &str) -> Option<&'static str> {
+    static DEFAULT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        let base = DEFAULT_SCRIPT
+            .strip_suffix("mermaid.esm.min.mjs")
+            .expect("DEFAULT_SCRIPT names the ESM build");
+        let integrity: std::collections::BTreeMap<String, &str> = INTEGRITY
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.starts_with("version "))
+            .filter_map(|line| line.split_once(' '))
+            .map(|(file, hash)| (format!("{base}{file}"), hash))
+            .collect();
+        serde_json::json!({ "integrity": integrity })
+            .to_string()
+            .replace("</", "<\\/")
+    });
+    (script == DEFAULT_SCRIPT).then(|| DEFAULT.as_str())
+}
 pub(crate) const MARKER: &str = "<div class=\"vados-mermaid\">";
 
 pub(crate) fn is_mermaid(info: &str) -> bool {
@@ -95,6 +125,36 @@ mod tests {
         assert!(out.contains("<code>inline</code>"));
         assert!(!render(text, false).contains(MARKER));
         assert!(!render("```mermaidx\nx\n```", true).contains(MARKER));
+    }
+
+    #[test]
+    fn the_integrity_file_belongs_to_the_default_script() {
+        let version = INTEGRITY
+            .lines()
+            .find_map(|line| line.strip_prefix("version "))
+            .unwrap();
+        assert!(
+            DEFAULT_SCRIPT.contains(&format!("/mermaid@{version}/")),
+            "rerun scripts/mermaid-integrity.py for {DEFAULT_SCRIPT}"
+        );
+    }
+
+    #[test]
+    fn only_the_default_script_gets_an_import_map_with_every_file_hashed() {
+        let map: serde_json::Value =
+            serde_json::from_str(import_map(DEFAULT_SCRIPT).unwrap()).unwrap();
+        let integrity = map["integrity"].as_object().unwrap();
+        assert!(integrity[DEFAULT_SCRIPT]
+            .as_str()
+            .unwrap()
+            .starts_with("sha384-"));
+        assert!(integrity.len() > 1, "the chunks are hashed too");
+        assert!(integrity.iter().all(|(url, hash)| url
+            .starts_with("https://cdn.jsdelivr.net/npm/mermaid@")
+            && url.ends_with(".mjs")
+            && hash.as_str().is_some_and(|h| h.len() == 71)));
+        assert_eq!(import_map("/vendor/mermaid/mermaid.esm.min.mjs"), None);
+        assert_eq!(import_map("https://example.com/mermaid.mjs"), None);
     }
 
     #[test]

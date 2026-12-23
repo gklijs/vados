@@ -135,27 +135,18 @@ mod tests {
     }
 
     #[test]
-    fn readme_configuration_reference_covers_accepted_keys() {
-        let readme =
-            fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("README.md"))
-                .unwrap();
-        let reference = readme
-            .split("## Configuration reference\n")
-            .nth(1)
-            .unwrap()
-            .split("## Luma events")
-            .next()
-            .unwrap();
+    fn the_configuration_reference_covers_accepted_keys() {
+        let reference = crate::docs::page("configuration");
         for (file, generated) in schemas() {
             let root: Value = serde_json::from_str(&generated).unwrap();
             let mut expected = std::collections::BTreeSet::new();
             configuration_paths(&root, &root, "", &mut expected);
-            let heading = format!("### `{file}`\n");
+            let heading = format!("## `{file}`\n");
             let table = reference
                 .split(&heading)
                 .nth(1)
                 .unwrap()
-                .split("### ")
+                .split("\n## ")
                 .next()
                 .unwrap();
             let actual = table

@@ -1,0 +1,10 @@
+// The documentation site, a Cloudflare Pages project with direct uploads. The
+// docs workflow (.github/workflows/docs.yml) generates public/ and deploys it
+// from main with `wrangler pages deploy`. vados.gklijs.tech is a custom domain
+// of the project, with a CNAME to vados-docs.pages.dev in gklijs.tech's own DNS
+// (Netlify), so the domain doesn't need to be on Cloudflare.
+{
+  "name": "vados-docs",
+  "compatibility_date": "2026-12-23",
+  "pages_build_output_dir": "./public"
+}

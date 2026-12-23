@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../schemas/page.schema.json",
+  "title": "Commands",
+  "content": "content.md",
+  "summary": "What generate, check and the authoring commands do.",
+  "order": 2
+}

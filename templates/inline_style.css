@@ -34,3 +34,8 @@
 .vados-mermaid > pre { white-space: pre; overflow-x: auto; }
 .vados-mermaid > .vados-mermaid-rendered { text-align: center; }
 .vados-mermaid-rendered > svg { max-width: none !important; }
+/* Wide Markdown tables scroll within their column. Long code wraps, except in
+   the first column, which usually names what a row is about. */
+.vados-table { max-width: 100%; overflow-x: auto; margin-block-end: 1em; }
+.vados-table code { overflow-wrap: anywhere; }
+.vados-table td:first-child code { overflow-wrap: normal; }

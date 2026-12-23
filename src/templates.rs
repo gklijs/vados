@@ -9,6 +9,9 @@ use askama::Template;
 #[template(path = "page.html")]
 pub(crate) struct PageTemplate<'a> {
     pub(crate) mermaid_script: Option<&'a str>,
+    /// Integrity hashes for the default Mermaid module and its chunks; see
+    /// `mermaid::import_map`.
+    pub(crate) mermaid_import_map: Option<&'a str>,
     pub(crate) markdown_href: Option<String>,
     /// The page's own title, as link previews show it next to the site name.
     pub(crate) title: &'a str,

@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../schemas/page.schema.json",
+  "title": "Guides",
+  "content": "content.md",
+  "summary": "How to use each part of vados.",
+  "order": 4
+}

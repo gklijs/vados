@@ -668,8 +668,7 @@ entity SiteConfig {
     -- it. A path that isn't a plain page path is reported and not used.
     -- See TagsGroupPages.
     given_tags_path: String?
-    tags_path: if given_tags_path != null and is_page_path(given_tags_path):
-        given_tags_path else: config.default_tags_path
+    tags_path: if given_tags_path != null and is_page_path(given_tags_path): given_tags_path else: config.default_tags_path
 
     -- Whether the site publishes a contact form; see ContactForm.
     contact: ContactForm?
@@ -2792,13 +2791,14 @@ rule RunStructuralChecks {
                 detail: p.event.valid_from
             )
 
-        for p in run.pages, t in p.tags where tag_slug(t) = "":
-            Finding.created(
-                run: run,
-                kind: tag_without_letters,
-                location: p.path,
-                detail: t
-            )
+        for p in run.pages:
+            for t in p.tags where tag_slug(t) = "":
+                Finding.created(
+                    run: run,
+                    kind: tag_without_letters,
+                    location: p.path,
+                    detail: t
+                )
 
         for pair in similar_tag_pairs(run.pages):
             Finding.created(
@@ -4738,6 +4738,15 @@ surface PublishedPage {
         -- effective fediverse creator, when there is one, as its author for
         -- Mastodon's link previews.
 
+    @guarantee MarkdownTablesAndHeadingIds
+        -- Markdown content is CommonMark plus tables in GitHub's syntax, the
+        -- same for generate and check. Every heading gets an id spelled as
+        -- GitHub spells its anchors, unique within its document (a repeat
+        -- gets -1, -2, ...), so a link to a page's section resolves and the
+        -- link check accepts it. A table has a header row, and sits in a box
+        -- that scrolls sideways when it's wider than its column. Content
+        -- given as HTML is never changed.
+
     @guarantee CodeIsHighlighted
         -- When the site highlights code, every fenced Markdown code block
         -- naming a language vados knows is coloured when the site is
@@ -4770,6 +4779,14 @@ surface PublishedPage {
         -- alternatives, and diagrams with rendering disabled. An invalid or
         -- missing mermaid_script is an error. Check never fetches the module
         -- or validates Mermaid syntax.
+
+    @guarantee DefaultMermaidIsVerified
+        -- A page that loads the default Mermaid module also carries an import
+        -- map with the Subresource Integrity hash of that module and of every
+        -- chunk it can import, taken from the npm release of the same version.
+        -- A browser that supports import map integrity refuses a file served
+        -- differently, so the diagram keeps its source. The import map is the
+        -- same on every such page. A configured mermaid_script gets none.
 
     @guarantee IconsAreInlined
         -- Every icon vados shows -- on menu entries, breadcrumbs, the side

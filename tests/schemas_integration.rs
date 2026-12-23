@@ -1,6 +1,6 @@
 //! The published JSON Schemas accept what vados accepts and reject the
 //! mistakes they are meant to catch while typing: the `vados_bass` fixture,
-//! the README's examples, a freshly scaffolded project, and misspelt keys,
+//! the documentation's examples, a freshly scaffolded project, and misspelt keys,
 //! enum values and forms.
 
 mod schema_support;
@@ -30,7 +30,7 @@ fn base(file: &str) -> Value {
     }
 }
 
-/// A README example: a whole object, or keys from one written without braces.
+/// A documentation example: a whole object, or keys from one written without braces.
 fn example_object(text: &str) -> Map<String, Value> {
     let text = text.trim();
     let text = if text.starts_with('{') {
@@ -49,11 +49,16 @@ fn example_errors(file: &str, example: &Map<String, Value>) -> Vec<String> {
 }
 
 #[test]
-fn every_json_example_in_the_readme_validates() {
-    let readme =
-        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md")).unwrap();
+fn every_json_example_in_the_documentation_validates() {
+    let docs = Path::new(env!("CARGO_MANIFEST_DIR")).join("site/root");
+    let documents: Vec<String> = walkdir::WalkDir::new(docs)
+        .into_iter()
+        .map(|entry| entry.unwrap().into_path())
+        .filter(|path| path.extension().is_some_and(|e| e == "md"))
+        .map(|path| fs::read_to_string(path).unwrap())
+        .collect();
     let mut examples = 0;
-    for block in readme.split("```json").skip(1) {
+    for block in documents.iter().flat_map(|d| d.split("```json").skip(1)) {
         let block = block.strip_prefix('c').unwrap_or(block);
         let body = block.split("```").next().unwrap();
         // A `jsonc` block names each example's file in a comment above it.
@@ -74,7 +79,7 @@ fn every_json_example_in_the_readme_validates() {
             let candidates = match name.as_deref() {
                 Some(name) if name.ends_with("main.json") => vec!["main.json"],
                 Some(name) if name.ends_with("page.json") => vec!["page.json"],
-                Some(name) => panic!("README example for unknown file {name}"),
+                Some(name) => panic!("example for unknown file {name}"),
                 // Unlabelled fragments are keys of main.json or of a page.json.
                 None => vec!["main.json", "page.json"],
             };
@@ -84,11 +89,14 @@ fn every_json_example_in_the_readme_validates() {
                 .collect();
             assert!(
                 errors.iter().any(Vec::is_empty),
-                "README example doesn't validate:\n{text}\n{errors:#?}"
+                "documentation example doesn't validate:\n{text}\n{errors:#?}"
             );
         }
     }
-    assert!(examples >= 13, "found only {examples} README examples");
+    assert!(
+        examples >= 13,
+        "found only {examples} documentation examples"
+    );
 }
 
 #[test]

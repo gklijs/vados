@@ -7,6 +7,8 @@ mod config_files;
 mod config_keys;
 pub mod contact;
 mod content;
+#[cfg(test)]
+mod docs;
 mod event;
 pub mod feed;
 mod files;

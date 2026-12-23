@@ -654,7 +654,18 @@ fn mermaid_is_loaded_only_where_displayed_and_feeds_keep_source() {
     assert!(post.contains("flowchart LR\n    accTitle: Publishing\n    accDescr: Markdown becomes a site\n    Markdown --&gt; vados --&gt; Site\n"), "{post}");
     assert!(post.contains("data-mermaid-script=\"https://cdn.jsdelivr.net/npm/mermaid@12.4.1/"));
     assert!(post.contains("src=\"/js/vados-mermaid.js\""));
+    // The minifier must keep the import map's type, or it would run as script.
+    let start = post.find("<script type='importmap'>").expect("import map") + 25;
+    let map: serde_json::Value =
+        serde_json::from_str(&post[start..start + post[start..].find("</script>").unwrap()])
+            .unwrap();
+    assert!(map["integrity"]
+        ["https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs"]
+        .as_str()
+        .unwrap()
+        .starts_with("sha384-"));
     assert!(!site.published("index.html").contains("data-mermaid-script"));
+    assert!(!site.published("index.html").contains("importmap"));
     assert!(!site.published("blog.html").contains("data-mermaid-script"));
     assert!(site
         .published("js/vados-mermaid.js")
@@ -764,9 +775,9 @@ fn mermaid_checks_diagrams_and_module_paths_without_network_access() {
             .iter()
             .any(|f| f.kind == InvalidMermaidScript));
         site.generate();
-        assert!(site
-            .published("index.html")
-            .contains(&format!("data-mermaid-script=\"{script}\"")));
+        let page = site.published("index.html");
+        assert!(page.contains(&format!("data-mermaid-script=\"{script}\"")));
+        assert!(!page.contains("importmap"), "only the default gets hashes");
     }
 }
 

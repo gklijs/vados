@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../schemas/page.schema.json",
+  "title": "Installation and setup",
+  "content": "content.md",
+  "summary": "Install vados, scaffold a site and find your way around its files.",
+  "order": 1
+}

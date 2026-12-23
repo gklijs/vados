@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/page.schema.json",
+  "title": "Site search and contact form",
+  "content": "content.md",
+  "summary": "A search page without a server, and a contact form on Netlify, Cloudflare or a service of your own.",
+  "order": 3
+}

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html class="has-navbar-fixed-top" lang="en">
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Publishing · vados</title>
+    
+    <link rel="alternate" type="text/markdown" href="/guides/publishing.md">
+    
+    <meta property="og:title" content="Publishing" />
+    <meta property="og:site_name" content="vados" />
+    <meta property="og:type" content="website" />
+    
+    <meta property="og:locale" content="en_US" />
+    
+    
+    
+    <link rel="canonical" href="https://vados.gklijs.tech/guides/publishing">
+    <meta property="og:url" content="https://vados.gklijs.tech/guides/publishing" />
+    
+    
+    <meta name="twitter:card" content="summary" />
+    
+    <meta name="robots" content="max-image-preview:large" />
+    
+    
+    <meta name="description" content="Search engines, the sitemap, hosting, link checks and page weight." />
+    <meta property="og:description" content="Search engines, the sitemap, hosting, link checks and page weight." />
+    
+    
+    
+    
+    <script type='speculationrules'>{"prefetch":[{"eagerness":"moderate","source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.:ext"]}},{"not":{"selector_matches":["[download]","[rel~=nofollow]",".no-prefetch"]}}]}}]}</script>
+    
+    
+    
+    
+    
+    <style>[hidden]{display:none!important;}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:0.5em 1em;background:#fff;color:#000;}
+.skip-link:focus{left:0.5em;top:0.5em;}
+#side-column.stretch-last>.notification:last-child{flex-grow:1;}
+#spare-tile>.box{height:100%;display:flex;flex-direction:column;justify-content:center;}
+#nav-bar{--vados-nav-ink-resolved:var(--vados-nav-ink,hsl(var(--bulma-navbar-h),var(--bulma-navbar-s),var(--bulma-navbar-item-color-l)));--vados-nav-accent-resolved:var(--vados-nav-accent,var(--vados-nav-ink-resolved));--bulma-navbar-burger-color:var(--vados-nav-ink-resolved);--bulma-navbar-dropdown-arrow:var(--vados-nav-ink-resolved);--bulma-navbar-tab-active-color:var(--vados-nav-ink-resolved);--bulma-navbar-tab-active-border-bottom-color:var(--vados-nav-accent-resolved);--bulma-navbar-tab-hover-border-bottom-color:var(--vados-nav-accent-resolved);--bulma-navbar-tab-hover-background-color:var(--vados-nav-hover,transparent);background-color:var(--vados-nav-bg,var(--bulma-navbar-background-color));}
+#nav-bar .navbar-menu{background-color:var(--vados-nav-bg,var(--bulma-navbar-background-color));}
+#nav-bar .navbar-brand>a.navbar-item,#nav-bar .navbar-start>a.navbar-item,#nav-bar .navbar-end>a.navbar-item,#nav-bar .navbar-link,#nav-bar .navbar-burger{color:var(--vados-nav-ink-resolved);}
+#nav-bar .navbar-link{background-color:transparent;}
+#nav-bar .navbar-link:hover,#nav-bar .navbar-link:focus{background-color:var(--vados-nav-hover,transparent);box-shadow:inset 0 -1px 0 var(--vados-nav-accent-resolved);}
+#nav-bar .navbar-item.is-tab.is-active,#nav-bar .navbar-link.is-active{font-weight:600;}
+#nav-bar .navbar-link.is-active{box-shadow:inset 0 -0.1875em 0 var(--vados-nav-accent-resolved);}
+#nav-bar .navbar-dropdown{--vados-nav-dropdown-ink-resolved:var(--vados-nav-dropdown-ink,var(--bulma-text-strong));--bulma-navbar-tab-active-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-active-border-bottom-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-hover-border-bottom-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-hover-background-color:transparent;width:max-content;max-width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - var(--bulma-navbar-height) - 1rem);overflow-y:auto;background-color:var(--vados-nav-dropdown-bg,var(--bulma-navbar-dropdown-background-color));}
+#nav-bar .navbar-dropdown a.navbar-item,#nav-bar .navbar-dropdown a.navbar-item:not(.is-active,.is-selected){white-space:normal;color:var(--vados-nav-dropdown-ink-resolved);background-color:var(--vados-nav-dropdown-bg,hsl(var(--bulma-navbar-dropdown-item-h),var(--bulma-navbar-dropdown-item-s),calc(var(--bulma-navbar-dropdown-item-background-l) + var(--bulma-navbar-item-background-l-delta))));}
+#nav-bar a:focus-visible,#nav-bar button:focus-visible{outline:2px solid currentColor;outline-offset:-2px;}
+#nav-bar .navbar-burger{flex-shrink:0;}
+#nav-site-title{flex-shrink:1;min-width:0;}
+#nav-site-title>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#main-menu{flex-shrink:1;min-width:0;}
+#flex-main-menu{min-width:0;flex-shrink:1;flex-wrap:wrap;}
+#nav-socials{display:flex;flex-wrap:wrap;flex-shrink:0;}
+#nav-bar .is-enhanced{display:flex;flex-wrap:wrap;align-items:stretch;}
+#nav-bar .is-enhanced>.navbar-link{flex-grow:1;padding-inline-end:0.25rem;}
+#nav-bar .is-enhanced>.navbar-link::after{display:none;}
+#nav-bar .is-enhanced>.navbar-dropdown{flex-basis:100%;}
+.nav-disclosure{appearance:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:1.75rem;min-height:1.75rem;padding:0;background:transparent;border:0;color:var(--vados-nav-ink-resolved,inherit);cursor:pointer;}
+.nav-chevron{display:block;width:0.5em;height:0.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-0.1em) rotate(45deg);}
+.nav-disclosure[aria-expanded=true] .nav-chevron{transform:translateY(0.1em) rotate(-135deg);}
+@media (prefers-reduced-motion:no-preference){.nav-chevron{transition:transform 0.15s ease;}}
+@media (pointer:coarse){.nav-disclosure{min-width:2.75rem;min-height:2.75rem;}}
+
+/* Source remains readable until Mermaid succeeds; wide diagrams scroll. */
+.vados-mermaid { max-width: 100%; min-width: 0; overflow-x: auto; margin-block: 1em; }
+.vados-mermaid > pre { white-space: pre; overflow-x: auto; }
+.vados-mermaid > .vados-mermaid-rendered { text-align: center; }
+.vados-mermaid-rendered > svg { max-width: none !important; }
+/* Wide Markdown tables scroll within their column. Long code wraps, except in
+   the first column, which usually names what a row is about. */
+.vados-table { max-width: 100%; overflow-x: auto; margin-block-end: 1em; }
+.vados-table code { overflow-wrap: anywhere; }
+.vados-table td:first-child code { overflow-wrap: normal; }@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto;}}</style>
+    
+    <link href="/css/bulma.min.css" rel="stylesheet">
+    
+    <link href="/css/vados-highlight.css" rel="stylesheet">
+    
+
+
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav aria-label="Main navigation" class="navbar is-fixed-top is-primary theme-light" id="nav-bar" role="navigation">
+    <div class="navbar-brand">
+        
+        <a class="navbar-item is-tab" href="/" id="nav-site-title">
+            <span class="is-large">vados</span>
+        </a>
+        
+        
+        
+        <a class="navbar-item is-hidden-desktop" href="https://github.com/gklijs/vados" target="_blank" rel="me noopener" aria-label="GitHub">
+            
+            <span class="icon" style="color: #171515;">
+                <svg class="mdi-icon" width=24 height=24 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"/></svg>
+            </span>
+            
+        </a>
+        
+        
+        <button class="button navbar-burger" id="burger-menu" aria-label="Toggle main menu" aria-expanded="false" aria-controls="main-menu"><span></span><span></span><span></span></button>
+    </div>
+    <div class="navbar-menu" id="main-menu">
+        <div class="navbar-start" id="flex-main-menu">
+            
+            
+            <a class="navbar-item is-tab" href="/getting-started" target="_self">
+                
+                <span>Installation and setup</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/commands" target="_self">
+                
+                <span>Commands</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/configuration" target="_self">
+                
+                <span>Configuration reference</span>
+            </a>
+            
+            
+            
+            <div class="navbar-item has-dropdown is-hoverable" data-nav-disclosure>
+                <a class="navbar-link is-active" href="/guides" target="_self">
+                    
+                    <span>Guides</span>
+                </a>
+                <button class="nav-disclosure" type="button" hidden aria-expanded="false" aria-controls="nav-subpages-3" aria-label="Subpages of Guides"><span class="nav-chevron" aria-hidden="true"></span></button>
+                
+                <div class="navbar-dropdown" id="nav-subpages-3">
+                    
+                    <a class="navbar-item is-tab" href="/guides/writing" target="_self">
+                        
+                        <span>Writing content</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/events" target="_self">
+                        
+                        <span>Events</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/search-and-contact" target="_self">
+                        
+                        <span>Site search and contact form</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/look-and-feel" target="_self">
+                        
+                        <span>Look and feel</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab is-active" href="/guides/publishing" target="_self" aria-current="page">
+                        
+                        <span>Publishing</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/accessibility" target="_self">
+                        
+                        <span>Accessibility</span>
+                    </a>
+                    
+                    
+                </div>
+            </div>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/developing" target="_self">
+                
+                <span>Developing vados</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/search" target="_self">
+                <span class="icon"><svg class="mdi-icon" width=24 height=24 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg></span>
+                <span>Search</span>
+            </a>
+            
+            
+        </div>
+        <div class="navbar-end" id="nav-socials">
+            
+            <a class="navbar-item is-hidden-touch" href="https://github.com/gklijs/vados" target="_blank" rel="me noopener" aria-label="GitHub">
+                
+                <span class="icon" style="color: #171515;">
+                <svg class="mdi-icon" width=36 height=36 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"/></svg></span>
+                
+            </a>
+            
+        </div>
+    </div>
+    
+</nav>
+<main class="section has-background-light-soft" id="main" tabindex="-1">
+    <div class="container">
+        <nav aria-label="Breadcrumbs" class="breadcrumb is-hidden-touch">
+    <ul>
+        
+        <li>
+            <a href="/">
+                
+                vados
+            </a>
+        
+        
+        <li>
+            <a href="/guides">
+                
+                Guides
+            </a>
+        
+        
+        <li class="is-active">
+            <a aria-current="page" href="#">
+                
+                Publishing
+            </a>
+        
+    </ul>
+</nav>
+        <div class="columns">
+            <div class="column is-9 is-flex is-flex-direction-column" data-document="index" id="main-content">
+                <div class="box p-2" id="main-content-box">
+    <h1 class="title is-1">Publishing</h1>
+    
+    
+    
+    
+    <div class="content is-medium mgb-small">
+        <h2 id="search-engines-and-browser-tabs">Search engines and browser tabs</h2>
+<p>Two optional <code>main.json</code> settings describe the site to search engines and browsers:</p>
+<pre class="highlight"><code class="language-json"><span class="hl-source hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>description<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>A short description of the site, shown by search engines.<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>,
+<span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>favicon<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>favicon.svg<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>
+</span></code></pre>
+<ul>
+<li>
+<p><code>description</code> becomes every page's <code>&lt;meta name="description"&gt;</code> (and link-preview description), except on a page
+with a <code>summary</code> of its own in its <code>page.json</code>, which describes that page instead.</p>
+
+<li>
+<p>Every page's <code>&lt;title&gt;</code> is its own title followed by the site title (<code>My post · My site</code>), so browser tabs and
+search results say whose site it is; the home page's is just the site title. <code>titleSeparator</code> changes the <code>·</code>
+in between. Link previews get the bare page title, plus the site title as <code>og:site_name</code>.</p>
+
+<li>
+<p>Link previews (LinkedIn, Mastodon, Slack, X, ...) get the page's type (<code>article</code> for a dated page), locale and,
+with a <code>siteUrl</code>, its canonical URL and an image: the page's hero <code>image</code>, or else <code>main.json</code>'s <code>defaultImage</code>
+(an image reference, like a page's). vados publishes a 1200×630 JPEG crop of every image used this way next to its
+AVIF and WebP variants (e.g. <code>/img/photos/batman-og.jpg</code>), since LinkedIn doesn't reliably show WebP or AVIF. <code>check</code> warns when
+pages have images but there's no <code>siteUrl</code> to point previews at them.</p>
+
+<li>
+<p>The locale (<code>og:locale</code>) is the site <code>language</code> as <code>language_TERRITORY</code>: its region when it has one (<code>nl-BE</code> gives
+<code>nl_BE</code>), or else where the language is usually published from (<code>nl</code> gives <code>nl_NL</code>, <code>en</code> gives <code>en_US</code>, <code>pt</code> gives
+<code>pt_BR</code>). Give a region for another (<code>pt-PT</code>, <code>en-GB</code>). For a language vados knows no territory for, pages leave
+<code>og:locale</code> out and <code>check</code> warns.</p>
+
+<li>
+<p>Every dated page carries <a href="https://schema.org/BlogPosting">schema.org</a> structured data for search engines: a
+<code>BlogPosting</code> with its title, <code>summary</code>, date, preview image and author; the home page describes the site and its
+author. The author is <code>main.json</code>'s <code>"author": { "name": "...", "url": "..." }</code> (both optional, defaulting to the
+site title and home page), with the social links as their other profiles. A page's optional <code>updated</code> date (same
+form as <code>date</code>) becomes its modified date there and in feeds. <code>check</code> warns about a dated page without a <code>summary</code>.</p>
+
+<li>
+<p>A site run by a club, network, association or company describes its author as an organization instead of a person:</p>
+<pre class="highlight"><code class="language-json"><span class="hl-source hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>author<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-meta hl-structure hl-dictionary hl-json"><span class="hl-punctuation hl-section hl-dictionary hl-begin hl-json">{</span>
+  <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>name<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>Example Network<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span>
+  <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>type<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>organization<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span>
+  <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>logo<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>/logo<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span>
+  <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>parentOrganization<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-meta hl-structure hl-dictionary hl-json"><span class="hl-punctuation hl-section hl-dictionary hl-begin hl-json">{</span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>name<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>Example Party<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>url<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>https://party.example<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span> </span><span class="hl-punctuation hl-section hl-dictionary hl-end hl-json">}</span></span>
+</span><span class="hl-punctuation hl-section hl-dictionary hl-end hl-json">}</span></span>
+</span></code></pre>
+<p><code>logo</code> is an image reference, at least 112×112 pixels, which search engines may show with the site; with a
+<code>siteUrl</code> its <code>src</code> variant is named in full. <code>parentOrganization</code> names the larger organization it belongs to.
+<code>check</code> warns about a logo that matches no image, and about a <code>logo</code> or <code>parentOrganization</code> on a person.</p>
+
+<li>
+<p>Social links carry <code>rel="me"</code>, so Mastodon can verify the site as yours (the green checkmark on your profile).
+A social link to a page of the site itself, such as <code>"url": "/contact"</code> for an envelope that opens the
+<a href="/guides/search-and-contact#contact-form">contact form</a>, opens in the same tab without <code>rel="me"</code>, isn't named as one of your profiles, and
+needs its own <code>icon</code>, <code>color</code> and <code>label</code>; <code>check</code> warns when it matches no page.
+Every page also names your fediverse handle as <code>fediverse:creator</code>, which Mastodon shows as the author under link
+previews: <code>main.json</code>'s <code>"fediverseCreator": "@you@instance"</code>, or else taken from a social link with the
+<code>mastodon</code> icon. <code>vados social add --source root --provider mastodon --handle you@hachyderm.io</code> adds such a link.</p>
+
+<li>
+<p><code>favicon</code> is a file in the source root -- SVG, PNG or ICO -- published at the site root and linked as every
+page's icon. <code>vados init</code> asks for one (leave it blank to skip). <code>check</code> warns when the file is missing; <code>generate</code> then publishes the site without an icon.</p>
+
+</ul>
+<h2 id="sitemap">Sitemap</h2>
+<p>With a <code>siteUrl</code>, vados publishes <code>/sitemap.xml</code>, listing every page (except unlisted ones) by its full address, to
+submit in Google Search Console or Bing Webmaster Tools. A page's <code>&lt;lastmod&gt;</code> is its <code>updated</code> date, or else its
+<code>date</code>; pages with neither get none, since search engines distrust a date that just records the build.</p>
+<p>A <code>/robots.txt</code> allowing all crawlers is always published, so crawlers never get a 404 for it. With a <code>siteUrl</code> it
+also names the sitemap. A <code>robots.txt</code> in the static directory replaces it.</p>
+<h2 id="hosting">Hosting</h2>
+<p><code>generate</code> writes plain files, so any static host can serve them. These are the two vados sites run on.</p>
+<p><strong>Cloudflare Workers:</strong> <code>vados init</code>, told the site goes on Cloudflare, writes a <code>wrangler.jsonc</code> that serves
+<code>public/</code> as a <a href="https://developers.cloudflare.com/workers/static-assets/">Worker with static assets</a>. Build, then run
+<code>npx wrangler deploy</code>; the first deploy creates the Worker, and the domain goes under its Settings, Domains &amp; Routes.
+A <a href="/guides/search-and-contact#contact-form">contact form</a> on Cloudflare needs this rather than Pages. Workers custom domains need the domain's
+DNS on Cloudflare.</p>
+<p><strong>Cloudflare Pages:</strong> build wherever you like and upload the result:</p>
+<pre><code>npx wrangler login
+npx wrangler pages project create my-site --production-branch main
+vados generate --source root --img-source imgroot --destination public --check-links
+npx wrangler pages deploy public --project-name my-site
+</code></pre>
+<p>Pages rather than Workers static assets suits a domain whose DNS isn't on Cloudflare, since Workers custom domains need
+Cloudflare-managed nameservers. Point a CNAME at the project's <code>pages.dev</code> address and add the domain under the project's
+custom domains. If <code>pages project create</code> hands you over to Workers and fails, add <code>--force</code>.</p>
+<p><strong>Netlify:</strong> connect the repository. The <code>netlify.toml</code> from <code>vados init</code> downloads the vados release binary, checks it
+against the release's checksum and builds the site. No Rust toolchain is installed. It uses the version set as
+<code>VADOS_VERSION</code> in its <code>[build.environment]</code>, which is the version that scaffolded the site, so a new vados release
+can't break a deploy. To upgrade, change that line. A site that installs vados with <code>cargo install</code> can switch to the
+same download: copy the <code>command</code> and <code>VADOS_VERSION</code> from a freshly scaffolded <code>netlify.toml</code>.</p>
+<p>Both serve <code>/agenda</code> from <code>agenda.html</code> and <code>/404.html</code> for a missing path, including nested ones, and read a <code>_headers</code>
+and <code>_redirects</code> file from the site root. Put those in your static directory:</p>
+<pre><code>/*
+  X-Content-Type-Options: nosniff
+
+/agenda/*.ics
+  Content-Type: text/calendar; charset=utf-8
+  Cache-Control: no-cache
+</code></pre>
+<p>Some things to know, the first two of which <code>check</code> warns about, in the static directory and in <code>--output</code>:</p>
+<ul>
+<li><strong>No comment lines in <code>_headers</code>.</strong> A <code>#</code> line made every request on Cloudflare Pages answer an empty 404 when we
+tested it on 2026-10-30.
+<li><strong>A header value is limited to about 2,000 bytes</strong> on Cloudflare, which a Content-Security-Policy listing many hashes
+can reach.
+<li><strong>Rules combine rather than override</strong> on Cloudflare Pages, so a general <code>Cache-Control</code> plus a specific one sends both.
+<li><strong>A strict Content-Security-Policy needs hashes</strong> of the inline <code>&lt;style&gt;</code> and any JSON-LD on each page. vados doesn't
+generate these: compute them from the built pages, in a step after <code>generate</code>, and rerun it whenever vados changes.
+The speculation rules need <code>'inline-speculation-rules'</code> in <code>script-src</code> instead; see <a href="/guides/look-and-feel#faster-navigation">Faster navigation</a>.
+Once <code>script-src</code> has any hash, such as the one for the <a href="/guides/writing#diagrams">Mermaid import map</a>, Chromium no longer
+accepts <code>'inline-speculation-rules'</code> on its own, so add the speculation rules' hash too.
+<li><strong>Calendar files need that <code>Content-Type</code></strong> for calendar apps to subscribe, which is what the example above is for.
+</ul>
+<h2 id="checking-links">Checking links</h2>
+<p><code>vados check --output public</code> or <code>vados generate --check-links</code> check the generated site itself, which catches what
+source checks can't, such as mistakes in hand-written HTML:</p>
+<ul>
+<li>links to pages on the site, including absolute ones using <code>siteUrl</code>, resolved the way hosts do (<code>/agenda</code> is
+<code>agenda.html</code>, even with an <code>agenda/</code> directory next to it)
+<li><code>#fragments</code>, which must exist as an <code>id</code> on the target page
+<li>images and <code>srcset</code> entries, stylesheets and scripts, and files named by <code>url()</code> in CSS
+<li>every address in <code>sitemap.xml</code>
+</ul>
+<p>Problems are errors, naming the page and the target. Other sites aren't contacted unless you ask, because their
+availability shouldn't block a build. A directory that can't be read is an error, so a mistyped path doesn't pass.</p>
+<p><code>--external</code> asks them too, each site one request at a time. Problems are only ever warnings, and only a clear "not
+there" (404, 410) or no answer at all counts, since many sites refuse anything that isn't a browser. Addresses on private
+networks are skipped, also through a redirect, so that content can't make your machine call its own network. Building vados
+with <code>--no-default-features --features highlight</code> leaves this out, along with its HTTP client.</p>
+<p>Plain <code>vados check</code> needs no build, and warns about links in your content to pages that don't exist. It only looks at
+addresses starting with <code>/</code> without a file extension, since a file could be something <code>generate</code> writes, and it knows
+your static files.</p>
+<h2 id="page-weight">Page weight</h2>
+<p>Static pages with hardly any script are light, but images add up quickly. <code>vados check --output public --weight</code>
+shows what a first visit to each page of a site already generated there downloads, heaviest first:</p>
+<pre><code>     total       html        css         js     images      fonts      other third-party  page
+  648.4 kB    10.1 kB          -     1.6 kB   636.7 kB          -          -           0  /photos/2026
+  248.3 kB     9.6 kB     4.0 kB     1.6 kB   233.2 kB          -          -           1  /tech/2026/replace-the-newsroom
+  ...
+
+41 page(s): median 153.8 kB, heaviest 648.4 kB (/photos/2026)
+estimated CO2e per visit: median 0.02 g, heaviest 0.10 g (Sustainable Web Design model v4, ...)
+not weighed, from another site: https://www.youtube-nocookie.com/embed/s8nC8lIAcB8 (1 page(s))
+</code></pre>
+<p>How to read it:</p>
+<ul>
+<li><strong>A first visit, with an empty cache.</strong> The HTML, its stylesheets and what they point at (fonts, background
+images), its scripts, its favicon and every image on the page, the lazy ones too, since a reader scrolling through
+the page fetches them. Shared files such as the stylesheet count on every page, so a page's number is what a visitor
+arriving there downloads. Later pages of the same visit cost less, because the browser keeps what it already has.
+Links, feeds, the search index and anything a script fetches later don't count.
+<li><strong>Text counts compressed.</strong> HTML, CSS, JavaScript and SVG count at the size gzip compresses them to, as Netlify,
+Cloudflare and most hosts send them (Brotli does a little better). Images and fonts are compressed already and count
+as they are.
+<li><strong>Images as a phone picks them.</strong> Of an image with several sizes, the one a browser picks on a phone 412 CSS pixels
+wide at 1.75 device pixels per CSS pixel (Lighthouse's mobile setting) counts, and AVIF where vados offers it, as
+current browsers support it. A wide screen at the same density fetches larger variants of a page's main image, a
+phone at 3x larger ones still.
+<li><strong>Other sites are counted, not weighed.</strong> vados never contacts them, so a YouTube video, a Luma embed or Mermaid
+from jsDelivr shows up as a third-party request, and its address is listed below the table. These are often the
+heaviest part of a page: an embedded video player alone is several hundred kB.
+<li><strong>Files that aren't there</strong> aren't weighed either, and are listed, such as a stylesheet your host compiles after
+<code>generate</code>. The link check reports them too.
+<li><strong>The CO2e estimate</strong> uses the <a href="https://sustainablewebdesign.org/estimating-digital-emissions/">Sustainable Web Design model</a>,
+version 4: 0.3 kWh per GB transferred across data centres, networks and devices, at the global average of 494 g
+CO2e per kWh, so about 0.15 g per MB, every visitor counted as new. It is an estimate from the bytes alone, not a
+measurement of your site: a green host or a reader on a laptop on solar power changes the real number, while the
+model gives a fair way to compare pages and to see a change.
+</ul>
+<p>With <code>"pageWeightBudget": 500000</code> in <code>main.json</code>, <code>check --output</code> and <code>generate --check-links</code> warn about every page
+that weighs more than 500 kB, without <code>--weight</code> too. It is a warning, never an error, so a heavy page doesn't stop a
+build. For scale: the HTTP Archive's median page on a phone weighed over 2 MB in 2024, while the median page of the
+vados blog, photo pages included, weighs about 150 kB.</p>
+<p>To make a page lighter: fewer or smaller images on it (each image in <code>images.json</code> is published in several sizes, so
+the source size matters less than how many images a page shows), a picture or link in place of an embedded video, and
+no extra <code>jsFiles</code> or <code>cssFiles</code> a page doesn't need.</p>
+
+    </div>
+    
+    
+</div>
+                
+                
+                
+            </div>
+            <div class="column is-flex is-flex-direction-column" id="side-column">
+                
+                
+                <a class="notification is-info theme-light is-block" href="/guides/search-and-contact" target="_self" id="sub-s-0">
+    
+    <h2 class="title">Site search and contact form</h2>
+    
+    
+    
+    
+    
+</a>
+                
+                <a class="notification is-info theme-light is-block" href="/guides/look-and-feel" target="_self" id="sub-s-1">
+    
+    <h2 class="title">Look and feel</h2>
+    
+    
+    
+    
+    
+</a>
+                
+                <a class="notification is-info theme-light is-block" href="/guides/accessibility" target="_self" id="sub-s-2">
+    
+    <h2 class="title">Accessibility</h2>
+    
+    
+    
+    
+    
+</a>
+                
+            </div>
+        </div>
+    </div>
+</main>
+<footer class="footer" id="footer">
+    <p>This documentation is built with vados itself, from the <a href="https://github.com/gklijs/vados/tree/main/site"><code>site</code> directory</a> of its repository. vados is MIT licensed.</p>
+
+</footer>
+
+<script src="/js/vados.js"></script>

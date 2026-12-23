@@ -41,7 +41,7 @@ pub(super) fn check_mermaid_reference(
     config: Option<&MainConfig>,
     findings: &mut Vec<Finding>,
 ) {
-    use pulldown_cmark::{CodeBlockKind, Event, Parser, Tag, TagEnd};
+    use pulldown_cmark::{CodeBlockKind, Event, Tag, TagEnd};
     if classify_content_reference(reference) != ContentKind::MarkdownFile {
         return;
     }
@@ -51,7 +51,7 @@ pub(super) fn check_mermaid_reference(
     };
     let mut body: Option<String> = None;
     let mut index = 0;
-    for event in Parser::new(&text) {
+    for event in crate::content::extensions::parser(&text) {
         match event {
             Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info)))
                 if crate::mermaid::is_mermaid(&info) =>

@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../schemas/page.schema.json",
+  "title": "Developing vados",
+  "content": "content.md",
+  "summary": "Tests, dependency updates, releases and example sites.",
+  "order": 5
+}
