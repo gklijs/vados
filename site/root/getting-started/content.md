@@ -67,9 +67,10 @@ A vados project is two plain-text trees plus generated output:
   centre-cropped to the closest standard aspect ratio and published as a set of responsively sized variants, each
   width as AVIF and as WebP. Pages show them in a `<picture>` that offers the AVIF ones first, about 20% smaller for
   a similar look, and falls back to WebP for browsers without AVIF. AVIF is slow to encode: vados uses the pure-Rust
-  rav1e encoder, which takes about 4 CPU seconds for an average photo's widths where WebP needs a few tenths. vados
-  spreads that over every core (see `--jobs`), but a first build of a site with many photos takes noticeably longer:
-  the 12 photos in vados's own test site take 8 seconds on 22 threads, under 1 second without AVIF. Later builds
+  rav1e encoder, which takes about 4 CPU seconds for a small photo's widths and about 20 for a large one, where WebP
+  needs a few tenths. vados spreads that over every core (see `--jobs`), but a first build of a site with many photos
+  still takes much longer. The 12 photos in vados's own test site take 8 seconds on 22 threads. A blog with 26 large
+  photos takes 41 seconds, against 3 without AVIF. Later builds
   reuse the cached variants, as described next, so on a host that builds from a clean checkout every time, such as
   the Netlify build `init` writes, every deploy pays this again. AVIF also adds about 2 MB to the `vados` binary.
   A page's hero image is fetched first (`fetchpriority="high"`), and the first row of its tile images eagerly; the
