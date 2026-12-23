@@ -247,10 +247,12 @@ example must validate. To look at them locally:</p>
 <pre><code>cargo build
 target/debug/vados generate --source site/root --img-source site/imgroot --destination site/public --check-links
 </code></pre>
-<p>The docs workflow does the same for every push and pull request, and on <code>main</code> deploys <code>site/public</code> as the
-<code>vados-docs</code> Worker with static assets (<code>site/wrangler.jsonc</code>), on the custom domain <code>vados.gklijs.tech</code>. It needs two
-repository secrets: <code>CLOUDFLARE_API_TOKEN</code>, made from Cloudflare's "Edit Cloudflare Workers" token template with
-the account and the <code>gklijs.tech</code> zone as its resources, and <code>CLOUDFLARE_ACCOUNT_ID</code>.</p>
+<p>The docs workflow does the same for every push and pull request, and on <code>main</code> deploys <code>site/public</code> to the
+<code>vados-docs</code> Cloudflare Pages project (<code>site/wrangler.jsonc</code>), served on the custom domain <code>vados.gklijs.tech</code>. The
+domain's DNS stays where it is: a <code>CNAME vados → vados-docs.pages.dev</code> record is all it needs. The deploy needs two
+repository secrets, <code>CLOUDFLARE_API_TOKEN</code> (a custom token with the account permission Cloudflare Pages: Edit) and
+<code>CLOUDFLARE_ACCOUNT_ID</code>, and the project has to exist; create it once with
+<code>npx wrangler pages project create vados-docs --production-branch main</code>.</p>
 <h2 id="examples">Examples</h2>
 <p>These sites use vados:</p>
 <ul>

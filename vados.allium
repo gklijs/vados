@@ -757,7 +757,7 @@ entity SiteConfig {
 
     -- Fenced Mermaid diagrams render in the visitor's browser. The optional
     -- script is an absolute HTTP(S) module URL or an existing root-relative
-    -- file in static_dir; absent means the pinned jsDelivr release, 12.4.1.
+    -- file in static_dir; absent means the pinned jsDelivr release, 13.0.0.
     mermaid: Boolean?
     mermaid_script: String?
     renders_mermaid: mermaid ?? true

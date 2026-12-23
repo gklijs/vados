@@ -1,10 +1,12 @@
 [package]
 name = "vados"
-version = "0.7.0"
+version = "0.8.0-rc.1"
 authors = ["Gerard Klijs <g.klijs@gmail.com>"]
 include = ["src/**/*", "templates/**/*", "assets/**/*", "Cargo.toml", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT"]
 description = "A static site generator for Markdown blogs, personal sites and event calendars, styled with Bulma"
 repository = "https://github.com/gklijs/vados"
+homepage = "https://vados.gklijs.tech"
+documentation = "https://vados.gklijs.tech"
 readme = "README.md"
 keywords = ["static-site", "markdown", "blog", "bulma", "events"]
 categories = ["filesystem", "web-programming"]
@@ -37,7 +39,7 @@ ravif = { version = "0.13", default-features = false }
 
 [dev-dependencies]
 # Validates configuration files against the committed JSON Schemas in tests.
-jsonschema = { version = "0.66.1", default-features = false }
+jsonschema = { version = "0.67.0", default-features = false }
 proptest = "1"
 roxmltree = "0.21.1"
 # Generates the JSON Schemas in `schemas/` from the configuration structs, in a

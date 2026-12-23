@@ -652,7 +652,7 @@ fn mermaid_is_loaded_only_where_displayed_and_feeds_keep_source() {
     );
     // The production HTML minifier must preserve line-based diagram syntax.
     assert!(post.contains("flowchart LR\n    accTitle: Publishing\n    accDescr: Markdown becomes a site\n    Markdown --&gt; vados --&gt; Site\n"), "{post}");
-    assert!(post.contains("data-mermaid-script=\"https://cdn.jsdelivr.net/npm/mermaid@12.4.1/"));
+    assert!(post.contains("data-mermaid-script=\"https://cdn.jsdelivr.net/npm/mermaid@13.0.0/"));
     assert!(post.contains("src=\"/js/vados-mermaid.js\""));
     // The minifier must keep the import map's type, or it would run as script.
     let start = post.find("<script type='importmap'>").expect("import map") + 25;
@@ -660,7 +660,7 @@ fn mermaid_is_loaded_only_where_displayed_and_feeds_keep_source() {
         serde_json::from_str(&post[start..start + post[start..].find("</script>").unwrap()])
             .unwrap();
     assert!(map["integrity"]
-        ["https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs"]
+        ["https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs"]
         .as_str()
         .unwrap()
         .starts_with("sha384-"));

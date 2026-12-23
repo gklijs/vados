@@ -49,10 +49,12 @@ cargo build
 target/debug/vados generate --source site/root --img-source site/imgroot --destination site/public --check-links
 ```
 
-The docs workflow does the same for every push and pull request, and on `main` deploys `site/public` as the
-`vados-docs` Worker with static assets (`site/wrangler.jsonc`), on the custom domain `vados.gklijs.tech`. It needs two
-repository secrets: `CLOUDFLARE_API_TOKEN`, made from Cloudflare's "Edit Cloudflare Workers" token template with
-the account and the `gklijs.tech` zone as its resources, and `CLOUDFLARE_ACCOUNT_ID`.
+The docs workflow does the same for every push and pull request, and on `main` deploys `site/public` to the
+`vados-docs` Cloudflare Pages project (`site/wrangler.jsonc`), served on the custom domain `vados.gklijs.tech`. The
+domain's DNS stays where it is: a `CNAME vados → vados-docs.pages.dev` record is all it needs. The deploy needs two
+repository secrets, `CLOUDFLARE_API_TOKEN` (a custom token with the account permission Cloudflare Pages: Edit) and
+`CLOUDFLARE_ACCOUNT_ID`, and the project has to exist; create it once with
+`npx wrangler pages project create vados-docs --production-branch main`.
 
 ## Examples
 

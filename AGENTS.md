@@ -1,6 +1,5 @@
 # Project working agreements
 
-- Follow the issue order in `PLAN.md` and keep its progress current.
 - Leave all Git commits and pushes to the user. Do not commit or push changes,
   or request permission to do so.
 
