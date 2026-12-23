@@ -12,8 +12,9 @@
   the default Mermaid carry an import map, whose hash goes in `script-src` together with the speculation rules' hash
   (Chromium no longer accepts `'inline-speculation-rules'` alone once there is a hash). See
   [Hosting](https://vados.gklijs.tech/guides/publishing#hosting).
-- The first build is slower: every image gets AVIF variants (about 4 CPU seconds per photo) and the image cache
-  regenerates once. A host that doesn't keep the image cache between builds pays that on every build.
+- The first build is much slower: every image gets AVIF variants, from about 4 CPU seconds for a small photo to about
+  20 for a large one, and the image cache regenerates once. A blog with 26 photos went from 3 to 41 seconds on 22
+  threads. A host that doesn't keep the image cache between builds, such as Netlify, pays that on every build.
 - The default Mermaid is now 13.0.0, a rewrite, so diagrams can look a little different; check pages with diagrams.
 - Pages in a language vados knows no territory for leave `og:locale` out; `check` warns and suggests adding a region to
   `language`.
@@ -88,9 +89,9 @@
 - Images come as AVIF too (#107): every WebP variant gets an AVIF one of the same width, and pages show images in a
   `<picture>` that offers the AVIF files first, with the WebP `<img>` (unchanged `srcset`, `sizes`, `width`/`height`,
   `loading` and `fetchpriority`) for browsers without AVIF. On vados's test photos the AVIF files are about 20%
-  smaller at a similar look. Encoding them makes a first build noticeably slower (about 4 CPU seconds per photo, spread
-  over all cores) and the binary about 2 MB bigger; the image cache's settings changed, so existing caches regenerate
-  once. Link-preview crops stay JPEG.
+  smaller at a similar look. Encoding them makes a first build much slower (about 4 to 20 CPU seconds per photo,
+  depending on its size, spread over all cores) and the binary about 2 MB bigger; the image cache's settings changed,
+  so existing caches regenerate once. Link-preview crops stay JPEG.
 - `vados init` no longer writes `package.json` or `sass/main.scss`: the primary colour goes into `main.json`'s
   `colors`, and the Netlify build has no npm step. It asks again for a primary colour that isn't hex. The
   documentation explains how to move a site an earlier `init` made.

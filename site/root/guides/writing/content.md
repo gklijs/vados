@@ -180,6 +180,15 @@ flowchart LR
 ```
 ````
 
+On this page, that block becomes:
+
+```mermaid
+flowchart LR
+    accTitle: Publishing a site
+    accDescr: Markdown passes through vados to become a website.
+    Markdown --> vados --> Site
+```
+
 Give each diagram an `accTitle` or `accDescr` (preferably both) so Mermaid can
 label its SVG for assistive technology. See [Mermaid's accessibility syntax](https://mermaid.js.org/config/accessibility.html).
 `vados check` warns about missing alternatives and empty diagrams. It doesn't
@@ -202,8 +211,8 @@ code blocks, and Markdown alternates keep the diagram source.
 By default, diagram pages import Mermaid **13.0.0** from jsDelivr. Visitors to those
 pages make requests to that CDN, which receives their IP address. Those pages also
 carry an import map with the [Subresource Integrity](https://developer.mozilla.org/docs/Web/Security/Subresource_Integrity)
-hash of the module and each of its chunks, taken from the npm release, so a browser
-refuses any file the CDN serves differently and the diagram stays as source. Browsers
+hash of the module and each of its chunks, taken from the npm release. A browser
+then refuses any file the CDN serves differently, and the diagram stays as source. Browsers
 without import map integrity (before Chrome 127, Safari 18 and Firefox 138) load it
 unchecked. A `mermaidScript` of your own gets no hashes. To self-host,
 copy the Mermaid npm package's complete `dist` directory (including its chunks)
