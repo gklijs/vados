@@ -163,6 +163,20 @@ pub(crate) struct MainConfig {
     // See `vados.allium`'s `SiteConfig.comfortable_typography`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) comfortable_typography: Option<bool>,
+    /// Whether pages tell the browser to fetch a same-site page in the
+    /// background once the reader hovers over a link to it (Speculation
+    /// Rules). On when absent.
+    //
+    // See `vados.allium`'s `SiteConfig.speculation_rules`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) speculation_rules: Option<bool>,
+    /// Whether moving between pages of the site cross-fades instead of
+    /// flashing (cross-document view transitions), unless the reader asks
+    /// for reduced motion. On when absent.
+    //
+    // See `vados.allium`'s `SiteConfig.view_transitions`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) view_transitions: Option<bool>,
     /// Which Bulma theme sits on the navbar, for a stylesheet that recolours
     /// `navbarColor` to the opposite brightness. Without it, the colour's
     /// default brightness decides.
@@ -774,6 +788,14 @@ impl MainConfig {
 
     pub(crate) fn has_comfortable_typography(&self) -> bool {
         self.comfortable_typography == Some(true)
+    }
+
+    pub(crate) fn has_speculation_rules(&self) -> bool {
+        self.speculation_rules != Some(false)
+    }
+
+    pub(crate) fn has_view_transitions(&self) -> bool {
+        self.view_transitions != Some(false)
     }
 
     pub(crate) fn get_page_weight_budget(&self) -> Option<u64> {

@@ -781,6 +781,11 @@ entity SiteConfig {
     reading_time: Boolean?
     comfortable_typography: Boolean?
 
+    -- Faster navigation, both on unless the maintainer turns them off.
+    -- See NavigationIsSpeculated and PagesTransition.
+    speculation_rules: Boolean?
+    view_transitions: Boolean?
+
     -- The most a published page may weigh on a first visit, in bytes. No
     -- budget when absent. See PageWeightBudget.
     page_weight_budget: Integer?
@@ -4619,6 +4624,22 @@ surface PublishedPage {
         -- more space between paragraphs and list items. It is in the inline
         -- style, so it holds with the site's own stylesheet too, and in
         -- relative units, so it follows the reader's font size.
+
+    @guarantee NavigationIsSpeculated
+        -- Unless the site sets speculation_rules to false, every page
+        -- carries the same Speculation Rules: a browser that supports them
+        -- fetches a page of the site (only its HTML, not prerendered) once
+        -- the reader hovers over or presses a link to it. Never links to
+        -- other sites, to a path ending in a file extension, to the contact
+        -- form's endpoint, or links marked download, nofollow or
+        -- no-prefetch, unless another link on the page leads to the same
+        -- address. No script is involved, and other browsers ignore them.
+
+    @guarantee PagesTransition
+        -- Unless the site sets view_transitions to false, moving between
+        -- pages of the site is a cross-document view transition, from
+        -- vados's inline style, except for readers who prefer reduced
+        -- motion.
 
     @guarantee ReadabilityIsChecked
         -- check warns about every sentence longer than

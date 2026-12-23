@@ -134,6 +134,29 @@ function contactSite() {
   });
 }
 
+function navigationSpeedSite(extra = {}) {
+  const links = [
+    '<a href="/blog" id="to-blog">Blog</a>',
+    '<a href="/notes.txt" id="to-file">Notes</a>',
+    '<a href="/more/download" id="to-download" download>Download</a>',
+    '<a href="/more/opted-out" id="to-opted-out" class="no-prefetch">Opted out</a>',
+    '<a href="/more/nofollow" id="to-nofollow" rel="nofollow">Nofollow</a>',
+  ];
+  return generate(`navigation-speed${Object.keys(extra).length ? "-off" : ""}`, {
+    "main.json": mainJson(extra),
+    "menu.json": { mainMenu: [], socials: [] },
+    "page.json": { title: "Home", content: `<p>${links.join(" ")}</p>` },
+    "blog/page.json": { title: "Blog", content: '<p><a href="/" id="to-home">Home</a></p>' },
+    // A level down, so the home page's side column doesn't link to them too:
+    // a browser prefetches an address that any qualifying link leads to.
+    "more/page.json": { title: "More", content: "<p>x</p>" },
+    "more/download/page.json": { title: "Download", content: "<p>x</p>" },
+    "more/opted-out/page.json": { title: "Opted out", content: "<p>x</p>" },
+    "more/nofollow/page.json": { title: "Nofollow", content: "<p>x</p>" },
+    "static/notes.txt": "notes",
+  });
+}
+
 // New provider defaults are brand colours; the documented monochrome override
 // is how authors keep those icons readable on every standard navbar colour.
 const socialAddresses = [
@@ -160,11 +183,15 @@ function colourSite(color) {
 
 function serve(root, { failFirstIndex = false } = {}) {
   const requests = [];
+  const prefetches = [];
   let failIndex = failFirstIndex;
   const types = { ".avif": "image/avif", ".webp": "image/webp", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".json": "application/json" };
   const server = http.createServer((request, response) => {
     const address = new URL(request.url, "http://x").pathname;
     requests.push(address);
+    if ((request.headers["sec-purpose"] ?? "").includes("prefetch")) {
+      prefetches.push(address);
+    }
     if (address === "/search-index.json" && failIndex) {
       failIndex = false;
       response.writeHead(500);
@@ -178,11 +205,11 @@ function serve(root, { failFirstIndex = false } = {}) {
     }
     response.writeHead(200, {
       "content-type": types[path.extname(file)] ?? "text/plain",
-      "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'",
+      "content-security-policy": "default-src 'none'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'",
     });
     response.end(fs.readFileSync(file));
   });
-  return new Promise((resolve) => server.listen(0, () => resolve({ url: `http://localhost:${server.address().port}`, requests, close: () => server.close() })));
+  return new Promise((resolve) => server.listen(0, () => resolve({ url: `http://localhost:${server.address().port}`, requests, prefetches, close: () => server.close() })));
 }
 
 // --- Navigation ---
@@ -687,6 +714,84 @@ async function checkSameAsDartSass() {
   }
 }
 
+// --- Faster navigation ---
+
+// Records whether each page arrived through a view transition.
+const recordTransitions = () =>
+  addEventListener("pagereveal", (e) => {
+    if (location.protocol === "http:") {
+      sessionStorage.setItem("transition", String(Boolean(e.viewTransition)));
+    }
+  });
+
+async function checkNavigationSpeed(browser, root, offRoot) {
+  const server = await serve(root);
+  const base = server.url;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.addInitScript(recordTransitions);
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && !m.location().url.endsWith("/favicon.ico") && errors.push(m.text()));
+  await page.goto(base + "/");
+  const rules = await page.evaluate(() => {
+    const scripts = document.querySelectorAll('script[type="speculationrules"]');
+    try {
+      return scripts.length === 1 ? JSON.parse(scripts[0].textContent) : null;
+    } catch {
+      return null;
+    }
+  });
+  check("pages carry one set of valid speculation rules", rules !== null && Array.isArray(rules.prefetch));
+  check("the rules prefetch rather than prerender", rules !== null && rules.prerender === undefined);
+  const prefetched = async (selector, address) => {
+    await page.hover(selector);
+    await page.waitForTimeout(800);
+    await page.mouse.move(0, 0);
+    return server.prefetches.includes(address);
+  };
+  for (const [selector, what] of [
+    ["#to-file", "a file"],
+    ["#to-download", "a download"],
+    ["#to-opted-out", "an opted-out link"],
+    ["#to-nofollow", "a nofollow link"],
+  ]) {
+    const address = { "#to-file": "/notes.txt", "#to-download": "/more/download", "#to-opted-out": "/more/opted-out", "#to-nofollow": "/more/nofollow" }[selector];
+    check(`hovering ${what} fetches nothing ahead`, !(await prefetched(selector, address)), server.prefetches.join(", "));
+  }
+  check("hovering a page link fetches it ahead", await prefetched("#to-blog", "/blog"), server.prefetches.join(", "));
+  await page.click("#to-blog");
+  await page.waitForURL(base + "/blog");
+  check("moving to another page is a view transition", (await page.evaluate(() => sessionStorage.getItem("transition"))) === "true");
+  check("no errors under a policy allowing the rules", errors.length === 0, errors.join(" | "));
+  await context.close();
+
+  const calm = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  await calm.addInitScript(recordTransitions);
+  const still = await calm.newPage();
+  await still.goto(base + "/");
+  await still.click("#to-blog");
+  await still.waitForURL(base + "/blog");
+  check("reduced motion: no view transition", (await still.evaluate(() => sessionStorage.getItem("transition"))) === "false");
+  await calm.close();
+  server.close();
+
+  const offServer = await serve(offRoot);
+  const off = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await off.addInitScript(recordTransitions);
+  const plain = await off.newPage();
+  await plain.goto(offServer.url + "/");
+  check("turned off: no speculation rules", (await plain.locator('script[type="speculationrules"]').count()) === 0);
+  await plain.hover("#to-blog");
+  await plain.waitForTimeout(800);
+  check("turned off: nothing is fetched ahead", offServer.prefetches.length === 0, offServer.prefetches.join(", "));
+  await plain.click("#to-blog");
+  await plain.waitForURL(offServer.url + "/blog");
+  check("turned off: no view transition", (await plain.evaluate(() => sessionStorage.getItem("transition"))) === "false");
+  await off.close();
+  offServer.close();
+}
+
 // --- Run ---
 
 const browser = await chromium.launch(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {});
@@ -703,6 +808,7 @@ try {
   await checkSideMenuEscape(browser, sectionMenuSite());
   await checkContactForm(browser, contactSite());
   await checkPicture(browser, imageSite());
+  await checkNavigationSpeed(browser, navigationSpeedSite(), navigationSpeedSite({ speculationRules: false, viewTransitions: false }));
   await checkSameAsDartSass();
 } finally {
   await browser.close();

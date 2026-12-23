@@ -1347,6 +1347,48 @@ fn comfortable_typography_is_only_there_when_asked() {
     assert!(style.contains("line-height:1.6"), "{style}");
 }
 
+/// The JSON of a published page's speculation rules, if it has them.
+fn speculation_rules(html: &str) -> Option<serde_json::Value> {
+    let start = html.find("<script type='speculationrules'>")? + 32;
+    let end = start + html[start..].find("</script>")?;
+    Some(serde_json::from_str(&html[start..end]).expect("speculation rules are JSON"))
+}
+
+#[test]
+fn pages_speculate_and_transition_unless_turned_off() {
+    let site = Site::new(r#","contact":{"backend":"cloudflare","endpoint":"/send"}"#);
+    site.generate();
+    for page in ["index.html", "contact.html"] {
+        let html = site.published(page);
+        let rules = speculation_rules(&html).unwrap_or_else(|| panic!("{page}: {html}"));
+        let rule = &rules["prefetch"][0];
+        assert_eq!(rule["eagerness"], "moderate", "{rules}");
+        assert_eq!(
+            rule["where"]["and"][1]["not"]["href_matches"],
+            serde_json::json!(["/*.:ext", "/send"]),
+            "{rules}"
+        );
+        assert!(
+            html.contains(
+                "@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto;}}"
+            ),
+            "{page}"
+        );
+    }
+
+    let site = Site::new(r#","speculationRules":false"#);
+    site.generate();
+    let home = site.published("index.html");
+    assert_eq!(speculation_rules(&home), None);
+    assert!(home.contains("@view-transition"));
+
+    let site = Site::new(r#","viewTransitions":false"#);
+    site.generate();
+    let home = site.published("index.html");
+    assert!(speculation_rules(&home).is_some());
+    assert!(!home.contains("@view-transition"));
+}
+
 #[test]
 fn very_long_sentences_and_paragraphs_are_warned_about() {
     let site = Site::new("");

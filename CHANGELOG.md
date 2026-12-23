@@ -30,6 +30,13 @@
   Web Design model (version 4). Text files count gzip-compressed and images as a phone picks them from `srcset`.
   `"pageWeightBudget"` in `main.json`, in bytes, makes `check --output` and `generate --check-links` warn about every
   page that weighs more. The README's new Page weight section explains how to read the report.
+- Faster navigation (#111), without a script. Pages carry Speculation Rules, so browsers that support them fetch a
+  page of the site in the background once the reader hovers over a link to it, and moving between pages cross-fades
+  (a cross-document view transition) unless the reader asks for reduced motion. Links to other sites, to files
+  (feeds, calendar files, downloads) and to the contact form's endpoint, and links marked `download`, `nofollow` or
+  `no-prefetch`, aren't fetched ahead. Both are on by default; `"speculationRules": false` and
+  `"viewTransitions": false` in `main.json` turn them off. A strict Content-Security-Policy needs
+  `'inline-speculation-rules'` in `script-src` for the rules.
 
 ### Added
 

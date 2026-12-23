@@ -15,11 +15,44 @@ Chosen by the maintainer from a top-10 list, in this order. Not doing: a
    levels, file-name alt text, brand colour contrast on the navbar) (#108):
    PR #115, merged; see below.
 6. [x] Readability help (cognitive accessibility) (#109): merged; see below.
-7. [ ] Page weight and sustainability report (#110), on branch
-   `page-weight-110`; see below.
-8. [ ] Speculation rules and cross-document view transitions (#111).
+7. [x] Page weight and sustainability report (#110): PR #117, merged; see
+   below.
+8. [ ] Speculation rules and cross-document view transitions (#111), on
+   branch `speculation-rules-111`; see below.
 
 Issues #105-#111 opened on 2026-12-21, one per item.
+
+### Faster navigation (#111)
+
+- [x] `src/speculation.rs`: an inline `<script type='speculationrules'>`
+  (single-quoted type, for the minifier) on every page unless
+  `"speculationRules": false`: document rules, `prefetch` with `moderate`
+  eagerness (hover about 200 ms or pointerdown), for `href_matches: "/*"`.
+  Prefetch rather than prerender: prerendering would run Mermaid, Luma and
+  embeds on a hover, and a wasted hover would cost a page's full weight.
+  Excluded: paths ending in a file extension (`/*.:ext`: feeds, `.ics`,
+  `.md`, images, downloads; pages have none), the contact form's action
+  when it's a site path (pattern-escaped), and links matching `[download]`,
+  `[rel~=nofollow]` or `.no-prefetch`. Same JSON on every page, so one hash.
+- [x] Found in Chromium 159: candidates are per URL, so an excluded link
+  is still prefetched when another link on the page (such as a side
+  notification) leads to the same address. Documented, not worked around.
+- [x] `templates/view_transitions.css` in the inline style unless
+  `"viewTransitions": false`: `@view-transition{navigation:auto}` inside
+  `@media (prefers-reduced-motion:no-preference)`.
+- [x] Two separate settings, so a strict-CSP site can keep the transitions
+  without the inline rules. CSP: `'inline-speculation-rules'` in
+  `script-src` (the browser-test server now sends it).
+- [x] README (config rows, Faster navigation section, Hosting CSP note),
+  changelog, schema, `vados.allium` (`NavigationIsSpeculated`,
+  `PagesTransition`; no allium findings).
+- [x] Locally: fmt, Clippy `-D warnings` (both feature sets), full Rust
+  suite, browser tests (1001 of 1001 with `/snap/bin/chromium`): valid rules,
+  hover prefetches a page but not a file, download, nofollow or
+  `.no-prefetch` link, a view transition on navigation, none under reduced
+  motion, nothing with both settings off.
+- [ ] Not run locally: the 1.88.0 check; CI.
+- [ ] Maintainer commit, push, PR; CI.
 
 ### Page weight report (#110)
 
@@ -47,8 +80,7 @@ Issues #105-#111 opened on 2026-12-21, one per item.
 - [x] Tried on vados_blog: median 153.8 kB, heaviest `/photos/2026` 648.4 kB;
   the YouTube embed shows as third party, the Sass-built `main.min.css` as
   not in the published site.
-- [ ] Not run locally: browser tests and the 1.88.0 check; CI.
-- [ ] Maintainer commit, push, PR; CI.
+- [x] Browser tests, the 1.88.0 check and CI: PR #117, merged.
 
 ### Readability help (#109)
 

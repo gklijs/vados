@@ -334,11 +334,13 @@ and block authoring rewrites that would lose them.
 | `spareTile.links[].title` | string | Required | The link's text. [Details](#the-navbar). |
 | `spareTile.links[].url` | string | Required | A page's path, such as `/topics`, or a full URL. [Details](#the-navbar). |
 | `spareTile.title` | string | Absent | The block's heading. [Details](#the-navbar). |
+| `speculationRules` | boolean | `true` | Whether pages tell the browser to fetch a page of the site in the background once the reader hovers over a link to it, so it opens sooner. On when absent. [Details](#faster-navigation). |
 | `staticDir` | string | Absent | A directory, relative to the source root, whose files are published as they are at the site root: `robots.txt`, `_headers`, downloads. [Details](#static-files-and-unlisted-pages). |
 | `stretchSideNotification` | boolean | `false` | Whether the last side notification grows to end where the page's content does. Off when absent. [Details](#project-layout). |
 | `tags` | object | Absent | Where the pages for pages' `tags` are published. [Details](#tags-and-topics). |
 | `tags.path` | string | `/topics` | The path of the page listing every topic, such as `/onderwerpen`; each topic's page goes below it. `/topics` when absent. [Details](#tags-and-topics). |
 | `titleSeparator` | string | ` · ` | What goes between a page's title and the site title in `<title>`; ` · ` when absent. [Details](#search-engines-and-browser-tabs). |
+| `viewTransitions` | boolean | `true` | Whether moving between pages of the site cross-fades instead of flashing, unless the reader asks for reduced motion. On when absent. [Details](#faster-navigation). |
 
 ### `menu.json`
 
@@ -1103,6 +1105,31 @@ To make a page lighter: fewer or smaller images on it (each image in `images.jso
 the source size matters less than how many images a page shows), a picture or link in place of an embedded video, and
 no extra `jsFiles` or `cssFiles` a page doesn't need.
 
+## Faster navigation
+
+Moving to another page of a vados site is an ordinary page load, made quicker and smoother by two browser features
+that need no script. Browsers without them load pages as before.
+
+- **Speculation Rules.** Every page carries a `<script type="speculationrules">` that has the browser fetch a page of
+  the site in the background once the reader holds the pointer over a link to it for a moment, or starts pressing
+  it, so the page is usually there by the time the click lands. Chrome and Edge support them. Only the page itself is
+  fetched (a prefetch): its images and scripts load as usual once it opens, and none of its scripts run before then,
+  so a hover never loads Mermaid, a Luma checkout or an embedded video. A hover that doesn't end in a click costs that
+  page's HTML, typically about 10 kB.
+- **View transitions.** Moving between pages of the site cross-fades instead of flashing white, through
+  `@view-transition { navigation: auto; }` in vados's inline style. Readers who ask their system for reduced motion
+  get the ordinary page change. Chrome, Edge and Safari support it.
+
+Links that are never fetched ahead: those to other sites, to a path ending in a file extension (feeds, calendar
+files, Markdown versions, images and other downloads; vados's pages have none), to the contact form's endpoint, and
+links marked `download`, `rel="nofollow"` or `class="no-prefetch"`. The browser fetches an address when any link to
+it qualifies, so marking one link doesn't stop the fetch when another link on the page leads to the same address.
+
+`"speculationRules": false` and `"viewTransitions": false` in `main.json` turn them off, each on its own. A strict
+Content-Security-Policy needs `'inline-speculation-rules'` in `script-src` for the rules, or a hash of them: they're
+the same on every page of a site. Without either, the browser ignores them and reports the policy violation, and
+pages work as without them.
+
 ## Hosting
 
 `generate` writes plain files, so any static host can serve them. These are the two vados sites run on.
@@ -1153,6 +1180,7 @@ Some things to know, the first two of which `check` warns about, in the static d
 - **Rules combine rather than override** on Cloudflare Pages, so a general `Cache-Control` plus a specific one sends both.
 - **A strict Content-Security-Policy needs hashes** of the inline `<style>` and any JSON-LD on each page. vados doesn't
   generate these: compute them from the built pages, in a step after `generate`, and rerun it whenever vados changes.
+  The speculation rules need `'inline-speculation-rules'` in `script-src` instead; see [Faster navigation](#faster-navigation).
 - **Calendar files need that `Content-Type`** for calendar apps to subscribe, which is what the example above is for.
 
 ## Code blocks

@@ -28,6 +28,7 @@ mod reading_time;
 mod schemas;
 pub mod search;
 mod sitemap;
+mod speculation;
 mod structure;
 mod structured_data;
 mod stylesheet;

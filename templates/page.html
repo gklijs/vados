@@ -42,6 +42,10 @@
     {# Single-quoted: the HTML minifier strips any double-quoted script type, which would leave this to run as JavaScript. #}
     <script type='application/ld+json'>{{ j|safe }}</script>
     {% endif %}
+    {% if let Some(r) = speculation_rules %}
+    {# Single-quoted for the minifier, as above. #}
+    <script type='speculationrules'>{{ r|safe }}</script>
+    {% endif %}
     {% if let Some(href) = favicon_href %}
     <link rel="icon" href="{{ href }}"{% if let Some(t) = favicon_type %} type="{{ t }}"{% endif %}>
     {% endif %}
@@ -49,7 +53,7 @@
     <link rel="alternate" type="application/atom+xml" title="{{ f.title }}" href="{{ f.href }}">
     {% endfor %}
     {# Before the stylesheets: a site's own rule of the same weight wins. #}
-    <style>{% include "inline_style.css" %}{% if comfortable_typography %}{% include "comfortable_typography.css" %}{% endif %}</style>
+    <style>{% include "inline_style.css" %}{% if comfortable_typography %}{% include "comfortable_typography.css" %}{% endif %}{% if view_transitions %}{% include "view_transitions.css" %}{% endif %}</style>
     {% for css_link in css_links %}
     <link href="{{ css_link }}" rel="stylesheet">
     {% endfor %}

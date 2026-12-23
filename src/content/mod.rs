@@ -62,6 +62,10 @@ pub(crate) struct GenericContent {
     stretch_side_notification: bool,
     /// Whether pages carry vados's comfortable typography for their content.
     comfortable_typography: bool,
+    /// The inline Speculation Rules every page carries, if any.
+    speculation_rules: Option<String>,
+    /// Whether pages cross-fade into each other.
+    view_transitions: bool,
     css_links: Vec<String>,
     js_links: Vec<String>,
     footer: String,
@@ -188,6 +192,13 @@ impl GenericContent {
             data_theme: main_config.color_scheme.map(ColorScheme::to_data_theme),
             stretch_side_notification: main_config.stretch_side_notification.unwrap_or(false),
             comfortable_typography: main_config.has_comfortable_typography(),
+            speculation_rules: main_config.has_speculation_rules().then(|| {
+                let contact_action = main_config
+                    .get_contact()
+                    .and_then(crate::contact::publishable_action);
+                crate::speculation::speculation_rules(contact_action.as_deref())
+            }),
+            view_transitions: main_config.has_view_transitions(),
             css_links,
             js_links,
             footer,

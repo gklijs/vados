@@ -288,6 +288,8 @@ pub(super) fn get_page(
         data_theme: generic_content.data_theme,
         stretch_side_notification: generic_content.stretch_side_notification,
         comfortable_typography: generic_content.comfortable_typography,
+        speculation_rules: generic_content.speculation_rules.as_deref(),
+        view_transitions: generic_content.view_transitions,
         navigation: page_helper.navigation,
         breadcrumbs: page_helper.breadcrumbs,
         side_menu: page_helper.side_menu,

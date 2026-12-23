@@ -31,6 +31,11 @@ pub(crate) struct PageTemplate<'a> {
     pub(crate) stretch_side_notification: bool,
     /// Adds `comfortable_typography.css` to the inline style.
     pub(crate) comfortable_typography: bool,
+    /// The inline Speculation Rules, already escaped for a `<script>`
+    /// element; see `speculation::speculation_rules`.
+    pub(crate) speculation_rules: Option<&'a str>,
+    /// Adds `view_transitions.css` to the inline style.
+    pub(crate) view_transitions: bool,
     pub(crate) navigation: &'a str,
     pub(crate) breadcrumbs: Option<String>,
     pub(crate) side_menu: Option<&'a String>,

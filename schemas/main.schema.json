@@ -648,6 +648,13 @@
       ],
       "description": "A block of links for the cells the shorter column of tiles leaves empty, such as an archive or a way to subscribe."
     },
+    "speculationRules": {
+      "description": "Whether pages tell the browser to fetch a same-site page in the background once the reader hovers over a link to it (Speculation Rules). On when absent.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "staticDir": {
       "description": "A directory, relative to the source root, whose files are published as they are at the site root: `robots.txt`, `_headers`, downloads.",
       "type": [
@@ -677,6 +684,13 @@
       "description": "What goes between a page's title and the site title in `<title>`; ` · ` when absent.",
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "viewTransitions": {
+      "description": "Whether moving between pages of the site cross-fades instead of flashing (cross-document view transitions), unless the reader asks for reduced motion. On when absent.",
+      "type": [
+        "boolean",
         "null"
       ]
     }
