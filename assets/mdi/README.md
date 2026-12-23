@@ -11,8 +11,8 @@ attribute of `svg/<name>.svg`'s `<path>`, then every alias not already an icon n
 
 `bluesky`, `threads`, `tiktok`, `discord`, `codeberg`, `medium`, `telegram` and
 `signal-messenger` are SVG paths copied without modification from
-[Simple Icons 16.0.0](https://github.com/simple-icons/simple-icons/tree/16.0.0/icons)
-(commit `b4ff542f289101683c2f20e446b0c191c7016e5d`), under CC0-1.0; see
+[Simple Icons 16.41.0](https://github.com/simple-icons/simple-icons/tree/16.41.0/icons)
+(commit `985fc8957a7caa1924d98da6c68887b68f1afa85`), under CC0-1.0; see
 `LICENSE-SIMPLE-ICONS`. `signal-messenger` comes from `signal.svg`, to avoid
 replacing MDI's existing `signal` (signal strength). These paths also use a
 24×24 viewBox. Keep these appended entries when refreshing the MDI set.

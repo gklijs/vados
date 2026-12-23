@@ -11,7 +11,7 @@ jsDelivr and compares, which shows browsers will accept what it serves.
 Run it with the version in `src/mermaid.rs`'s DEFAULT_SCRIPT whenever that
 changes, and keep tests/browser/package.json's mermaid on the same version:
 
-    python3 -I scripts/mermaid-integrity.py 12.4.1 --check-cdn
+    python3 -I scripts/mermaid-integrity.py 13.0.0 --check-cdn
 """
 
 import argparse
@@ -27,11 +27,13 @@ import urllib.request
 from pathlib import Path
 
 ENTRY = "mermaid.esm.min.mjs"
-CHUNKS = "chunks/mermaid.esm.min/"
 CDN = "https://cdn.jsdelivr.net/npm/mermaid@{version}/dist/"
 OUTPUT = Path(__file__).resolve().parent.parent / "assets" / "mermaid" / "integrity.txt"
 # Relative module specifiers in static and dynamic imports of the minified build.
 IMPORT = re.compile(rb"""(?:\bfrom|\bimport)\s*\(?\s*["'](\.{1,2}/[^"']+)["']""")
+# Mermaid 13's lazy imports, `import(u("chunks/x.mjs"))`: the helper resolves
+# the path against dist/, the entry's folder, wherever the call is.
+BASE_IMPORT = re.compile(rb"""\bimport\(\s*[\w$]+\(\s*["']([^"'./][^"']*\.mjs)["']\s*\)""")
 
 
 def get(url):
@@ -59,25 +61,28 @@ def package_files(version):
             name = member.name.removeprefix("package/dist/")
             if not member.isfile() or name == member.name or not name.endswith(".mjs"):
                 continue
-            if name == ENTRY or (name.startswith(CHUNKS) and "/" not in name[len(CHUNKS):]):
-                files[name] = archive.extractfile(member).read()
+            files[name] = archive.extractfile(member).read()
     if ENTRY not in files:
         sys.exit(f"{ENTRY} is missing from the package")
     return files
 
 
-def check_imports(files):
-    """Every module the entry can reach must be one of the hashed files."""
+def reachable_modules(files):
+    """The entry and every module it can reach by import, all in the package.
+
+    Mermaid 12 kept the ESM build's chunks in their own folder; Mermaid 13
+    shares `chunks/` with its other builds, so the import graph decides."""
     seen, todo = set(), [ENTRY]
     while todo:
         name = todo.pop()
         if name in seen:
             continue
         seen.add(name)
-        for specifier in IMPORT.findall(files[name]):
-            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), specifier.decode()))
+        targets = [posixpath.join(posixpath.dirname(name), s.decode()) for s in IMPORT.findall(files[name])]
+        targets += [s.decode() for s in BASE_IMPORT.findall(files[name])]
+        for target in map(posixpath.normpath, targets):
             if target not in files:
-                sys.exit(f"{name} imports {target}, which isn't hashed")
+                sys.exit(f"{name} imports {target}, which isn't in the package")
             todo.append(target)
     return seen
 
@@ -88,12 +93,12 @@ def main():
     parser.add_argument("--check-cdn", action="store_true", help="compare with what jsDelivr serves")
     args = parser.parse_args()
     if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
-        sys.exit("give an exact version, such as 12.4.1")
+        sys.exit("give an exact version, such as 13.0.0")
     files = package_files(args.version)
-    reachable = check_imports(files)
+    reachable = reachable_modules(files)
     if args.check_cdn:
         base = CDN.format(version=args.version)
-        for name in sorted(files):
+        for name in sorted(reachable):
             if get(base + name) != files[name]:
                 sys.exit(f"jsDelivr serves a different {name}")
     lines = [
@@ -101,10 +106,10 @@ def main():
         f"# The files of Mermaid's ESM build, relative to {CDN}",
         f"version {args.version}",
     ]
-    lines += [f"{name} {sri(files[name])}" for name in sorted(files)]
+    lines += [f"{name} {sri(files[name])}" for name in sorted(reachable)]
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text("\n".join(lines) + "\n")
-    print(f"{len(files)} files ({len(reachable)} reachable by import) written to {OUTPUT}")
+    print(f"{len(reachable)} modules written to {OUTPUT}")
 
 
 if __name__ == "__main__":

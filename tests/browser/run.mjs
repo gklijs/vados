@@ -548,7 +548,7 @@ async function checkMermaid(browser) {
   await page.waitForFunction(() => document.querySelectorAll('.vados-mermaid-rendered > svg').length === 3);
   check("Mermaid renders page and notification diagrams", await page.locator('.vados-mermaid-rendered > svg').count() === 3);
   check("Mermaid gives SVGs their accessible title", await page.locator('svg title').first().textContent() === "Publishing");
-  check("invalid Mermaid stays as source without an error SVG", await page.locator('pre.mermaid:visible').count() === 3);
+  check("invalid Mermaid stays as source without an error SVG", await page.locator('.vados-mermaid > pre:visible').count() === 3);
   check("Mermaid does not overflow a phone viewport", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const fills = () => page.locator('.vados-mermaid-rendered > svg').evaluateAll((svgs) => svgs.map((svg) => getComputedStyle(svg.querySelector('.node rect')).fill));
   const light = await fills();
@@ -559,7 +559,7 @@ async function checkMermaid(browser) {
         const parts = value.match(/[\d.]+/g).map(Number);
         return value.startsWith('color(') ? parts.slice(0, 3).map((v) => v * 255) : parts.slice(0, 3);
       };
-      return [rgb(getComputedStyle(svg.querySelector('.nodeLabel')).color), rgb(getComputedStyle(svg.querySelector('.node rect')).fill)];
+      return [rgb(getComputedStyle(svg.querySelector('.node text')).fill), rgb(getComputedStyle(svg.querySelector('.node rect')).fill)];
     }));
     pairs.forEach(([ink, background], i) => check(`Mermaid flowchart ${i} in ${scheme} reaches 4.5:1`, contrast(ink, background) >= 4.5, contrast(ink, background).toFixed(2)));
   }
@@ -580,14 +580,14 @@ async function checkMermaid(browser) {
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const source = await noJs.newPage();
   await source.goto(server.url);
-  check("Mermaid source stays visible without JavaScript", await source.locator('pre.mermaid:visible').count() === 6);
+  check("Mermaid source stays visible without JavaScript", await source.locator('.vados-mermaid > pre:visible').count() === 6);
   await noJs.close();
 
   const failed = await browser.newContext();
   const fallback = await failed.newPage();
   await fallback.route('**/vendor/mermaid/**', (route) => route.abort());
   await fallback.goto(server.url);
-  check("a failed Mermaid download keeps source visible", await fallback.locator('pre.mermaid:visible').count() === 6);
+  check("a failed Mermaid download keeps source visible", await fallback.locator('.vados-mermaid > pre:visible').count() === 6);
   await failed.close();
   server.close();
 
@@ -625,7 +625,7 @@ async function checkMermaidIntegrity(browser) {
   const policy = STRICT_POLICY.replace("script-src 'self'", `script-src 'self' ${hash(map)} ${hash(rules)} https://cdn.jsdelivr.net`);
   const server = await serve(root, { policy });
   const dist = path.join(here, "node_modules/mermaid/dist");
-  const cdn = "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/";
+  const cdn = "https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/";
   async function load(tamper) {
     const context = await browser.newContext();
     const served = [];
@@ -654,7 +654,7 @@ async function checkMermaidIntegrity(browser) {
     await changed.page.waitForFunction(() => document.querySelector(".vados-mermaid-rendered") === null).catch(() => {});
     await changed.page.waitForTimeout(1500);
     const rendered = await changed.page.locator(".vados-mermaid-rendered > svg").count();
-    check(`a changed Mermaid ${label} is refused and the source stays`, rendered === 0 && (await changed.page.locator("pre.mermaid:visible").count()) === 1, changed.errors.join(" | "));
+    check(`a changed Mermaid ${label} is refused and the source stays`, rendered === 0 && (await changed.page.locator(".vados-mermaid > pre:visible").count()) === 1, changed.errors.join(" | "));
     await changed.context.close();
   }
   server.close();

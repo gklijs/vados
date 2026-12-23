@@ -203,7 +203,7 @@ guarantee. Check the colours of your diagrams before publishing.
 `codeHighlight`. HTML content is left alone. Atom feeds keep ordinary Mermaid
 code blocks, and Markdown alternates keep the diagram source.
 
-By default, diagram pages import Mermaid **12.4.1** from jsDelivr. Visitors to those
+By default, diagram pages import Mermaid **13.0.0** from jsDelivr. Visitors to those
 pages make requests to that CDN, which receives their IP address. Those pages also
 carry an import map with the [Subresource Integrity](https://developer.mozilla.org/docs/Web/Security/Subresource_Integrity)
 hash of the module and each of its chunks, taken from the npm release, so a browser

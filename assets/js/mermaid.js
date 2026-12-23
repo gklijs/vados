@@ -4,6 +4,11 @@
   const script = document.currentScript.dataset.mermaidScript;
   const blocks = [...document.querySelectorAll('.vados-mermaid > pre.mermaid')];
   if (!blocks.length) return;
+  // Mermaid 13's CDN build renders every `.mermaid` element as soon as it is
+  // imported, replacing the source, before initialize() can say otherwise.
+  // Keep the source and take the class away so only this script renders.
+  const sources = blocks.map((block) => block.textContent);
+  blocks.forEach((block) => block.classList.remove('mermaid'));
   const preference = matchMedia('(prefers-color-scheme: dark)');
   const darkFor = (block) => {
     const scope = block.closest('[data-theme="light"], [data-theme="dark"], .theme-light, .theme-dark');
@@ -22,7 +27,7 @@
         // Serialise theme changes: Mermaid's configuration is global.
         while (pending) {
           pending = false;
-          for (const block of blocks) {
+          for (const [index, block] of blocks.entries()) {
             const dark = darkFor(block);
             const container = block.parentElement;
             let scratch;
@@ -41,7 +46,7 @@
               scratch.className = 'vados-mermaid-rendered';
               scratch.style.cssText = 'position:absolute;visibility:hidden';
               container.append(scratch);
-              const { svg, bindFunctions } = await mermaid.render(`vados-mermaid-${++serial}`, block.textContent, scratch);
+              const { svg, bindFunctions } = await mermaid.render(`vados-mermaid-${++serial}`, sources[index], scratch);
               scratch.innerHTML = svg;
               bindFunctions?.(scratch);
               container.querySelectorAll('.vados-mermaid-rendered').forEach((old) => {

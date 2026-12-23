@@ -1,9 +1,34 @@
 # Changelog
 
-## Unreleased
+## 0.8.0-rc.1 - 2026-12-23
+
+### Upgrading
+
+- A site an earlier `vados init` made compiles Bulma with npm and Sass. It keeps working, but vados can now do that
+  itself: move the primary colour to `colors.primary` in `main.json` and delete `package.json`, `package-lock.json`
+  and `sass/`, as [The stylesheet](https://vados.gklijs.tech/guides/look-and-feel#the-stylesheet) explains.
+- A strict Content-Security-Policy needs updating. Pages carry speculation rules, which need
+  `'inline-speculation-rules'` in `script-src`, or `"speculationRules": false` in `main.json`. Diagram pages that load
+  the default Mermaid carry an import map, whose hash goes in `script-src` together with the speculation rules' hash
+  (Chromium no longer accepts `'inline-speculation-rules'` alone once there is a hash). See
+  [Hosting](https://vados.gklijs.tech/guides/publishing#hosting).
+- The first build is slower: every image gets AVIF variants (about 4 CPU seconds per photo) and the image cache
+  regenerates once. A host that doesn't keep the image cache between builds pays that on every build.
+- The default Mermaid is now 13.0.0, a rewrite, so diagrams can look a little different; check pages with diagrams.
+- Pages in a language vados knows no territory for leave `og:locale` out; `check` warns and suggests adding a region to
+  `language`.
 
 ### Added
 
+- An organization as the site's author (#98): `"type": "organization"` in `main.json`'s `author` describes it as an
+  `Organization` instead of a `Person` in structured data, with an optional `logo` (an image reference) and
+  `parentOrganization`. `check` warns about a logo that matches no image, and about either setting on a person.
+- More event details for Google's event rich results (#100), all optional: `address` in parts (`street`,
+  `postalCode`, `locality`, `region`, `country`) as a `PostalAddress`, `price` and `currency`, `availability`,
+  `validFrom`, `performers` (shown under "With") and `organiserUrl`. A text `address` keeps working, and `cost` stays
+  what readers see. `page set-event` takes them all, and `check` warns about a price without a currency or a currency
+  without a price, and about a `validFrom` after the start. The event's offer is published whenever one of these or a
+  registration link is given, with the page as its URL when there is no registration link.
 - Tags and topic pages (#105): `"tags": ["Accessibility", "Events"]` in `page.json`. vados publishes a page per tag
   at `/topics/<tag>` listing the tagged pages as tiles, and `/topics` listing every tag with its number of pages;
   `main.json`'s `tags.path` moves them, and a site's own `page.json` there keeps its say. A page shows its tags under
@@ -16,20 +41,20 @@
   levels (`##` followed by `####`), tables without header cells, and alternative text that says nothing (a file name
   such as `IMG_1234.jpg`, or "image of ..."), in content and in `images.json`. It also warns about a social icon with
   less than 3:1 contrast against the navbar, worked out from `navbarColor` and the site's `colors`, and suggests black
-  or white instead; the README's advice on picking those colours by hand is gone.
+  or white instead; the documentation's advice on picking those colours by hand is gone.
 - Readability help for cognitive accessibility (#109), without any script in the browser. `"readingTime": true` in
   `main.json` shows how long a dated page takes to read after its date ("12 March 2026 · 4 min read", in the site
   language), on the page and on the tiles and side notifications linking to it: its words at 200 a minute, rounded
   up. `"comfortableTypography": true` keeps the text of a page's own content at most about 70 characters wide, with
   more space between lines and paragraphs. Both are off unless turned on. `check` warns about sentences of more than
   40 words and paragraphs of more than 150, finding sentence ends with the site language's common abbreviations in
-  mind. The README's new Readability section adds plain-language advice.
+  mind. The documentation's new Readability section adds plain-language advice.
 - A page weight report (#110): `vados check --output public --weight` lists what a first visit to each published page
   downloads, heaviest first, split into HTML, CSS, JavaScript, images, fonts and other files, with the number of
   third-party requests, the site's median and heaviest page, and an estimate of the CO2e per visit by the Sustainable
   Web Design model (version 4). Text files count gzip-compressed and images as a phone picks them from `srcset`.
   `"pageWeightBudget"` in `main.json`, in bytes, makes `check --output` and `generate --check-links` warn about every
-  page that weighs more. The README's new Page weight section explains how to read the report.
+  page that weighs more. The documentation's new Page weight section explains how to read the report.
 - Faster navigation (#111), without a script. Pages carry Speculation Rules, so browsers that support them fetch a
   page of the site in the background once the reader hovers over a link to it, and moving between pages cross-fades
   (a cross-document view transition) unless the reader asks for reduced motion. Links to other sites, to files
@@ -50,18 +75,6 @@
   <https://vados.gklijs.tech>. The README keeps installation and a short start.
 - Release archives get a signed build provenance attestation, which `gh attestation verify` checks.
 
-### Added
-
-- An organization as the site's author (#98): `"type": "organization"` in `main.json`'s `author` describes it as an
-  `Organization` instead of a `Person` in structured data, with an optional `logo` (an image reference) and
-  `parentOrganization`. `check` warns about a logo that matches no image, and about either setting on a person.
-- More event details for Google's event rich results (#100), all optional: `address` in parts (`street`,
-  `postalCode`, `locality`, `region`, `country`) as a `PostalAddress`, `price` and `currency`, `availability`,
-  `validFrom`, `performers` (shown under "With") and `organiserUrl`. A text `address` keeps working, and `cost` stays
-  what readers see. `page set-event` takes them all, and `check` warns about a price without a currency or a currency
-  without a price, and about a `validFrom` after the start. The event's offer is published whenever one of these or a
-  registration link is given, with the page as its URL when there is no registration link.
-
 ### Changed
 
 - Pages no longer load Bulma from jsDelivr (#106). `generate` compiles the part of Bulma 1.0.4 vados's pages use into
@@ -70,7 +83,7 @@
   and `danger` as hex colours; `check` fails on one that isn't hex and warns about colours while
   `"includeDefaultCss": false` turns the stylesheet off. vados carries Bulma compiled by Dart Sass and works out the
   colour variables itself, as Bulma's Sass does, so no Node.js or Sass is needed. Sites that bring their own stylesheet keep `cssFiles` and `"includeDefaultCss":
-  false`; to keep loading Bulma from jsDelivr, put its address there. The README's list of Bulma modules is now in
+  false`; to keep loading Bulma from jsDelivr, put its address there. The documentation's list of Bulma modules is now in
   Bulma's own order.
 - Images come as AVIF too (#107): every WebP variant gets an AVIF one of the same width, and pages show images in a
   `<picture>` that offers the AVIF files first, with the WebP `<img>` (unchanged `srcset`, `sizes`, `width`/`height`,
@@ -79,12 +92,19 @@
   over all cores) and the binary about 2 MB bigger; the image cache's settings changed, so existing caches regenerate
   once. Link-preview crops stay JPEG.
 - `vados init` no longer writes `package.json` or `sass/main.scss`: the primary colour goes into `main.json`'s
-  `colors`, and the Netlify build has no npm step. It asks again for a primary colour that isn't hex. The README
-  explains how to move a site an earlier `init` made.
+  `colors`, and the Netlify build has no npm step. It asks again for a primary colour that isn't hex. The
+  documentation explains how to move a site an earlier `init` made.
 - `og:locale` is now `language_TERRITORY`, as Open Graph defines it (#99): the region in `language` when it has one
   (`nl-BE` gives `nl_BE`), or else the territory the language is usually published from (`nl` gives `nl_NL`, `en`
   gives `en_US`). For a language vados has no territory for, pages leave `og:locale` out and `check` warns,
   suggesting a region. `<html lang>` is unchanged.
+- Pages with diagrams load Mermaid 13.0.0 by default, with the import map's hashes for its 232 modules. Mermaid 13's
+  CDN build renders every `.mermaid` element as soon as it loads, before it can be told not to, which replaced the
+  diagram source and broke switching between light and dark. vados's diagram script now keeps the source itself and
+  removes the `mermaid` class from the blocks before loading Mermaid, so only it renders them.
+- The Threads icon is the one from Simple Icons 16.41.0; the other Simple Icons and all brand colours are unchanged.
+- Updated dependencies: every compatible crate update, and jsonschema 0.67, sass 2.3.0 and playwright-core 1.66.1 for
+  tests. Sass 2.3 compiles Bulma to the same bytes, so the embedded stylesheet is unchanged.
 
 ## 0.7.0 - 2026-12-10
 
