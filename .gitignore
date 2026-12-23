@@ -2,3 +2,5 @@
 /.idea
 /.claude
 .mcp.json
+/site/public
+/site/.wrangler

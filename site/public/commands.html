@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html class="has-navbar-fixed-top" lang="en">
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Commands · vados</title>
+    
+    <link rel="alternate" type="text/markdown" href="/commands.md">
+    
+    <meta property="og:title" content="Commands" />
+    <meta property="og:site_name" content="vados" />
+    <meta property="og:type" content="website" />
+    
+    <meta property="og:locale" content="en_US" />
+    
+    
+    
+    <link rel="canonical" href="https://vados.gklijs.tech/commands">
+    <meta property="og:url" content="https://vados.gklijs.tech/commands" />
+    
+    
+    <meta name="twitter:card" content="summary" />
+    
+    <meta name="robots" content="max-image-preview:large" />
+    
+    
+    <meta name="description" content="What generate, check and the authoring commands do." />
+    <meta property="og:description" content="What generate, check and the authoring commands do." />
+    
+    
+    
+    
+    <script type='speculationrules'>{"prefetch":[{"eagerness":"moderate","source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.:ext"]}},{"not":{"selector_matches":["[download]","[rel~=nofollow]",".no-prefetch"]}}]}}]}</script>
+    
+    
+    
+    
+    
+    <style>[hidden]{display:none!important;}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:0.5em 1em;background:#fff;color:#000;}
+.skip-link:focus{left:0.5em;top:0.5em;}
+#side-column.stretch-last>.notification:last-child{flex-grow:1;}
+#spare-tile>.box{height:100%;display:flex;flex-direction:column;justify-content:center;}
+#nav-bar{--vados-nav-ink-resolved:var(--vados-nav-ink,hsl(var(--bulma-navbar-h),var(--bulma-navbar-s),var(--bulma-navbar-item-color-l)));--vados-nav-accent-resolved:var(--vados-nav-accent,var(--vados-nav-ink-resolved));--bulma-navbar-burger-color:var(--vados-nav-ink-resolved);--bulma-navbar-dropdown-arrow:var(--vados-nav-ink-resolved);--bulma-navbar-tab-active-color:var(--vados-nav-ink-resolved);--bulma-navbar-tab-active-border-bottom-color:var(--vados-nav-accent-resolved);--bulma-navbar-tab-hover-border-bottom-color:var(--vados-nav-accent-resolved);--bulma-navbar-tab-hover-background-color:var(--vados-nav-hover,transparent);background-color:var(--vados-nav-bg,var(--bulma-navbar-background-color));}
+#nav-bar .navbar-menu{background-color:var(--vados-nav-bg,var(--bulma-navbar-background-color));}
+#nav-bar .navbar-brand>a.navbar-item,#nav-bar .navbar-start>a.navbar-item,#nav-bar .navbar-end>a.navbar-item,#nav-bar .navbar-link,#nav-bar .navbar-burger{color:var(--vados-nav-ink-resolved);}
+#nav-bar .navbar-link{background-color:transparent;}
+#nav-bar .navbar-link:hover,#nav-bar .navbar-link:focus{background-color:var(--vados-nav-hover,transparent);box-shadow:inset 0 -1px 0 var(--vados-nav-accent-resolved);}
+#nav-bar .navbar-item.is-tab.is-active,#nav-bar .navbar-link.is-active{font-weight:600;}
+#nav-bar .navbar-link.is-active{box-shadow:inset 0 -0.1875em 0 var(--vados-nav-accent-resolved);}
+#nav-bar .navbar-dropdown{--vados-nav-dropdown-ink-resolved:var(--vados-nav-dropdown-ink,var(--bulma-text-strong));--bulma-navbar-tab-active-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-active-border-bottom-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-hover-border-bottom-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-hover-background-color:transparent;width:max-content;max-width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - var(--bulma-navbar-height) - 1rem);overflow-y:auto;background-color:var(--vados-nav-dropdown-bg,var(--bulma-navbar-dropdown-background-color));}
+#nav-bar .navbar-dropdown a.navbar-item,#nav-bar .navbar-dropdown a.navbar-item:not(.is-active,.is-selected){white-space:normal;color:var(--vados-nav-dropdown-ink-resolved);background-color:var(--vados-nav-dropdown-bg,hsl(var(--bulma-navbar-dropdown-item-h),var(--bulma-navbar-dropdown-item-s),calc(var(--bulma-navbar-dropdown-item-background-l) + var(--bulma-navbar-item-background-l-delta))));}
+#nav-bar a:focus-visible,#nav-bar button:focus-visible{outline:2px solid currentColor;outline-offset:-2px;}
+#nav-bar .navbar-burger{flex-shrink:0;}
+#nav-site-title{flex-shrink:1;min-width:0;}
+#nav-site-title>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#main-menu{flex-shrink:1;min-width:0;}
+#flex-main-menu{min-width:0;flex-shrink:1;flex-wrap:wrap;}
+#nav-socials{display:flex;flex-wrap:wrap;flex-shrink:0;}
+#nav-bar .is-enhanced{display:flex;flex-wrap:wrap;align-items:stretch;}
+#nav-bar .is-enhanced>.navbar-link{flex-grow:1;padding-inline-end:0.25rem;}
+#nav-bar .is-enhanced>.navbar-link::after{display:none;}
+#nav-bar .is-enhanced>.navbar-dropdown{flex-basis:100%;}
+.nav-disclosure{appearance:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:1.75rem;min-height:1.75rem;padding:0;background:transparent;border:0;color:var(--vados-nav-ink-resolved,inherit);cursor:pointer;}
+.nav-chevron{display:block;width:0.5em;height:0.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-0.1em) rotate(45deg);}
+.nav-disclosure[aria-expanded=true] .nav-chevron{transform:translateY(0.1em) rotate(-135deg);}
+@media (prefers-reduced-motion:no-preference){.nav-chevron{transition:transform 0.15s ease;}}
+@media (pointer:coarse){.nav-disclosure{min-width:2.75rem;min-height:2.75rem;}}
+
+/* Source remains readable until Mermaid succeeds; wide diagrams scroll. */
+.vados-mermaid { max-width: 100%; min-width: 0; overflow-x: auto; margin-block: 1em; }
+.vados-mermaid > pre { white-space: pre; overflow-x: auto; }
+.vados-mermaid > .vados-mermaid-rendered { text-align: center; }
+.vados-mermaid-rendered > svg { max-width: none !important; }
+/* Wide Markdown tables scroll within their column. Long code wraps, except in
+   the first column, which usually names what a row is about. */
+.vados-table { max-width: 100%; overflow-x: auto; margin-block-end: 1em; }
+.vados-table code { overflow-wrap: anywhere; }
+.vados-table td:first-child code { overflow-wrap: normal; }@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto;}}</style>
+    
+    <link href="/css/bulma.min.css" rel="stylesheet">
+    
+
+
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav aria-label="Main navigation" class="navbar is-fixed-top is-primary theme-light" id="nav-bar" role="navigation">
+    <div class="navbar-brand">
+        
+        <a class="navbar-item is-tab" href="/" id="nav-site-title">
+            <span class="is-large">vados</span>
+        </a>
+        
+        
+        
+        <a class="navbar-item is-hidden-desktop" href="https://github.com/gklijs/vados" target="_blank" rel="me noopener" aria-label="GitHub">
+            
+            <span class="icon" style="color: #171515;">
+                <svg class="mdi-icon" width=24 height=24 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"/></svg>
+            </span>
+            
+        </a>
+        
+        
+        <button class="button navbar-burger" id="burger-menu" aria-label="Toggle main menu" aria-expanded="false" aria-controls="main-menu"><span></span><span></span><span></span></button>
+    </div>
+    <div class="navbar-menu" id="main-menu">
+        <div class="navbar-start" id="flex-main-menu">
+            
+            
+            <a class="navbar-item is-tab" href="/getting-started" target="_self">
+                
+                <span>Installation and setup</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab is-active" href="/commands" target="_self" aria-current="page">
+                
+                <span>Commands</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/configuration" target="_self">
+                
+                <span>Configuration reference</span>
+            </a>
+            
+            
+            
+            <div class="navbar-item has-dropdown is-hoverable" data-nav-disclosure>
+                <a class="navbar-link" href="/guides" target="_self">
+                    
+                    <span>Guides</span>
+                </a>
+                <button class="nav-disclosure" type="button" hidden aria-expanded="false" aria-controls="nav-subpages-3" aria-label="Subpages of Guides"><span class="nav-chevron" aria-hidden="true"></span></button>
+                
+                <div class="navbar-dropdown" id="nav-subpages-3">
+                    
+                    <a class="navbar-item is-tab" href="/guides/writing" target="_self">
+                        
+                        <span>Writing content</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/events" target="_self">
+                        
+                        <span>Events</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/search-and-contact" target="_self">
+                        
+                        <span>Site search and contact form</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/look-and-feel" target="_self">
+                        
+                        <span>Look and feel</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/publishing" target="_self">
+                        
+                        <span>Publishing</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/accessibility" target="_self">
+                        
+                        <span>Accessibility</span>
+                    </a>
+                    
+                    
+                </div>
+            </div>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/developing" target="_self">
+                
+                <span>Developing vados</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/search" target="_self">
+                <span class="icon"><svg class="mdi-icon" width=24 height=24 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg></span>
+                <span>Search</span>
+            </a>
+            
+            
+        </div>
+        <div class="navbar-end" id="nav-socials">
+            
+            <a class="navbar-item is-hidden-touch" href="https://github.com/gklijs/vados" target="_blank" rel="me noopener" aria-label="GitHub">
+                
+                <span class="icon" style="color: #171515;">
+                <svg class="mdi-icon" width=36 height=36 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"/></svg></span>
+                
+            </a>
+            
+        </div>
+    </div>
+    
+</nav>
+<main class="section has-background-light-soft" id="main" tabindex="-1">
+    <div class="container">
+        
+        <div class="columns">
+            <div class="column is-9 is-flex is-flex-direction-column" data-document="index" id="main-content">
+                <div class="box p-2" id="main-content-box">
+    <h1 class="title is-1">Commands</h1>
+    
+    
+    
+    
+    <div class="content is-medium mgb-small">
+        <p>Run <code>vados &lt;command&gt; --help</code> (or <code>vados &lt;command&gt; &lt;subcommand&gt; --help</code>) for the full flag list; this is a summary.</p>
+<h2 id="generate"><code>generate</code></h2>
+<p>Reads the source and image trees and publishes a complete site to <code>--destination</code>.</p>
+<pre><code>vados generate --source root --img-source imgroot --destination public
+</code></pre>
+<p>Image processing, page rendering and HTML minification use available CPUs by default. Set <code>--jobs N</code> to
+limit the workers, or <code>--jobs 1</code> for a serial run. Output bytes and diagnostic order are independent of the
+worker count. Image cache reuse and cleanup follow the same rules in either mode.</p>
+<p>Before writing, generation checks the source and reads every configuration file. Invalid JSON, unreadable source
+folders, unsupported content references and incomplete menu or social entries fail with file-specific diagnostics,
+leaving an existing destination untouched. Unreadable or malformed image manifests and missing image source files also
+fail; an image that cannot be decoded or processed fails during publication. Invalid events and Luma events are
+omitted with warnings, which are counted at the end. Other tolerated source problems are warnings too.</p>
+<p>Output creation, writing and cleanup failures exit non-zero. An I/O or image-processing failure during publication
+can leave partial output; fix the reported problem and run generation again. The output manifest advances only after
+a complete run.</p>
+<p>The library's <code>generator::generate</code> returns <code>Result&lt;GenerateReport, GenerateError&gt;</code>; the report contains the warnings,
+and the error contains the findings that prevented publication. <code>generator::generate_with_jobs</code> accepts a
+<code>NonZeroUsize</code> worker limit.</p>
+<p><code>--check-links</code> also runs the <a href="/guides/publishing#checking-links">link check</a> on the result, and fails if it finds anything broken;
+<code>--external</code> adds other sites to it, as warnings.</p>
+<h2 id="check"><code>check</code></h2>
+<p>Reads the same trees as <code>generate</code> and reports every problem it can find -- unreadable files, dangling content or
+image references, incomplete social links, <a href="/guides/accessibility">accessibility problems</a> in content, and so on -- without writing anything. Exits non-zero iff at least one
+error-severity finding turned up; warnings are reported but never fail the check. Safe (and fast) to run on every
+save.</p>
+<p>Unknown JSON keys are warnings, including nested keys, with a close-name suggestion where possible.
+Authoring commands refuse to rewrite a file containing unknown keys, so your data is not silently lost.
+There are no exemptions for <code>_</code> or <code>x-</code> keys. In <code>main.json</code>, omitted <code>jsFiles</code> and <code>cssFiles</code> default to empty lists.</p>
+<pre><code>vados check --source root --img-source imgroot
+</code></pre>
+<p><code>--output public</code> also runs the <a href="/guides/publishing#checking-links">link check</a> on a site already generated there; <code>--external</code> adds
+other sites to it, and <code>--weight</code> reports what each page <a href="/guides/publishing#page-weight">weighs</a>.</p>
+<h2 id="authoring-content-into-an-existing-project">Authoring content into an existing project</h2>
+<p>These subcommands change one piece of an already-scaffolded project at a time, instead of reading it wholesale the way
+<code>generate</code>/<code>check</code> do. Each one checks itself against the same problems <code>check</code> would find before writing anything.
+Any flag left unset is asked for interactively (a plain terminal prompt); a required piece with no terminal available
+fails fast with a clear message instead of hanging.</p>
+<ul>
+<li><strong><code>vados page new --source root --path /blog/my-post --title "My Post"</code></strong> -- creates a <code>page.json</code> for a path not
+yet in the source tree. <code>--content</code> names a <code>.md</code>/<code>.html</code> file or inline HTML; omitted, the page gets a bare
+<code>&lt;h1&gt;</code> heading. <code>--image</code> attaches an already-declared image as the hero, given <code>--img-source</code> to resolve it
+against. <code>--date 2026-10-22</code> (or <code>2026-10-22T09:30</code>) sets its publication date; under a parent ordered by date
+(see <a href="/guides/writing#blogs-and-dated-pages">Blogs and dated pages</a>) it defaults to today. <code>--child-order date-desc</code> (or
+<code>date-asc</code>, or <code>order</code>, the default) sets how the new page lists its own children -- e.g. for a new blog section.
+<li><strong><code>vados image add --img-source imgroot --dir team --file-name alice.jpg --alt-text "Alice smiling"</code></strong> -- registers
+one image in an <code>images.json</code>, creating the file if the directory has none yet. <code>--alt-text</code> is required; images
+without it fail <code>check</code>.
+<li><strong><code>vados page add-image --source root --img-source imgroot --path /blog/my-post --existing-reference /team/alice</code></strong>
+-- attaches an image (freshly registered via <code>--dir</code>/<code>--file-name</code>, or already declared via
+<code>--existing-reference</code>) to a page. The first image attached to a page becomes its hero; every one after becomes a
+notification, unless <code>--as hero</code>/<code>--as notification</code> overrides that.
+<li><strong><code>vados social add --source root --provider github --handle gklijs</code></strong> -- adds a social link, named either by
+<code>--provider</code>/<code>--handle</code> for a recognised provider (see below) or by <code>--url</code>
+(plus <code>--icon</code>/<code>--brand-color</code>/<code>--label</code> for one vados doesn't recognise automatically -- <code>--label</code> is the link's
+accessible name, since it's rendered as an icon with no visible text). <code>--brand-color</code> (hex, with or without <code>#</code>)
+also overrides a recognised provider's own color, for example to show every icon in white on a dark navbar.
+<code>--provider mastodon --handle you@instance</code> adds a Mastodon link with its icon, color and label filled in.
+Supported providers: github, linkedin, facebook, youtube, twitter (X), bluesky, instagram, threads, tiktok,
+twitch, discord, reddit, gitlab, codeberg, stackoverflow, medium, spotify, soundcloud, vimeo, pinterest,
+telegram, whatsapp, signal and email. The init wizard offers these too. A URL alone is enough, for example
+<code>vados social add --source root --url https://bsky.app/profile/you.bsky.social</code> or
+<code>--url mailto:you@example.com</code>. Web links are recognised by their exact host, with or without <code>www.</code>,
+regardless of the path; a shared <code>/@you</code> path on an unknown host doesn't identify a provider.
+For <code>--handle</code>, omit a leading <code>@</code> (the provider's profile URL adds it where needed). Use a Discord user ID,
+Stack Overflow user ID, Spotify user ID, WhatsApp international phone number (digits only), Signal share-link
+token (the part after <code>#eu/</code>), or a full email address. For Discord invitations and Signal phone-number links,
+supply the complete <code>--url</code> instead. Self-hosted GitLab and other hosts still need custom metadata.
+Existing custom links to the new providers keep their explicit icon, colour and accessible name; missing
+fields get provider defaults. The original five providers keep their canonical icon and name.
+<li><strong><code>vados social update --source root --match github --url https://github.com/newhandle</code></strong> -- replaces an existing
+social link wholesale (same naming rules as <code>add</code>). <code>--match</code> is a substring of the existing link's url; <code>--index</code>
+disambiguates when more than one matches.
+<li><strong><code>vados social remove --source root --match github</code></strong> -- removes an existing social link.
+<li><strong><code>vados footer set --source root --content footer.md</code></strong> -- replaces the site-wide footer's content reference.
+<li><strong><code>vados menu add-item --source root --url /blog</code></strong> -- appends one entry to the main menu. <code>--title</code> is required
+for an external (<code>https://</code>) url; an internal one falls back to its target page's own title.
+<li><strong><code>vados menu remove-item --source root --match /blog</code></strong> -- removes a main-menu entry selected by a URL
+substring. When several match, <code>--index</code> selects one by its zero-based index among the matches.
+<li><strong><code>vados menu update-item --source root --match /blog --title News --position 0</code></strong> -- updates supplied
+<code>--url</code>, <code>--title</code> or <code>--icon</code> fields, keeping omitted fields. <code>--clear-title</code> restores an internal link's
+page title; <code>--clear-icon</code> removes its icon. <code>--position</code> moves the entry to a zero-based final position
+in the full menu. Selection uses the same <code>--match</code>/<code>--index</code> rules as removal. Invalid edits leave the file untouched.
+<li><strong><code>vados page add-luma-event --source root --path /events --event-id evt-AbC123 --title "Spring jam"</code></strong> -- links
+an event hosted on <a href="https://luma.com">Luma</a> to a page; see <a href="/guides/events#luma-events">Luma events</a>. <code>--display</code> picks
+<code>event-page</code> (the default), <code>register-button</code> or <code>both</code>; <code>--button-label</code> changes the button's text (default
+"Register", in the site's language). <code>--start</code>, <code>--end</code> and <code>--time-zone</code> say when it is, so that
+<a href="/guides/events#events">agendas</a> can list it.
+<li><strong><code>vados page enable-feed --source root --path /blog</code></strong> -- publishes an Atom feed of a page's dated children; see
+<a href="/guides/writing#feeds">Feeds</a>. <code>--title</code> and <code>--limit</code> set the feed's title and size. A feed needs the site's address, so when
+<code>main.json</code> has no <code>siteUrl</code> yet, <code>--site-url https://example.com</code> is required (or asked for) and written there.
+<code>--from</code>, <code>--depth</code>, <code>--include-unlisted</code> and <code>--summaries-only</code> choose its entries.
+<li><strong><code>vados page set-event --source root --path /agenda/jam --start 2026-11-05T14:00:00+01:00 --time-zone Europe/Amsterdam</code></strong>
+-- makes a page an event; see <a href="/guides/events#events">Events</a>. Takes <code>--end</code>, <code>--attendance</code>, <code>--status</code>, <code>--venue</code>, <code>--address</code>
+(or its parts: <code>--street</code>, <code>--postal-code</code>, <code>--locality</code>, <code>--region</code>, <code>--country</code>), <code>--organiser</code>,
+<code>--organiser-url</code>, <code>--performer</code> (repeated), <code>--cost</code>, <code>--price</code>, <code>--currency</code>, <code>--availability</code>, <code>--valid-from</code>,
+<code>--registration-url</code> and <code>--virtual-url</code>, and replaces any event the page has. An invalid event is refused. Changing an event raises its calendar <code>sequence</code>, unless <code>--sequence</code> sets it.
+<li><strong><code>vados page enable-agenda --source root --path /agenda</code></strong> -- lists events on a page. <code>--from</code>, <code>--depth</code> and
+<code>--include-unlisted</code> choose which.
+<li><strong><code>vados page add-tag --source root --path /blog/my-post --tag accessibility --tag events</code></strong> -- tags a page with
+<a href="/guides/writing#tags-and-topics">topics</a>, keeping the tags it has; <code>vados page remove-tag</code> takes them off again, however they're
+written. <code>page new</code> takes <code>--tag</code> too.
+<li><strong><code>vados page set-noindex --source root --path /check-your-email</code></strong> -- keeps a page out of search results and the
+sitemap; <code>--off</code> undoes it.
+<li><strong><code>vados search enable --source root</code></strong> -- publishes a <a href="/guides/search-and-contact#site-search">site search</a>. Takes <code>--from</code>, <code>--depth</code>,
+<code>--include-unlisted</code> and <code>--no-menu</code>.
+<li><strong><code>vados contact enable --source root --backend netlify</code></strong> -- publishes a <a href="/guides/search-and-contact#contact-form">contact form</a>. Takes
+<code>--page</code>, <code>--field</code> (once per field), <code>--success-page</code> and <code>--no-menu</code>, and for one backend each <code>--name</code>
+(Netlify), <code>--turnstile-site-key</code> (Cloudflare), or <code>--endpoint</code>, <code>--honeypot-field</code> and <code>--hidden-field name=value</code>
+(custom; <code>--endpoint</code> is also the Cloudflare Worker's path). Settings not given stay as they are; a new backend drops
+the old one's. For Cloudflare it writes the Worker if missing. <code>vados contact disable --source root</code> removes the form.
+<li><strong><code>vados spare-tile set --source root --title "More" --link "/topics=All topics" --link "/feed.xml=Subscribe"</code></strong> --
+sets the block of links (each <code>--link</code> splits at its last <code>=</code>) for <a href="/guides/look-and-feel#bulma-and-dark-mode">spare cells</a>; <code>vados spare-tile remove --source root</code> removes it.
+<li><strong><code>vados navbar set --source root --theme dark --dropdown-limit 8</code></strong> -- sets <code>navbarTheme</code> and <code>menuDropdownLimit</code>;
+see <a href="/guides/look-and-feel#the-navbar">The navbar</a>.
+</ul>
+
+    </div>
+    
+    
+</div>
+                
+                
+                
+            </div>
+            <div class="column is-flex is-flex-direction-column" id="side-column">
+                
+                
+                <a class="notification is-info theme-light is-block" href="/configuration" target="_self" id="sub-s-0">
+    
+    <h2 class="title">Configuration reference</h2>
+    
+    
+    
+    
+    
+</a>
+                
+                <a class="notification is-info theme-light is-block" href="/guides" target="_self" id="sub-s-1">
+    
+    <h2 class="title">Guides</h2>
+    
+    
+    
+    
+    
+</a>
+                
+                <a class="notification is-info theme-light is-block" href="/developing" target="_self" id="sub-s-2">
+    
+    <h2 class="title">Developing vados</h2>
+    
+    
+    
+    
+    
+</a>
+                
+            </div>
+        </div>
+    </div>
+</main>
+<footer class="footer" id="footer">
+    <p>This documentation is built with vados itself, from the <a href="https://github.com/gklijs/vados/tree/main/site"><code>site</code> directory</a> of its repository. vados is MIT licensed.</p>
+
+</footer>
+
+<script src="/js/vados.js"></script>

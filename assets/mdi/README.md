@@ -19,4 +19,4 @@ replacing MDI's existing `signal` (signal strength). These paths also use a
 
 Default brand colours for the new providers come from that release's
 `data/simple-icons.json`; email uses black. Colours are defaults, overridable
-for contrast with the site's navbar (see the README's Bulma and dark mode section).
+for contrast with the site's navbar (see the documentation's Look and feel guide, `site/root/guides/look-and-feel`).

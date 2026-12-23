@@ -11,7 +11,7 @@ updates:
         update-types: [minor, patch]
 
   # The browser tests' exact pins. A Bulma bump is checked by the browser job,
-  # which compiles the README's list of Bulma modules against it; a new Bulma
+  # which compiles the documentation's list of Bulma modules against it; a new Bulma
   # minor or major may also need that list, and init's `^1.0.4`, updated.
   - package-ecosystem: npm
     directory: /tests/browser

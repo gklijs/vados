@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html class="has-navbar-fixed-top" lang="en">
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Writing content · vados</title>
+    
+    <link rel="alternate" type="text/markdown" href="/guides/writing.md">
+    
+    <meta property="og:title" content="Writing content" />
+    <meta property="og:site_name" content="vados" />
+    <meta property="og:type" content="website" />
+    
+    <meta property="og:locale" content="en_US" />
+    
+    
+    
+    <link rel="canonical" href="https://vados.gklijs.tech/guides/writing">
+    <meta property="og:url" content="https://vados.gklijs.tech/guides/writing" />
+    
+    
+    <meta name="twitter:card" content="summary" />
+    
+    <meta name="robots" content="max-image-preview:large" />
+    
+    
+    <meta name="description" content="Blogs, feeds, tags, static files, Markdown versions, code blocks, diagrams and icons." />
+    <meta property="og:description" content="Blogs, feeds, tags, static files, Markdown versions, code blocks, diagrams and icons." />
+    
+    
+    
+    
+    <script type='speculationrules'>{"prefetch":[{"eagerness":"moderate","source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.:ext"]}},{"not":{"selector_matches":["[download]","[rel~=nofollow]",".no-prefetch"]}}]}}]}</script>
+    
+    
+    
+    
+    
+    <style>[hidden]{display:none!important;}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;padding:0.5em 1em;background:#fff;color:#000;}
+.skip-link:focus{left:0.5em;top:0.5em;}
+#side-column.stretch-last>.notification:last-child{flex-grow:1;}
+#spare-tile>.box{height:100%;display:flex;flex-direction:column;justify-content:center;}
+#nav-bar{--vados-nav-ink-resolved:var(--vados-nav-ink,hsl(var(--bulma-navbar-h),var(--bulma-navbar-s),var(--bulma-navbar-item-color-l)));--vados-nav-accent-resolved:var(--vados-nav-accent,var(--vados-nav-ink-resolved));--bulma-navbar-burger-color:var(--vados-nav-ink-resolved);--bulma-navbar-dropdown-arrow:var(--vados-nav-ink-resolved);--bulma-navbar-tab-active-color:var(--vados-nav-ink-resolved);--bulma-navbar-tab-active-border-bottom-color:var(--vados-nav-accent-resolved);--bulma-navbar-tab-hover-border-bottom-color:var(--vados-nav-accent-resolved);--bulma-navbar-tab-hover-background-color:var(--vados-nav-hover,transparent);background-color:var(--vados-nav-bg,var(--bulma-navbar-background-color));}
+#nav-bar .navbar-menu{background-color:var(--vados-nav-bg,var(--bulma-navbar-background-color));}
+#nav-bar .navbar-brand>a.navbar-item,#nav-bar .navbar-start>a.navbar-item,#nav-bar .navbar-end>a.navbar-item,#nav-bar .navbar-link,#nav-bar .navbar-burger{color:var(--vados-nav-ink-resolved);}
+#nav-bar .navbar-link{background-color:transparent;}
+#nav-bar .navbar-link:hover,#nav-bar .navbar-link:focus{background-color:var(--vados-nav-hover,transparent);box-shadow:inset 0 -1px 0 var(--vados-nav-accent-resolved);}
+#nav-bar .navbar-item.is-tab.is-active,#nav-bar .navbar-link.is-active{font-weight:600;}
+#nav-bar .navbar-link.is-active{box-shadow:inset 0 -0.1875em 0 var(--vados-nav-accent-resolved);}
+#nav-bar .navbar-dropdown{--vados-nav-dropdown-ink-resolved:var(--vados-nav-dropdown-ink,var(--bulma-text-strong));--bulma-navbar-tab-active-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-active-border-bottom-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-hover-border-bottom-color:var(--vados-nav-dropdown-ink-resolved);--bulma-navbar-tab-hover-background-color:transparent;width:max-content;max-width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - var(--bulma-navbar-height) - 1rem);overflow-y:auto;background-color:var(--vados-nav-dropdown-bg,var(--bulma-navbar-dropdown-background-color));}
+#nav-bar .navbar-dropdown a.navbar-item,#nav-bar .navbar-dropdown a.navbar-item:not(.is-active,.is-selected){white-space:normal;color:var(--vados-nav-dropdown-ink-resolved);background-color:var(--vados-nav-dropdown-bg,hsl(var(--bulma-navbar-dropdown-item-h),var(--bulma-navbar-dropdown-item-s),calc(var(--bulma-navbar-dropdown-item-background-l) + var(--bulma-navbar-item-background-l-delta))));}
+#nav-bar a:focus-visible,#nav-bar button:focus-visible{outline:2px solid currentColor;outline-offset:-2px;}
+#nav-bar .navbar-burger{flex-shrink:0;}
+#nav-site-title{flex-shrink:1;min-width:0;}
+#nav-site-title>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#main-menu{flex-shrink:1;min-width:0;}
+#flex-main-menu{min-width:0;flex-shrink:1;flex-wrap:wrap;}
+#nav-socials{display:flex;flex-wrap:wrap;flex-shrink:0;}
+#nav-bar .is-enhanced{display:flex;flex-wrap:wrap;align-items:stretch;}
+#nav-bar .is-enhanced>.navbar-link{flex-grow:1;padding-inline-end:0.25rem;}
+#nav-bar .is-enhanced>.navbar-link::after{display:none;}
+#nav-bar .is-enhanced>.navbar-dropdown{flex-basis:100%;}
+.nav-disclosure{appearance:none;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:1.75rem;min-height:1.75rem;padding:0;background:transparent;border:0;color:var(--vados-nav-ink-resolved,inherit);cursor:pointer;}
+.nav-chevron{display:block;width:0.5em;height:0.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-0.1em) rotate(45deg);}
+.nav-disclosure[aria-expanded=true] .nav-chevron{transform:translateY(0.1em) rotate(-135deg);}
+@media (prefers-reduced-motion:no-preference){.nav-chevron{transition:transform 0.15s ease;}}
+@media (pointer:coarse){.nav-disclosure{min-width:2.75rem;min-height:2.75rem;}}
+
+/* Source remains readable until Mermaid succeeds; wide diagrams scroll. */
+.vados-mermaid { max-width: 100%; min-width: 0; overflow-x: auto; margin-block: 1em; }
+.vados-mermaid > pre { white-space: pre; overflow-x: auto; }
+.vados-mermaid > .vados-mermaid-rendered { text-align: center; }
+.vados-mermaid-rendered > svg { max-width: none !important; }
+/* Wide Markdown tables scroll within their column. Long code wraps, except in
+   the first column, which usually names what a row is about. */
+.vados-table { max-width: 100%; overflow-x: auto; margin-block-end: 1em; }
+.vados-table code { overflow-wrap: anywhere; }
+.vados-table td:first-child code { overflow-wrap: normal; }@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto;}}</style>
+    
+    <link href="/css/bulma.min.css" rel="stylesheet">
+    
+    <link href="/css/vados-highlight.css" rel="stylesheet">
+    
+
+
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav aria-label="Main navigation" class="navbar is-fixed-top is-primary theme-light" id="nav-bar" role="navigation">
+    <div class="navbar-brand">
+        
+        <a class="navbar-item is-tab" href="/" id="nav-site-title">
+            <span class="is-large">vados</span>
+        </a>
+        
+        
+        
+        <a class="navbar-item is-hidden-desktop" href="https://github.com/gklijs/vados" target="_blank" rel="me noopener" aria-label="GitHub">
+            
+            <span class="icon" style="color: #171515;">
+                <svg class="mdi-icon" width=24 height=24 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"/></svg>
+            </span>
+            
+        </a>
+        
+        
+        <button class="button navbar-burger" id="burger-menu" aria-label="Toggle main menu" aria-expanded="false" aria-controls="main-menu"><span></span><span></span><span></span></button>
+    </div>
+    <div class="navbar-menu" id="main-menu">
+        <div class="navbar-start" id="flex-main-menu">
+            
+            
+            <a class="navbar-item is-tab" href="/getting-started" target="_self">
+                
+                <span>Installation and setup</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/commands" target="_self">
+                
+                <span>Commands</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/configuration" target="_self">
+                
+                <span>Configuration reference</span>
+            </a>
+            
+            
+            
+            <div class="navbar-item has-dropdown is-hoverable" data-nav-disclosure>
+                <a class="navbar-link is-active" href="/guides" target="_self">
+                    
+                    <span>Guides</span>
+                </a>
+                <button class="nav-disclosure" type="button" hidden aria-expanded="false" aria-controls="nav-subpages-3" aria-label="Subpages of Guides"><span class="nav-chevron" aria-hidden="true"></span></button>
+                
+                <div class="navbar-dropdown" id="nav-subpages-3">
+                    
+                    <a class="navbar-item is-tab is-active" href="/guides/writing" target="_self" aria-current="page">
+                        
+                        <span>Writing content</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/events" target="_self">
+                        
+                        <span>Events</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/search-and-contact" target="_self">
+                        
+                        <span>Site search and contact form</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/look-and-feel" target="_self">
+                        
+                        <span>Look and feel</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/publishing" target="_self">
+                        
+                        <span>Publishing</span>
+                    </a>
+                    
+                    <a class="navbar-item is-tab" href="/guides/accessibility" target="_self">
+                        
+                        <span>Accessibility</span>
+                    </a>
+                    
+                    
+                </div>
+            </div>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/developing" target="_self">
+                
+                <span>Developing vados</span>
+            </a>
+            
+            
+            
+            <a class="navbar-item is-tab" href="/search" target="_self">
+                <span class="icon"><svg class="mdi-icon" width=24 height=24 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg></span>
+                <span>Search</span>
+            </a>
+            
+            
+        </div>
+        <div class="navbar-end" id="nav-socials">
+            
+            <a class="navbar-item is-hidden-touch" href="https://github.com/gklijs/vados" target="_blank" rel="me noopener" aria-label="GitHub">
+                
+                <span class="icon" style="color: #171515;">
+                <svg class="mdi-icon" width=36 height=36 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"/></svg></span>
+                
+            </a>
+            
+        </div>
+    </div>
+    
+</nav>
+<main class="section has-background-light-soft" id="main" tabindex="-1">
+    <div class="container">
+        <nav aria-label="Breadcrumbs" class="breadcrumb is-hidden-touch">
+    <ul>
+        
+        <li>
+            <a href="/">
+                
+                vados
+            </a>
+        
+        
+        <li>
+            <a href="/guides">
+                
+                Guides
+            </a>
+        
+        
+        <li class="is-active">
+            <a aria-current="page" href="#">
+                
+                Writing content
+            </a>
+        
+    </ul>
+</nav>
+        <div class="columns">
+            <div class="column is-9 is-flex is-flex-direction-column" data-document="index" id="main-content">
+                <div class="box p-2" id="main-content-box">
+    <h1 class="title is-1">Writing content</h1>
+    
+    
+    
+    
+    <div class="content is-medium mgb-small">
+        <h2 id="blogs-and-dated-pages">Blogs and dated pages</h2>
+<p>A page can carry a publication date in its <code>page.json</code>, and a section can list its pages by that date instead of by
+<code>order</code>, so a new post appears first without renumbering anything:</p>
+<pre><code class="language-jsonc">// blog/page.json
+{ "title": "Blog", "content": "posts.md", "childOrder": "dateDesc" }
+
+// blog/my-post/page.json
+{ "title": "My post", "content": "post.md", "date": "2026-10-22" }
+</code></pre>
+<ul>
+<li><code>date</code> is <code>YYYY-MM-DD</code>, optionally with a time (<code>2026-10-22T09:30</code>) to order posts published the same day. It's
+shown under the page's title and on the tiles advertising it, written the way the site's language writes dates
+(<code>22 October 2026</code>, <code>22 oktober 2026</code>, ...).
+<li><code>childOrder</code> is <code>order</code> (the default: by <code>order</code>, then title), <code>dateDesc</code> (newest first) or <code>dateAsc</code> (oldest
+first). It applies wherever the section's pages are listed: the main menu dropdown, the side menu and the side
+tiles. Undated pages come after the dated ones; pages with the same date fall back to <code>order</code>, then title.
+<li>In a <code>dateDesc</code> section, the side tiles show the newest pages.
+</ul>
+<p>A page can also show the newest dated pages from elsewhere -- a home page showing the blog's latest posts, at any
+depth below it (<code>/blog/2026/my-post</code>):</p>
+<pre class="highlight"><code class="language-json"><span class="hl-source hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>latest<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-meta hl-structure hl-dictionary hl-json"><span class="hl-punctuation hl-section hl-dictionary hl-begin hl-json">{</span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>from<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>/blog<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>limit<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-constant hl-numeric hl-json">4</span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>depth<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-constant hl-numeric hl-json">2</span> </span><span class="hl-punctuation hl-section hl-dictionary hl-end hl-json">}</span></span>
+</span></code></pre>
+<p><code>from</code> is a path or a list of them; <code>limit</code> defaults to 4, and <code>depth</code> (how many levels below <code>from</code> to look) to any.
+They're shown as tiles with their date, summary and image, newest first, before the page's own notifications. <code>check</code>
+warns about a <code>from</code> that matches no page.</p>
+<p><code>vados page new --path /blog --title Blog --child-order date-desc</code> creates such a section; every <code>page new</code> beneath it
+then gets today's date unless <code>--date</code> says otherwise.</p>
+<p><code>check</code> reports a <code>date</code> it can't read as an error (<code>generate</code> treats that page as undated), and an undated page
+under a parent ordered by date as a warning.</p>
+<h2 id="feeds">Feeds</h2>
+<p>A page can publish an <a href="https://en.wikipedia.org/wiki/Atom_(web_standard)">Atom</a> feed of its dated children, so
+readers can subscribe to a blog or news section:</p>
+<pre><code class="language-jsonc">// main.json
+"siteUrl": "https://example.com"
+
+// blog/page.json
+{ "title": "Blog", "content": "posts.md", "childOrder": "dateDesc", "feed": true }
+</code></pre>
+<ul>
+<li><code>feed</code> is <code>true</code>, or <code>{ "title": "My blog", "limit": 10 }</code> to name the feed (default: the site title plus the
+page's) and cap its size (default 20). It's published at the page's path plus <code>/feed.xml</code>, e.g. <code>/blog/feed.xml</code>,
+or <code>/feed.xml</code> for the home page.
+<li>It lists the page's children that have a <code>date</code>, newest first whatever their <code>childOrder</code>, each with its title,
+<code>summary</code> and full content. A feed has no time zone to go by, so dates are given as UTC.
+<li><code>siteUrl</code> is required: a feed is read away from the site, so every link in it is given in full. Without a usable
+one, <code>generate</code> publishes the site without feeds.
+<li>Every page of the section links the feed in its <code>&lt;head&gt;</code>, where feed readers look for it, and the section's own
+page shows a "Subscribe" link in the site's language.
+</ul>
+<p>A feed can also draw from elsewhere, the way <a href="#blogs-and-dated-pages"><code>latest</code></a> does, for content that is nested or
+unlisted:</p>
+<pre class="highlight"><code class="language-json"><span class="hl-source hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>feed<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-meta hl-structure hl-dictionary hl-json"><span class="hl-punctuation hl-section hl-dictionary hl-begin hl-json">{</span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>from<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>/i<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>depth<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-constant hl-numeric hl-json">1</span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>limit<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-constant hl-numeric hl-json">50</span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>includeUnlisted<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-constant hl-language hl-json">true</span><span class="hl-punctuation hl-separator hl-dictionary hl-pair hl-json">,</span></span> <span class="hl-meta hl-structure hl-dictionary hl-key hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>content<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span></span><span class="hl-meta hl-structure hl-dictionary hl-value hl-json"><span class="hl-punctuation hl-separator hl-dictionary hl-key-value hl-json">:</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>summary<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span> </span><span class="hl-punctuation hl-section hl-dictionary hl-end hl-json">}</span></span>
+</span></code></pre>
+<ul>
+<li><code>from</code> is a path or a list of them, and <code>depth</code> how many levels below it to look: any depth when <code>from</code> is given,
+and only direct children when it isn't.
+<li><code>includeUnlisted</code> takes pages with <code>"listed": false</code> too, which are otherwise left out of feeds.
+<li><code>content</code> is <code>full</code> (the default) or <code>summary</code>, for entries that carry only their <code>summary</code>. A page without one keeps
+its full content, since an entry needs one or the other.
+</ul>
+<p><code>check</code> reports a feed without a usable <code>siteUrl</code>, and a <code>siteUrl</code> that isn't an absolute http(s) URL, as errors. It
+warns about a feed with no entries, a <code>from</code> that matches no page and, for a feed of its own children, an undated page
+it leaves out.</p>
+<h2 id="tags-and-topics">Tags and topics</h2>
+<p>A page can say which topics it's about, so a post about two subjects can be found under both:</p>
+<pre class="highlight"><code class="language-json"><span class="hl-source hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>tags<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-meta hl-structure hl-array hl-json"><span class="hl-punctuation hl-section hl-array hl-begin hl-json">[</span><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>Accessibility<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-separator hl-array hl-json">,</span> <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>Events<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span><span class="hl-punctuation hl-section hl-array hl-end hl-json">]</span></span>
+</span></code></pre>
+<ul>
+<li><strong>Topic pages.</strong> vados publishes a page per tag at <code>/topics/&lt;tag&gt;</code>, such as <code>/topics/accessibility</code>, listing every
+listed page with that tag as tiles: dated pages newest first, then the rest. <code>/topics</code> lists every tag with how
+many pages it has. Link to it from the menu or a <a href="/guides/look-and-feel#bulma-and-dark-mode">spare tile</a>; vados doesn't add a menu entry.
+<li><strong>On the page</strong> its tags are shown under the content, linking to their pages, in the site's language ("Topics" in
+English, "Onderwerpen" in Dutch).
+<li><strong>Elsewhere</strong> tags go into the site search, the structured data's <code>keywords</code> and feeds as Atom categories.
+<li><strong>Same tag, same page.</strong> A tag's address is lowercase, without accents and with hyphens for spaces and punctuation,
+so <code>Café culture</code> and <code>café-culture</code> are one tag, named as the first page (by path) writes it. <code>check</code> warns about
+tags written differently and about pairs like <code>event</code> and <code>events</code>, which are probably meant to be one, and about a
+tag with no letters or digits, which is left out.
+<li><strong>Your own words.</strong> <code>"tags": { "path": "/onderwerpen" }</code> in <code>main.json</code> moves the pages. A <code>page.json</code> of your own at
+the overview or a tag's path gives it a title and text; the list goes below them. The pages vados makes are
+<a href="#static-files-and-unlisted-pages">unlisted</a>: they stay out of menus, tiles and the sitemap, but search engines
+may index them. Unlisted pages' tags are shown on those pages, but don't make a topic page by themselves.
+</ul>
+<p>To tag existing pages, <code>vados page add-tag --source root --path /blog/my-post --tag Accessibility</code> adds tags without
+touching the rest of the page.</p>
+<h2 id="static-files-and-unlisted-pages">Static files and unlisted pages</h2>
+<p>Files a site needs at a fixed address -- <code>robots.txt</code>, search engine verification files, <code>.well-known/...</code>,
+<a href="/guides/publishing#hosting"><code>_headers</code>/<code>_redirects</code></a>, downloads -- go in a static directory, named in <code>main.json</code>:</p>
+<pre class="highlight"><code class="language-json"><span class="hl-source hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>staticDir<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>static<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>
+</span></code></pre>
+<p>Everything in it is published as it is, at the same path under the site root (<code>static/.well-known/security.txt</code>
+becomes <code>/.well-known/security.txt</code>). The path is relative to the source root; a directory inside it isn't a page.
+Pages are written after static files, so a page at the same path replaces one; <code>check</code> warns about that, and about a
+<code>staticDir</code> that doesn't exist. A <code>.gitkeep</code> is never published, so it can keep an empty static directory in git;
+<code>vados init</code> scaffolds <code>root/static/</code> with one and sets <code>staticDir</code> for you.</p>
+<p>A page with <code>"listed": false</code> in its <code>page.json</code> is published in the site's layout but listed nowhere: not in menus,
+side tiles, feeds or the sitemap. Search engines can still find it if something links to it.</p>
+<p><code>"noindex": true</code> is the opposite question: it writes <code>&lt;meta name="robots" content="noindex, follow"&gt;</code> and leaves the
+page out of the sitemap and the <a href="/guides/search-and-contact#site-search">site search</a>. That suits confirmation pages and lists not worth showing
+in search results. <code>check</code> warns about a noindexed page that is still listed, which is sometimes what you want and
+sometimes a mistake. The two combine for a 404 page: <code>root/404/page.json</code> with <code>"listed": false, "noindex": true</code>
+publishes <code>404.html</code>, which Netlify, GitHub Pages and Cloudflare Pages serve for unknown paths. Links in it must start
+with <code>/</code>, since it's served at any depth.</p>
+<h2 id="markdown-versions">Markdown versions</h2>
+<p>Set <code>"markdown": true</code> in <code>main.json</code> to publish a Markdown alternate alongside
+every HTML page. The homepage gets <code>/index.md</code>; <code>/blog/post</code> gets <code>/blog/post.md</code>.
+Each HTML page links its alternate with <code>rel="alternate"</code> and <code>type="text/markdown"</code>.
+This is off by default and needs no <code>siteUrl</code>; with one, the Markdown includes
+the full canonical HTML URL, otherwise the site-root path.</p>
+<p>Markdown versions contain the title, subtitle, dates, hero image, page content,
+child listings, notifications, latest posts, event details, agendas and Luma links.
+Navigation, footer, forms, scripts and embedded frames are omitted. Authored
+Markdown keeps its formatting; HTML content becomes readable Markdown. Relative
+links and image URLs resolve against the original HTML page URL, including
+fragment links, so their targets remain the same. Page links continue to use HTML.</p>
+<p>Unlisted and <code>noindex</code> pages also get alternates: these settings control discovery,
+not access. A Markdown alternate does not carry HTML's robots meta tag; apply an
+<code>X-Robots-Tag: noindex</code> hosting header to its <code>.md</code> URL if it must stay out of
+search results. Markdown alternates are not added to the XML sitemap.</p>
+<p>Generated Markdown replaces static files at the same path, which <code>vados check</code>
+reports. Configure your host to serve <code>.md</code> as <code>text/markdown; charset=utf-8</code>.
+For example, in a Netlify or Cloudflare Pages <code>_headers</code> file:</p>
+<pre><code>/*.md
+  Content-Type: text/markdown; charset=utf-8
+</code></pre>
+<p><code>/llms.txt</code> is not generated.</p>
+<h2 id="code-blocks">Code blocks</h2>
+<p>Fenced Markdown code blocks that name a language (<code>```rust</code>, <code>```python</code>, ...) are highlighted when the
+site is generated: no script, and they read the same without one. Blocks without a language, in one vados doesn't
+know, or indented stay plain, as does inline code. The colours (GitHub's light theme, and base16 Ocean in Bulma's dark
+theme, each adjusted where needed to stay readable on Bulma's code background in that theme) come from <code>/css/vados-highlight.css</code>, which only pages with highlighted code
+load. <code>"codeHighlight": false</code> in <code>main.json</code> turns it off. Building vados with <code>--no-default-features</code> leaves the
+highlighter out, about 1 MB of the binary.</p>
+<h2 id="diagrams">Diagrams</h2>
+<p>A fenced <code>mermaid</code> block in Markdown becomes a diagram in the reader's browser:</p>
+<pre class="highlight"><code class="language-markdown"><span class="hl-text hl-html hl-markdown"><span class="hl-meta hl-paragraph hl-markdown"><span class="hl-markup hl-raw hl-code-fence hl-markdown"><span class="hl-punctuation hl-definition hl-raw hl-code-fence hl-begin hl-markdown">```</span><span class="hl-constant hl-other hl-language-name hl-markdown">mermaid</span>
+flowchart LR
+    accTitle: Publishing a site
+    accDescr: Markdown passes through vados to become a website.
+    Markdown --&gt; vados --&gt; Site
+<span class="hl-punctuation hl-definition hl-raw hl-code-fence hl-end hl-markdown">```
+</span></span></span></span></code></pre>
+<p>Give each diagram an <code>accTitle</code> or <code>accDescr</code> (preferably both) so Mermaid can
+label its SVG for assistive technology. See <a href="https://mermaid.js.org/config/accessibility.html">Mermaid's accessibility syntax</a>.
+<code>vados check</code> warns about missing alternatives and empty diagrams. It doesn't
+validate diagram syntax; an invalid diagram stays visible as source code.</p>
+<p>Diagrams work in page content, Markdown notifications and the footer. Only pages
+showing one load the loader and Mermaid. Without JavaScript, or if loading or
+rendering fails, the source remains readable. Wide diagrams scroll within their
+column. Mermaid follows the reader's light/dark preference, <code>colorScheme</code>, and a
+notification's <code>.theme-light</code> or <code>.theme-dark</code>, and updates on preference changes.
+Diagram colours use Mermaid's default and dark themes; authored colours and all
+Mermaid diagram types are not covered by the code highlighter's 4.5:1 contrast
+guarantee. Check the colours of your diagrams before publishing.</p>
+<p><code>"mermaid": false</code> in <code>main.json</code> leaves the blocks as ordinary code and makes
+<code>check</code> warn that diagram rendering is disabled. This is independent of
+<code>codeHighlight</code>. HTML content is left alone. Atom feeds keep ordinary Mermaid
+code blocks, and Markdown alternates keep the diagram source.</p>
+<p>By default, diagram pages import Mermaid <strong>12.4.1</strong> from jsDelivr. Visitors to those
+pages make requests to that CDN, which receives their IP address. Those pages also
+carry an import map with the <a href="https://developer.mozilla.org/docs/Web/Security/Subresource_Integrity">Subresource Integrity</a>
+hash of the module and each of its chunks, taken from the npm release, so a browser
+refuses any file the CDN serves differently and the diagram stays as source. Browsers
+without import map integrity (before Chrome 127, Safari 18 and Firefox 138) load it
+unchecked. A <code>mermaidScript</code> of your own gets no hashes. To self-host,
+copy the Mermaid npm package's complete <code>dist</code> directory (including its chunks)
+into <code>staticDir</code>, for example <code>root/static/vendor/mermaid</code>, then set:</p>
+<pre class="highlight"><code class="language-json"><span class="hl-source hl-json"><span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>mermaidScript<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>: <span class="hl-string hl-quoted hl-double hl-json"><span class="hl-punctuation hl-definition hl-string hl-begin hl-json">&quot;</span>/vendor/mermaid/mermaid.esm.min.mjs<span class="hl-punctuation hl-definition hl-string hl-end hl-json">&quot;</span></span>
+</span></code></pre>
+<p>The override must be an absolute HTTP(S) module URL or a root-relative file path
+that exists in <code>staticDir</code>; <code>check</code> reports invalid or missing paths as errors.
+The module must export the Mermaid API as its default export. A strict
+Content-Security-Policy needs <code>script-src</code> to allow the module and its chunks
+(<code>'self'</code> when self-hosted, <code>https://cdn.jsdelivr.net</code> for the default), plus the
+styles used by Mermaid's SVGs. With the default it also needs the hash of the inline
+<code>&lt;script type="importmap"&gt;</code>, which is the same on every diagram page; a browser that
+blocks the import map loads Mermaid without the integrity check. The local loader is <code>/js/vados-mermaid.js</code>.
+No Node.js or browser is needed to generate a site.</p>
+<h2 id="icons">Icons</h2>
+<p>Icons -- on menu entries (<code>icon</code> in <code>menu.json</code> and <code>page.json</code>), social links, breadcrumbs and the side menu -- are
+<a href="https://pictogrammers.com/library/mdi/">Material Design Icons</a> names (<code>home</code>, <code>github</code>, <code>rss</code>, ...), drawn inline as
+SVG in the colour of the surrounding text, and <code>list</code> is short for <code>format-list-bulleted</code>. Pages load no icon font.
+The bundled set also includes <code>bluesky</code>, <code>threads</code>, <code>tiktok</code>, <code>discord</code>, <code>codeberg</code>, <code>medium</code>, <code>telegram</code> and
+<code>signal-messenger</code> from <a href="https://github.com/simple-icons/simple-icons">Simple Icons</a> (CC0; see
+<a href="https://github.com/gklijs/vados/blob/main/assets/mdi/README.md">icon sources</a>). <code>signal</code> itself remains MDI's signal-strength icon.
+<code>check</code> warns about a name that isn't in the set,
+suggesting close ones when there are any; that icon is then left out, with no gap where it would have been. Content that uses the font's own classes (<code>&lt;span class="mdi mdi-github"&gt;</code>) needs its
+stylesheet in <code>cssFiles</code>.</p>
+
+    </div>
+    
+    
+</div>
+                
+                
+                
+            </div>
+            <div class="column is-flex is-flex-direction-column" id="side-column">
+                
+                
+                <a class="notification is-info theme-light is-block" href="/guides/look-and-feel" target="_self" id="sub-s-0">
+    
+    <h2 class="title">Look and feel</h2>
+    
+    
+    
+    
+    
+</a>
+                
+                <a class="notification is-info theme-light is-block" href="/guides/publishing" target="_self" id="sub-s-1">
+    
+    <h2 class="title">Publishing</h2>
+    
+    
+    
+    
+    
+</a>
+                
+                <a class="notification is-info theme-light is-block" href="/guides/accessibility" target="_self" id="sub-s-2">
+    
+    <h2 class="title">Accessibility</h2>
+    
+    
+    
+    
+    
+</a>
+                
+            </div>
+        </div>
+    </div>
+</main>
+<footer class="footer" id="footer">
+    <p>This documentation is built with vados itself, from the <a href="https://github.com/gklijs/vados/tree/main/site"><code>site</code> directory</a> of its repository. vados is MIT licensed.</p>
+
+</footer>
+
+<script src="/js/vados.js"></script>

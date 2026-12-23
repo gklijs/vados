@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/main.schema.json",
+  "siteTitle": "vados",
+  "description": "vados is a static site generator for Markdown blogs, personal sites and event calendars, styled with Bulma.",
+  "language": "en",
+  "footerContent": "footer.md",
+  "navbarColor": "Primary",
+  "colors": {
+    "primary": "#00796b"
+  },
+  "markdown": true,
+  "search": true,
+  "siteUrl": "https://vados.gklijs.tech"
+}

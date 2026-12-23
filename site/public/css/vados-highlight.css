@@ -1,0 +1,384 @@
+/* Light: GitHub, after InspiredGitHub. */
+.hl-code { color: #323232; }
+.hl-comment { color: #6c6d6c; font-style: italic; }
+.hl-string { color: #183691; }
+.hl-regexp-operator { color: #a71d5d; }
+.hl-string.hl-regexp.hl-characterclass .hl-punctuation.hl-definition.hl-string.hl-begin, .hl-string.hl-regexp.hl-characterclass .hl-punctuation.hl-definition.hl-string.hl-end { color: #a71d5d; }
+.hl-constant.hl-numeric { color: #0078a1; }
+.hl-constant.hl-language { color: #0078a1; }
+.hl-constant.hl-character, .hl-constant.hl-other, .hl-variable.hl-other.hl-constant { color: #0078a1; }
+.hl-variable { color: #323232; }
+.hl-keyword { color: #a71d5d; font-weight: bold; }
+.hl-bitwise-operator { color: #a71d5d; font-weight: bold; }
+.hl-storage { color: #a71d5d; font-weight: bold; }
+.hl-storage.hl-type { color: #a71d5d; font-weight: bold; }
+.hl-entity.hl-name.hl-class { color: #0078a1; }
+.hl-entity.hl-other.hl-inherited-class { color: #0078a1; }
+.hl-entity.hl-name.hl-function { color: #795da3; font-weight: bold; }
+.hl-variable.hl-parameter { color: #323232; }
+.hl-entity.hl-name.hl-tag { color: #487541; }
+.hl-entity.hl-other.hl-attribute-name { color: #795da3; }
+.hl-support.hl-function { color: #477541; }
+.hl-support.hl-constant { color: #0078a1; }
+.hl-support.hl-type, .hl-support.hl-class { color: #0078a1; }
+.hl-support.hl-other.hl-variable { color: #323232; }
+.hl-invalid, .hl-invalid.hl-illegal, .hl-invalid.hl-deprecated { color: #b52a1d; font-weight: bold; }
+.hl-entity.hl-name.hl-filename.hl-find-in-files { color: #323232; font-weight: bold; }
+.hl-constant.hl-numeric.hl-line-number.hl-find-in-files, .hl-constant.hl-numeric.hl-line-number.hl-match.hl-find-in-files { color: #686868; }
+.hl-meta.hl-diff.hl-header { color: #6c6d6c; font-style: italic; }
+.hl-meta.hl-diff.hl-header .hl-punctuation.hl-definition.hl-from-file.hl-diff { color: #bd2c00; font-weight: bold; font-style: italic; }
+.hl-meta.hl-diff.hl-header .hl-punctuation.hl-definition.hl-to-file.hl-diff { color: #3d7724; font-weight: bold; font-style: italic; }
+.hl-meta.hl-diff.hl-range { color: #6c6d6c; font-weight: bold; font-style: italic; }
+.hl-markup.hl-deleted .hl-punctuation.hl-definition.hl-inserted { color: #bd2c00; font-weight: bold; }
+.hl-markup.hl-inserted .hl-punctuation.hl-definition.hl-inserted { color: #3d7724; font-weight: bold; }
+.hl-markup.hl-deleted.hl-git_gutter { color: #bd2c00; }
+.hl-markup.hl-inserted.hl-git_gutter { color: #3d7724; }
+.hl-markup.hl-changed.hl-git_gutter { color: #0078a1; }
+.hl-markup.hl-ignored.hl-git_gutter { color: #686868; }
+.hl-markup.hl-untracked.hl-git_gutter { color: #686868; }
+.hl-source.hl-css .hl-punctuation.hl-definition.hl-entity { color: #323232; }
+.hl-source.hl-css .hl-entity.hl-other.hl-attribute-name.hl-pseudo-class, .hl-source.hl-css .hl-entity.hl-other.hl-attribute-name.hl-pseudo-element { color: #a71d5d; }
+.hl-source.hl-css .hl-meta.hl-value, .hl-source.hl-css .hl-support.hl-constant, .hl-source.hl-css .hl-support.hl-function { color: #323232; }
+.hl-source.hl-css .hl-constant.hl-other.hl-color { color: #ab4c30; }
+.hl-source.hl-scss .hl-punctuation.hl-definition.hl-entity { color: #323232; }
+.hl-source.hl-scss .hl-entity.hl-other.hl-attribute-name.hl-pseudo-class, .hl-source.hl-scss .hl-entity.hl-other.hl-attribute-name.hl-pseudo-element { color: #a71d5d; }
+.hl-source.hl-scss .hl-support.hl-constant.hl-property-value, .hl-source.hl-scss .hl-support.hl-function { color: #323232; }
+.hl-source.hl-scss .hl-variable { color: #a71d5d; }
+.hl-variable.hl-language.hl-this.hl-js { color: #ab4c30; }
+.hl-source.hl-js .hl-entity.hl-name.hl-function { color: #323232; }
+.hl-source.hl-js .hl-meta.hl-function .hl-entity.hl-name.hl-function, .hl-source.hl-js .hl-entity.hl-name.hl-function .hl-meta.hl-function { color: #795da3; font-weight: bold; }
+.hl-entity.hl-name.hl-type.hl-new.hl-js { color: #795da3; }
+.hl-variable.hl-language.hl-prototype.hl-js { color: #0078a1; }
+.hl-source.hl-js .hl-support.hl-function { color: #0078a1; }
+.hl-support.hl-type.hl-object.hl-console.hl-js { color: #795da3; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+.hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+.hl-source.hl-python .hl-keyword { font-weight: bold; }
+.hl-source.hl-python .hl-storage { font-weight: bold; }
+.hl-source.hl-python .hl-storage.hl-type { font-weight: bold; }
+.hl-source.hl-python .hl-entity.hl-name.hl-function { color: #323232; font-weight: bold; }
+.hl-source.hl-php .hl-entity.hl-name.hl-type.hl-class { color: #323232; font-weight: bold; }
+.hl-variable.hl-language.hl-ruby { color: #ab4c30; }
+.hl-entity.hl-name.hl-type.hl-module.hl-ruby { color: #795da3; font-weight: bold; }
+.hl-entity.hl-name.hl-type.hl-class.hl-ruby { color: #795da3; font-weight: bold; }
+.hl-entity.hl-other.hl-inherited-class.hl-ruby { color: #795da3; font-weight: bold; }
+.hl-text.hl-html.hl-markdown .hl-punctuation.hl-definition { color: #a71d5d; }
+.hl-text.hl-html.hl-markdown .hl-meta.hl-separator { color: #686868; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-heading { font-weight: bold; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-raw.hl-block { color: #323232; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-raw.hl-inline { color: #323232; }
+.hl-text.hl-html.hl-markdown .hl-meta.hl-link, .hl-text.hl-html.hl-markdown .hl-meta.hl-image { color: #34699e; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-underline.hl-link, .hl-text.hl-html.hl-markdown .hl-constant.hl-other.hl-reference { font-style: italic; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-list { color: #ab4c30; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-bold { font-weight: bold; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-italic { font-style: italic; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-bold .hl-markup.hl-italic { font-weight: bold; font-style: italic; }
+.hl-text.hl-html.hl-markdown .hl-markup.hl-italic .hl-markup.hl-bold { font-weight: bold; font-style: italic; }
+/* Dark: base16 Ocean. */
+@media (prefers-color-scheme: dark) {
+:where(:root:not([data-theme=light])) .hl-code { color: #c0c5ce; }
+:where(:root:not([data-theme=light])) .hl-variable.hl-parameter.hl-function { color: #c0c5ce; }
+:where(:root:not([data-theme=light])) .hl-comment, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-comment { color: #838e97; }
+:where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-string, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-variable, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-string, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-parameters, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-string, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-array { color: #c0c5ce; }
+:where(:root:not([data-theme=light])) .hl-none { color: #c0c5ce; }
+:where(:root:not([data-theme=light])) .hl-keyword.hl-operator { color: #c0c5ce; }
+:where(:root:not([data-theme=light])) .hl-keyword { color: #b48ead; }
+:where(:root:not([data-theme=light])) .hl-variable, :where(:root:not([data-theme=light])) .hl-variable.hl-other.hl-dollar.hl-only.hl-js { color: #c67179; }
+:where(:root:not([data-theme=light])) .hl-entity.hl-name.hl-function, :where(:root:not([data-theme=light])) .hl-meta.hl-require, :where(:root:not([data-theme=light])) .hl-support.hl-function.hl-any-method, :where(:root:not([data-theme=light])) .hl-variable.hl-function { color: #8fa1b3; }
+:where(:root:not([data-theme=light])) .hl-support.hl-class, :where(:root:not([data-theme=light])) .hl-entity.hl-name.hl-class, :where(:root:not([data-theme=light])) .hl-entity.hl-name.hl-type.hl-class { color: #ebcb8b; }
+:where(:root:not([data-theme=light])) .hl-meta.hl-class { color: #eff1f5; }
+:where(:root:not([data-theme=light])) .hl-keyword.hl-other.hl-special-method { color: #8fa1b3; }
+:where(:root:not([data-theme=light])) .hl-storage { color: #b48ead; }
+:where(:root:not([data-theme=light])) .hl-support.hl-function { color: #96b5b4; }
+:where(:root:not([data-theme=light])) .hl-string, :where(:root:not([data-theme=light])) .hl-constant.hl-other.hl-symbol, :where(:root:not([data-theme=light])) .hl-entity.hl-other.hl-inherited-class { color: #a3be8c; }
+:where(:root:not([data-theme=light])) .hl-constant.hl-numeric { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-none { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-none { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-constant { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-entity.hl-name.hl-tag { color: #c67179; }
+:where(:root:not([data-theme=light])) .hl-entity.hl-other.hl-attribute-name { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-entity.hl-other.hl-attribute-name.hl-id, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-entity { color: #8fa1b3; }
+:where(:root:not([data-theme=light])) .hl-meta.hl-selector { color: #b48ead; }
+:where(:root:not([data-theme=light])) .hl-none { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-heading .hl-punctuation.hl-definition.hl-heading, :where(:root:not([data-theme=light])) .hl-entity.hl-name.hl-section { color: #8fa1b3; }
+:where(:root:not([data-theme=light])) .hl-keyword.hl-other.hl-unit { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-bold, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-bold { color: #ebcb8b; font-weight: bold; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-italic, :where(:root:not([data-theme=light])) .hl-punctuation.hl-definition.hl-italic { color: #b48ead; font-style: italic; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-raw.hl-inline { color: #a3be8c; }
+:where(:root:not([data-theme=light])) .hl-string.hl-other.hl-link { color: #c67179; }
+:where(:root:not([data-theme=light])) .hl-meta.hl-link { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-meta.hl-image { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-list { color: #c67179; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-quote { color: #d08770; }
+:where(:root:not([data-theme=light])) .hl-meta.hl-separator { color: #c0c5ce; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-inserted, :where(:root:not([data-theme=light])) .hl-markup.hl-inserted.hl-git_gutter { color: #a3be8c; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-deleted, :where(:root:not([data-theme=light])) .hl-markup.hl-deleted.hl-git_gutter { color: #c67179; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-changed, :where(:root:not([data-theme=light])) .hl-markup.hl-changed.hl-git_gutter { color: #b48ead; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-ignored, :where(:root:not([data-theme=light])) .hl-markup.hl-ignored.hl-git_gutter { color: #8d959c; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-untracked, :where(:root:not([data-theme=light])) .hl-markup.hl-untracked.hl-git_gutter { color: #8d959c; }
+:where(:root:not([data-theme=light])) .hl-constant.hl-other.hl-color { color: #96b5b4; }
+:where(:root:not([data-theme=light])) .hl-string.hl-regexp { color: #96b5b4; }
+:where(:root:not([data-theme=light])) .hl-constant.hl-character.hl-escape { color: #96b5b4; }
+:where(:root:not([data-theme=light])) .hl-punctuation.hl-section.hl-embedded, :where(:root:not([data-theme=light])) .hl-variable.hl-interpolation { color: #b48777; }
+:where(:root:not([data-theme=light])) .hl-invalid.hl-illegal { color: #919399; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-deleted.hl-git_gutter { color: #fa3c81; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-inserted.hl-git_gutter { color: #a6e22e; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-changed.hl-git_gutter { color: #967efb; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-ignored.hl-git_gutter { color: #929292; }
+:where(:root:not([data-theme=light])) .hl-markup.hl-untracked.hl-git_gutter { color: #929292; }
+}
+[data-theme=dark] .hl-code { color: #c0c5ce; }
+[data-theme=dark] .hl-variable.hl-parameter.hl-function { color: #c0c5ce; }
+[data-theme=dark] .hl-comment, [data-theme=dark] .hl-punctuation.hl-definition.hl-comment { color: #838e97; }
+[data-theme=dark] .hl-punctuation.hl-definition.hl-string, [data-theme=dark] .hl-punctuation.hl-definition.hl-variable, [data-theme=dark] .hl-punctuation.hl-definition.hl-string, [data-theme=dark] .hl-punctuation.hl-definition.hl-parameters, [data-theme=dark] .hl-punctuation.hl-definition.hl-string, [data-theme=dark] .hl-punctuation.hl-definition.hl-array { color: #c0c5ce; }
+[data-theme=dark] .hl-none { color: #c0c5ce; }
+[data-theme=dark] .hl-keyword.hl-operator { color: #c0c5ce; }
+[data-theme=dark] .hl-keyword { color: #b48ead; }
+[data-theme=dark] .hl-variable, [data-theme=dark] .hl-variable.hl-other.hl-dollar.hl-only.hl-js { color: #c67179; }
+[data-theme=dark] .hl-entity.hl-name.hl-function, [data-theme=dark] .hl-meta.hl-require, [data-theme=dark] .hl-support.hl-function.hl-any-method, [data-theme=dark] .hl-variable.hl-function { color: #8fa1b3; }
+[data-theme=dark] .hl-support.hl-class, [data-theme=dark] .hl-entity.hl-name.hl-class, [data-theme=dark] .hl-entity.hl-name.hl-type.hl-class { color: #ebcb8b; }
+[data-theme=dark] .hl-meta.hl-class { color: #eff1f5; }
+[data-theme=dark] .hl-keyword.hl-other.hl-special-method { color: #8fa1b3; }
+[data-theme=dark] .hl-storage { color: #b48ead; }
+[data-theme=dark] .hl-support.hl-function { color: #96b5b4; }
+[data-theme=dark] .hl-string, [data-theme=dark] .hl-constant.hl-other.hl-symbol, [data-theme=dark] .hl-entity.hl-other.hl-inherited-class { color: #a3be8c; }
+[data-theme=dark] .hl-constant.hl-numeric { color: #d08770; }
+[data-theme=dark] .hl-none { color: #d08770; }
+[data-theme=dark] .hl-none { color: #d08770; }
+[data-theme=dark] .hl-constant { color: #d08770; }
+[data-theme=dark] .hl-entity.hl-name.hl-tag { color: #c67179; }
+[data-theme=dark] .hl-entity.hl-other.hl-attribute-name { color: #d08770; }
+[data-theme=dark] .hl-entity.hl-other.hl-attribute-name.hl-id, [data-theme=dark] .hl-punctuation.hl-definition.hl-entity { color: #8fa1b3; }
+[data-theme=dark] .hl-meta.hl-selector { color: #b48ead; }
+[data-theme=dark] .hl-none { color: #d08770; }
+[data-theme=dark] .hl-markup.hl-heading .hl-punctuation.hl-definition.hl-heading, [data-theme=dark] .hl-entity.hl-name.hl-section { color: #8fa1b3; }
+[data-theme=dark] .hl-keyword.hl-other.hl-unit { color: #d08770; }
+[data-theme=dark] .hl-markup.hl-bold, [data-theme=dark] .hl-punctuation.hl-definition.hl-bold { color: #ebcb8b; font-weight: bold; }
+[data-theme=dark] .hl-markup.hl-italic, [data-theme=dark] .hl-punctuation.hl-definition.hl-italic { color: #b48ead; font-style: italic; }
+[data-theme=dark] .hl-markup.hl-raw.hl-inline { color: #a3be8c; }
+[data-theme=dark] .hl-string.hl-other.hl-link { color: #c67179; }
+[data-theme=dark] .hl-meta.hl-link { color: #d08770; }
+[data-theme=dark] .hl-meta.hl-image { color: #d08770; }
+[data-theme=dark] .hl-markup.hl-list { color: #c67179; }
+[data-theme=dark] .hl-markup.hl-quote { color: #d08770; }
+[data-theme=dark] .hl-meta.hl-separator { color: #c0c5ce; }
+[data-theme=dark] .hl-markup.hl-inserted, [data-theme=dark] .hl-markup.hl-inserted.hl-git_gutter { color: #a3be8c; }
+[data-theme=dark] .hl-markup.hl-deleted, [data-theme=dark] .hl-markup.hl-deleted.hl-git_gutter { color: #c67179; }
+[data-theme=dark] .hl-markup.hl-changed, [data-theme=dark] .hl-markup.hl-changed.hl-git_gutter { color: #b48ead; }
+[data-theme=dark] .hl-markup.hl-ignored, [data-theme=dark] .hl-markup.hl-ignored.hl-git_gutter { color: #8d959c; }
+[data-theme=dark] .hl-markup.hl-untracked, [data-theme=dark] .hl-markup.hl-untracked.hl-git_gutter { color: #8d959c; }
+[data-theme=dark] .hl-constant.hl-other.hl-color { color: #96b5b4; }
+[data-theme=dark] .hl-string.hl-regexp { color: #96b5b4; }
+[data-theme=dark] .hl-constant.hl-character.hl-escape { color: #96b5b4; }
+[data-theme=dark] .hl-punctuation.hl-section.hl-embedded, [data-theme=dark] .hl-variable.hl-interpolation { color: #b48777; }
+[data-theme=dark] .hl-invalid.hl-illegal { color: #919399; }
+[data-theme=dark] .hl-markup.hl-deleted.hl-git_gutter { color: #fa3c81; }
+[data-theme=dark] .hl-markup.hl-inserted.hl-git_gutter { color: #a6e22e; }
+[data-theme=dark] .hl-markup.hl-changed.hl-git_gutter { color: #967efb; }
+[data-theme=dark] .hl-markup.hl-ignored.hl-git_gutter { color: #929292; }
+[data-theme=dark] .hl-markup.hl-untracked.hl-git_gutter { color: #929292; }
+[data-theme=light] .hl-code, .theme-light .hl-code { color: #323232; }
+[data-theme=light] .hl-comment, .theme-light .hl-comment { color: #6c6d6c; font-style: italic; }
+[data-theme=light] .hl-string, .theme-light .hl-string { color: #183691; }
+[data-theme=light] .hl-regexp-operator, .theme-light .hl-regexp-operator { color: #a71d5d; }
+[data-theme=light] .hl-string.hl-regexp.hl-characterclass .hl-punctuation.hl-definition.hl-string.hl-begin, .theme-light .hl-string.hl-regexp.hl-characterclass .hl-punctuation.hl-definition.hl-string.hl-begin, [data-theme=light] .hl-string.hl-regexp.hl-characterclass .hl-punctuation.hl-definition.hl-string.hl-end, .theme-light .hl-string.hl-regexp.hl-characterclass .hl-punctuation.hl-definition.hl-string.hl-end { color: #a71d5d; }
+[data-theme=light] .hl-constant.hl-numeric, .theme-light .hl-constant.hl-numeric { color: #0078a1; }
+[data-theme=light] .hl-constant.hl-language, .theme-light .hl-constant.hl-language { color: #0078a1; }
+[data-theme=light] .hl-constant.hl-character, .theme-light .hl-constant.hl-character, [data-theme=light] .hl-constant.hl-other, .theme-light .hl-constant.hl-other, [data-theme=light] .hl-variable.hl-other.hl-constant, .theme-light .hl-variable.hl-other.hl-constant { color: #0078a1; }
+[data-theme=light] .hl-variable, .theme-light .hl-variable { color: #323232; }
+[data-theme=light] .hl-keyword, .theme-light .hl-keyword { color: #a71d5d; font-weight: bold; }
+[data-theme=light] .hl-bitwise-operator, .theme-light .hl-bitwise-operator { color: #a71d5d; font-weight: bold; }
+[data-theme=light] .hl-storage, .theme-light .hl-storage { color: #a71d5d; font-weight: bold; }
+[data-theme=light] .hl-storage.hl-type, .theme-light .hl-storage.hl-type { color: #a71d5d; font-weight: bold; }
+[data-theme=light] .hl-entity.hl-name.hl-class, .theme-light .hl-entity.hl-name.hl-class { color: #0078a1; }
+[data-theme=light] .hl-entity.hl-other.hl-inherited-class, .theme-light .hl-entity.hl-other.hl-inherited-class { color: #0078a1; }
+[data-theme=light] .hl-entity.hl-name.hl-function, .theme-light .hl-entity.hl-name.hl-function { color: #795da3; font-weight: bold; }
+[data-theme=light] .hl-variable.hl-parameter, .theme-light .hl-variable.hl-parameter { color: #323232; }
+[data-theme=light] .hl-entity.hl-name.hl-tag, .theme-light .hl-entity.hl-name.hl-tag { color: #487541; }
+[data-theme=light] .hl-entity.hl-other.hl-attribute-name, .theme-light .hl-entity.hl-other.hl-attribute-name { color: #795da3; }
+[data-theme=light] .hl-support.hl-function, .theme-light .hl-support.hl-function { color: #477541; }
+[data-theme=light] .hl-support.hl-constant, .theme-light .hl-support.hl-constant { color: #0078a1; }
+[data-theme=light] .hl-support.hl-type, .theme-light .hl-support.hl-type, [data-theme=light] .hl-support.hl-class, .theme-light .hl-support.hl-class { color: #0078a1; }
+[data-theme=light] .hl-support.hl-other.hl-variable, .theme-light .hl-support.hl-other.hl-variable { color: #323232; }
+[data-theme=light] .hl-invalid, .theme-light .hl-invalid, [data-theme=light] .hl-invalid.hl-illegal, .theme-light .hl-invalid.hl-illegal, [data-theme=light] .hl-invalid.hl-deprecated, .theme-light .hl-invalid.hl-deprecated { color: #b52a1d; font-weight: bold; }
+[data-theme=light] .hl-entity.hl-name.hl-filename.hl-find-in-files, .theme-light .hl-entity.hl-name.hl-filename.hl-find-in-files { color: #323232; font-weight: bold; }
+[data-theme=light] .hl-constant.hl-numeric.hl-line-number.hl-find-in-files, .theme-light .hl-constant.hl-numeric.hl-line-number.hl-find-in-files, [data-theme=light] .hl-constant.hl-numeric.hl-line-number.hl-match.hl-find-in-files, .theme-light .hl-constant.hl-numeric.hl-line-number.hl-match.hl-find-in-files { color: #686868; }
+[data-theme=light] .hl-meta.hl-diff.hl-header, .theme-light .hl-meta.hl-diff.hl-header { color: #6c6d6c; font-style: italic; }
+[data-theme=light] .hl-meta.hl-diff.hl-header .hl-punctuation.hl-definition.hl-from-file.hl-diff, .theme-light .hl-meta.hl-diff.hl-header .hl-punctuation.hl-definition.hl-from-file.hl-diff { color: #bd2c00; font-weight: bold; font-style: italic; }
+[data-theme=light] .hl-meta.hl-diff.hl-header .hl-punctuation.hl-definition.hl-to-file.hl-diff, .theme-light .hl-meta.hl-diff.hl-header .hl-punctuation.hl-definition.hl-to-file.hl-diff { color: #3d7724; font-weight: bold; font-style: italic; }
+[data-theme=light] .hl-meta.hl-diff.hl-range, .theme-light .hl-meta.hl-diff.hl-range { color: #6c6d6c; font-weight: bold; font-style: italic; }
+[data-theme=light] .hl-markup.hl-deleted .hl-punctuation.hl-definition.hl-inserted, .theme-light .hl-markup.hl-deleted .hl-punctuation.hl-definition.hl-inserted { color: #bd2c00; font-weight: bold; }
+[data-theme=light] .hl-markup.hl-inserted .hl-punctuation.hl-definition.hl-inserted, .theme-light .hl-markup.hl-inserted .hl-punctuation.hl-definition.hl-inserted { color: #3d7724; font-weight: bold; }
+[data-theme=light] .hl-markup.hl-deleted.hl-git_gutter, .theme-light .hl-markup.hl-deleted.hl-git_gutter { color: #bd2c00; }
+[data-theme=light] .hl-markup.hl-inserted.hl-git_gutter, .theme-light .hl-markup.hl-inserted.hl-git_gutter { color: #3d7724; }
+[data-theme=light] .hl-markup.hl-changed.hl-git_gutter, .theme-light .hl-markup.hl-changed.hl-git_gutter { color: #0078a1; }
+[data-theme=light] .hl-markup.hl-ignored.hl-git_gutter, .theme-light .hl-markup.hl-ignored.hl-git_gutter { color: #686868; }
+[data-theme=light] .hl-markup.hl-untracked.hl-git_gutter, .theme-light .hl-markup.hl-untracked.hl-git_gutter { color: #686868; }
+[data-theme=light] .hl-source.hl-css .hl-punctuation.hl-definition.hl-entity, .theme-light .hl-source.hl-css .hl-punctuation.hl-definition.hl-entity { color: #323232; }
+[data-theme=light] .hl-source.hl-css .hl-entity.hl-other.hl-attribute-name.hl-pseudo-class, .theme-light .hl-source.hl-css .hl-entity.hl-other.hl-attribute-name.hl-pseudo-class, [data-theme=light] .hl-source.hl-css .hl-entity.hl-other.hl-attribute-name.hl-pseudo-element, .theme-light .hl-source.hl-css .hl-entity.hl-other.hl-attribute-name.hl-pseudo-element { color: #a71d5d; }
+[data-theme=light] .hl-source.hl-css .hl-meta.hl-value, .theme-light .hl-source.hl-css .hl-meta.hl-value, [data-theme=light] .hl-source.hl-css .hl-support.hl-constant, .theme-light .hl-source.hl-css .hl-support.hl-constant, [data-theme=light] .hl-source.hl-css .hl-support.hl-function, .theme-light .hl-source.hl-css .hl-support.hl-function { color: #323232; }
+[data-theme=light] .hl-source.hl-css .hl-constant.hl-other.hl-color, .theme-light .hl-source.hl-css .hl-constant.hl-other.hl-color { color: #ab4c30; }
+[data-theme=light] .hl-source.hl-scss .hl-punctuation.hl-definition.hl-entity, .theme-light .hl-source.hl-scss .hl-punctuation.hl-definition.hl-entity { color: #323232; }
+[data-theme=light] .hl-source.hl-scss .hl-entity.hl-other.hl-attribute-name.hl-pseudo-class, .theme-light .hl-source.hl-scss .hl-entity.hl-other.hl-attribute-name.hl-pseudo-class, [data-theme=light] .hl-source.hl-scss .hl-entity.hl-other.hl-attribute-name.hl-pseudo-element, .theme-light .hl-source.hl-scss .hl-entity.hl-other.hl-attribute-name.hl-pseudo-element { color: #a71d5d; }
+[data-theme=light] .hl-source.hl-scss .hl-support.hl-constant.hl-property-value, .theme-light .hl-source.hl-scss .hl-support.hl-constant.hl-property-value, [data-theme=light] .hl-source.hl-scss .hl-support.hl-function, .theme-light .hl-source.hl-scss .hl-support.hl-function { color: #323232; }
+[data-theme=light] .hl-source.hl-scss .hl-variable, .theme-light .hl-source.hl-scss .hl-variable { color: #a71d5d; }
+[data-theme=light] .hl-variable.hl-language.hl-this.hl-js, .theme-light .hl-variable.hl-language.hl-this.hl-js { color: #ab4c30; }
+[data-theme=light] .hl-source.hl-js .hl-entity.hl-name.hl-function, .theme-light .hl-source.hl-js .hl-entity.hl-name.hl-function { color: #323232; }
+[data-theme=light] .hl-source.hl-js .hl-meta.hl-function .hl-entity.hl-name.hl-function, .theme-light .hl-source.hl-js .hl-meta.hl-function .hl-entity.hl-name.hl-function, [data-theme=light] .hl-source.hl-js .hl-entity.hl-name.hl-function .hl-meta.hl-function, .theme-light .hl-source.hl-js .hl-entity.hl-name.hl-function .hl-meta.hl-function { color: #795da3; font-weight: bold; }
+[data-theme=light] .hl-entity.hl-name.hl-type.hl-new.hl-js, .theme-light .hl-entity.hl-name.hl-type.hl-new.hl-js { color: #795da3; }
+[data-theme=light] .hl-variable.hl-language.hl-prototype.hl-js, .theme-light .hl-variable.hl-language.hl-prototype.hl-js { color: #0078a1; }
+[data-theme=light] .hl-source.hl-js .hl-support.hl-function, .theme-light .hl-source.hl-js .hl-support.hl-function { color: #0078a1; }
+[data-theme=light] .hl-support.hl-type.hl-object.hl-console.hl-js, .theme-light .hl-support.hl-type.hl-object.hl-console.hl-js { color: #795da3; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta.hl-structure.hl-dictionary.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #183691; font-weight: bold; }
+[data-theme=light] .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json, .theme-light .hl-meta.hl-structure.hl-dictionary.hl-json .hl-meta.hl-structure.hl-dictionary.hl-value.hl-json .hl-string.hl-quoted.hl-double.hl-json { color: #323232; }
+[data-theme=light] .hl-source.hl-python .hl-keyword, .theme-light .hl-source.hl-python .hl-keyword { font-weight: bold; }
+[data-theme=light] .hl-source.hl-python .hl-storage, .theme-light .hl-source.hl-python .hl-storage { font-weight: bold; }
+[data-theme=light] .hl-source.hl-python .hl-storage.hl-type, .theme-light .hl-source.hl-python .hl-storage.hl-type { font-weight: bold; }
+[data-theme=light] .hl-source.hl-python .hl-entity.hl-name.hl-function, .theme-light .hl-source.hl-python .hl-entity.hl-name.hl-function { color: #323232; font-weight: bold; }
+[data-theme=light] .hl-source.hl-php .hl-entity.hl-name.hl-type.hl-class, .theme-light .hl-source.hl-php .hl-entity.hl-name.hl-type.hl-class { color: #323232; font-weight: bold; }
+[data-theme=light] .hl-variable.hl-language.hl-ruby, .theme-light .hl-variable.hl-language.hl-ruby { color: #ab4c30; }
+[data-theme=light] .hl-entity.hl-name.hl-type.hl-module.hl-ruby, .theme-light .hl-entity.hl-name.hl-type.hl-module.hl-ruby { color: #795da3; font-weight: bold; }
+[data-theme=light] .hl-entity.hl-name.hl-type.hl-class.hl-ruby, .theme-light .hl-entity.hl-name.hl-type.hl-class.hl-ruby { color: #795da3; font-weight: bold; }
+[data-theme=light] .hl-entity.hl-other.hl-inherited-class.hl-ruby, .theme-light .hl-entity.hl-other.hl-inherited-class.hl-ruby { color: #795da3; font-weight: bold; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-punctuation.hl-definition, .theme-light .hl-text.hl-html.hl-markdown .hl-punctuation.hl-definition { color: #a71d5d; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-meta.hl-separator, .theme-light .hl-text.hl-html.hl-markdown .hl-meta.hl-separator { color: #686868; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-heading, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-heading { font-weight: bold; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-raw.hl-block, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-raw.hl-block { color: #323232; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-raw.hl-inline, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-raw.hl-inline { color: #323232; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-meta.hl-link, .theme-light .hl-text.hl-html.hl-markdown .hl-meta.hl-link, [data-theme=light] .hl-text.hl-html.hl-markdown .hl-meta.hl-image, .theme-light .hl-text.hl-html.hl-markdown .hl-meta.hl-image { color: #34699e; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-underline.hl-link, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-underline.hl-link, [data-theme=light] .hl-text.hl-html.hl-markdown .hl-constant.hl-other.hl-reference, .theme-light .hl-text.hl-html.hl-markdown .hl-constant.hl-other.hl-reference { font-style: italic; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-list, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-list { color: #ab4c30; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-bold, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-bold { font-weight: bold; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-italic, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-italic { font-style: italic; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-bold .hl-markup.hl-italic, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-bold .hl-markup.hl-italic { font-weight: bold; font-style: italic; }
+[data-theme=light] .hl-text.hl-html.hl-markdown .hl-markup.hl-italic .hl-markup.hl-bold, .theme-light .hl-text.hl-html.hl-markdown .hl-markup.hl-italic .hl-markup.hl-bold { font-weight: bold; font-style: italic; }
+.theme-dark .hl-code { color: #c0c5ce; }
+.theme-dark .hl-variable.hl-parameter.hl-function { color: #c0c5ce; }
+.theme-dark .hl-comment, .theme-dark .hl-punctuation.hl-definition.hl-comment { color: #838e97; }
+.theme-dark .hl-punctuation.hl-definition.hl-string, .theme-dark .hl-punctuation.hl-definition.hl-variable, .theme-dark .hl-punctuation.hl-definition.hl-string, .theme-dark .hl-punctuation.hl-definition.hl-parameters, .theme-dark .hl-punctuation.hl-definition.hl-string, .theme-dark .hl-punctuation.hl-definition.hl-array { color: #c0c5ce; }
+.theme-dark .hl-none { color: #c0c5ce; }
+.theme-dark .hl-keyword.hl-operator { color: #c0c5ce; }
+.theme-dark .hl-keyword { color: #b48ead; }
+.theme-dark .hl-variable, .theme-dark .hl-variable.hl-other.hl-dollar.hl-only.hl-js { color: #c67179; }
+.theme-dark .hl-entity.hl-name.hl-function, .theme-dark .hl-meta.hl-require, .theme-dark .hl-support.hl-function.hl-any-method, .theme-dark .hl-variable.hl-function { color: #8fa1b3; }
+.theme-dark .hl-support.hl-class, .theme-dark .hl-entity.hl-name.hl-class, .theme-dark .hl-entity.hl-name.hl-type.hl-class { color: #ebcb8b; }
+.theme-dark .hl-meta.hl-class { color: #eff1f5; }
+.theme-dark .hl-keyword.hl-other.hl-special-method { color: #8fa1b3; }
+.theme-dark .hl-storage { color: #b48ead; }
+.theme-dark .hl-support.hl-function { color: #96b5b4; }
+.theme-dark .hl-string, .theme-dark .hl-constant.hl-other.hl-symbol, .theme-dark .hl-entity.hl-other.hl-inherited-class { color: #a3be8c; }
+.theme-dark .hl-constant.hl-numeric { color: #d08770; }
+.theme-dark .hl-none { color: #d08770; }
+.theme-dark .hl-none { color: #d08770; }
+.theme-dark .hl-constant { color: #d08770; }
+.theme-dark .hl-entity.hl-name.hl-tag { color: #c67179; }
+.theme-dark .hl-entity.hl-other.hl-attribute-name { color: #d08770; }
+.theme-dark .hl-entity.hl-other.hl-attribute-name.hl-id, .theme-dark .hl-punctuation.hl-definition.hl-entity { color: #8fa1b3; }
+.theme-dark .hl-meta.hl-selector { color: #b48ead; }
+.theme-dark .hl-none { color: #d08770; }
+.theme-dark .hl-markup.hl-heading .hl-punctuation.hl-definition.hl-heading, .theme-dark .hl-entity.hl-name.hl-section { color: #8fa1b3; }
+.theme-dark .hl-keyword.hl-other.hl-unit { color: #d08770; }
+.theme-dark .hl-markup.hl-bold, .theme-dark .hl-punctuation.hl-definition.hl-bold { color: #ebcb8b; font-weight: bold; }
+.theme-dark .hl-markup.hl-italic, .theme-dark .hl-punctuation.hl-definition.hl-italic { color: #b48ead; font-style: italic; }
+.theme-dark .hl-markup.hl-raw.hl-inline { color: #a3be8c; }
+.theme-dark .hl-string.hl-other.hl-link { color: #c67179; }
+.theme-dark .hl-meta.hl-link { color: #d08770; }
+.theme-dark .hl-meta.hl-image { color: #d08770; }
+.theme-dark .hl-markup.hl-list { color: #c67179; }
+.theme-dark .hl-markup.hl-quote { color: #d08770; }
+.theme-dark .hl-meta.hl-separator { color: #c0c5ce; }
+.theme-dark .hl-markup.hl-inserted, .theme-dark .hl-markup.hl-inserted.hl-git_gutter { color: #a3be8c; }
+.theme-dark .hl-markup.hl-deleted, .theme-dark .hl-markup.hl-deleted.hl-git_gutter { color: #c67179; }
+.theme-dark .hl-markup.hl-changed, .theme-dark .hl-markup.hl-changed.hl-git_gutter { color: #b48ead; }
+.theme-dark .hl-markup.hl-ignored, .theme-dark .hl-markup.hl-ignored.hl-git_gutter { color: #8d959c; }
+.theme-dark .hl-markup.hl-untracked, .theme-dark .hl-markup.hl-untracked.hl-git_gutter { color: #8d959c; }
+.theme-dark .hl-constant.hl-other.hl-color { color: #96b5b4; }
+.theme-dark .hl-string.hl-regexp { color: #96b5b4; }
+.theme-dark .hl-constant.hl-character.hl-escape { color: #96b5b4; }
+.theme-dark .hl-punctuation.hl-section.hl-embedded, .theme-dark .hl-variable.hl-interpolation { color: #b48777; }
+.theme-dark .hl-invalid.hl-illegal { color: #919399; }
+.theme-dark .hl-markup.hl-deleted.hl-git_gutter { color: #fa3c81; }
+.theme-dark .hl-markup.hl-inserted.hl-git_gutter { color: #a6e22e; }
+.theme-dark .hl-markup.hl-changed.hl-git_gutter { color: #967efb; }
+.theme-dark .hl-markup.hl-ignored.hl-git_gutter { color: #929292; }
+.theme-dark .hl-markup.hl-untracked.hl-git_gutter { color: #929292; }

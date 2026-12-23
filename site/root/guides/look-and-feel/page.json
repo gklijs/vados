@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/page.schema.json",
+  "title": "Look and feel",
+  "content": "content.md",
+  "summary": "Bulma, colours, dark mode, the navbar and faster navigation.",
+  "order": 4
+}

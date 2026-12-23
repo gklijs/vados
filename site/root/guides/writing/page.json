@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/page.schema.json",
+  "title": "Writing content",
+  "content": "content.md",
+  "summary": "Blogs, feeds, tags, static files, Markdown versions, code blocks, diagrams and icons.",
+  "order": 1
+}

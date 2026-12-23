@@ -1,6 +1,7 @@
-//! Tests that the README's list of Bulma modules stays complete: every class a
+//! Tests that the documentation's list of Bulma modules (in
+//! `site/root/guides/look-and-feel`) stays complete: every class a
 //! template or vados's own code can put on a page must belong to a module in
-//! the list below, and every module below must be in the README. A new class
+//! the list below, and every module below must be in the documentation. A new class
 //! in a template fails here until it's accounted for, so a site compiling only
 //! these modules can't silently lose its styling after an upgrade.
 
@@ -260,7 +261,7 @@ fn every_class_vados_uses_belongs_to_a_listed_module() {
     assert!(
         unknown.is_empty(),
         "classes in no listed module: {unknown:?}. Add each to MODULES under the Bulma \
-         module providing it (and the README's list if that module is new), or to \
+         module providing it (and the look and feel guide's list if that module is new), or to \
          OWN_CLASSES if it's vados's own."
     );
 }
@@ -288,12 +289,14 @@ pub(crate) fn module_classes() -> impl Iterator<Item = &'static str> {
 }
 
 #[test]
-fn the_readme_lists_every_module() {
-    let readme =
-        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md")).unwrap();
+fn the_documentation_lists_every_module() {
+    let guide = crate::docs::page("guides/look-and-feel");
     for (module, _) in MODULES {
         let line = format!("@use \"bulma/sass/{module}\"");
-        assert!(readme.contains(&line), "the README doesn't list {line}");
+        assert!(
+            guide.contains(&line),
+            "the look and feel guide doesn't list {line}"
+        );
     }
 }
 

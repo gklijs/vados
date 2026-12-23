@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/page.schema.json",
+  "title": "Publishing",
+  "content": "content.md",
+  "summary": "Search engines, the sitemap, hosting, link checks and page weight.",
+  "order": 5
+}

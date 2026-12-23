@@ -264,6 +264,9 @@ pub(super) fn get_page(
     );
     PageTemplate {
         mermaid_script: shows_mermaid.then_some(generic_content.mermaid_script.as_str()),
+        mermaid_import_map: shows_mermaid
+            .then(|| crate::mermaid::import_map(&generic_content.mermaid_script))
+            .flatten(),
         markdown_href: generic_content
             .markdown
             .then(|| crate::markdown::href(path)),

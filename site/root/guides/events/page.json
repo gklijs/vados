@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/page.schema.json",
+  "title": "Events",
+  "content": "content.md",
+  "summary": "Event pages, agendas, calendar files and Luma events.",
+  "order": 2
+}

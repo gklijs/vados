@@ -24,12 +24,18 @@ jobs:
           - target: aarch64-unknown-linux-musl
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    # Signing the build provenance needs an OIDC token and leave to store it.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     env:
       TARGET: ${{ matrix.target }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
+          toolchain: stable
           targets: ${{ matrix.target }}
       - name: Check the tag matches Cargo.toml
         run: |
@@ -82,7 +88,13 @@ jobs:
             --img-source ../tests/fixtures/vados_bass/imgroot \
             --destination public
           test -f public/index.html
-      - uses: actions/upload-artifact@v7
+      # A signed statement that this workflow, at this commit, built the
+      # archive: `gh attestation verify <archive> --repo gklijs/vados`. The
+      # .sha256 file only catches a damaged download.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ env.NAME }}.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.NAME }}
           path: |
@@ -96,8 +108,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true

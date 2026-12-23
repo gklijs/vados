@@ -37,6 +37,18 @@
   `no-prefetch`, aren't fetched ahead. Both are on by default; `"speculationRules": false` and
   `"viewTransitions": false` in `main.json` turn them off. A strict Content-Security-Policy needs
   `'inline-speculation-rules'` in `script-src` for the rules.
+- Markdown tables and heading anchors. Markdown content now takes tables in GitHub's syntax, each in a box that scrolls
+  sideways when it's wider than its column, and every heading gets an `id` spelled as GitHub spells its anchors
+  (`## Getting started` becomes `id="getting-started"`), so `/page#getting-started` links to it and the link check
+  accepts it. A repeated heading gets `-1`, `-2` and so on. Content given as HTML is unchanged.
+- The default Mermaid is checked by the browser. Diagram pages that load Mermaid from jsDelivr also carry an import map
+  with the Subresource Integrity hash of the module and each of its chunks, taken from the npm release, so a browser
+  refuses a file the CDN serves differently and the diagram stays as source. A custom `mermaidScript` gets no hashes.
+  A strict Content-Security-Policy needs the import map's hash, which is the same on every diagram page. Once it has
+  any hash, Chromium also wants the speculation rules' hash instead of `'inline-speculation-rules'` alone.
+- Documentation site. The documentation moved from the README to a site built with vados itself, from `site/`, at
+  <https://vados.gklijs.tech>. The README keeps installation and a short start.
+- Release archives get a signed build provenance attestation, which `gh attestation verify` checks.
 
 ### Added
 

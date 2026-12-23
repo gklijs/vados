@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../schemas/page.schema.json",
+  "title": "Configuration reference",
+  "content": "content.md",
+  "summary": "Every key of main.json, menu.json, page.json and images.json.",
+  "order": 3
+}

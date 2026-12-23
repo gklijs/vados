@@ -1,0 +1,5 @@
+{
+  "$schema": "../../schemas/page.schema.json",
+  "title": "vados",
+  "content": "content.md"
+}

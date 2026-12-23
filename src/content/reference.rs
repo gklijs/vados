@@ -3,7 +3,7 @@
 
 use super::MarkdownOptions;
 use crate::highlight::highlight_code_blocks;
-use pulldown_cmark::{html, Event, HeadingLevel, Parser, Tag};
+use pulldown_cmark::{html, Event, HeadingLevel, Tag};
 use std::fs;
 
 /// How a content reference (a page's `content`, a notification's `content`,
@@ -65,7 +65,8 @@ fn md_to_content(file_path: &str, options: MarkdownOptions) -> String {
     match fs::read_to_string(file_path) {
         Ok(text) => {
             let mut html_output: String = String::with_capacity(text.len() * 3 / 2);
-            let parser = crate::mermaid::diagram_blocks(Parser::new(&text), options.mermaid);
+            let events = super::extensions::extend(super::extensions::parser(&text));
+            let parser = crate::mermaid::diagram_blocks(events.into_iter(), options.mermaid);
             if options.highlight {
                 html::push_html(&mut html_output, highlight_code_blocks(parser));
             } else {
@@ -91,7 +92,7 @@ pub(crate) fn has_top_level_heading(source: &str, path: &str, reference: &str) -
     let file_path = get_file_path(source, path, reference);
     match classify_content_reference(reference) {
         ContentKind::MarkdownFile => fs::read_to_string(file_path).is_ok_and(|text| {
-            Parser::new(&text).any(|e| {
+            super::extensions::parser(&text).any(|e| {
                 matches!(
                     e,
                     Event::Start(Tag::Heading {

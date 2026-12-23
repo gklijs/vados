@@ -2,6 +2,10 @@ name: CI
 
 on: [push, pull_request]
 
+# No job writes to the repository, so the token can only read it.
+permissions:
+  contents: read
+
 # Each job keeps its own Swatinem/rust-cache entry (dependencies only, keyed on
 # the toolchain and Cargo.lock). Only runs on main save it, so feature branches
 # and pull requests reuse main's entry instead of filling the cache quota. The
@@ -14,11 +18,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
+          toolchain: stable
           components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Format
@@ -36,9 +41,11 @@ jobs:
   minimum-rust-version:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.88.0
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.88.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Check
@@ -48,12 +55,14 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -70,3 +79,21 @@ jobs:
         run: npm test
       - name: Contact form Worker
         run: node --test tests/worker/contact.test.mjs
+
+  # vados.allium is written by hand next to the code. `allium check` exits
+  # non-zero on warnings too, so only its errors fail the job; the warnings
+  # and notes are shown in the log.
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - name: Install allium
+        run: cargo install allium-cli --version 3.5.3 --locked
+      - name: Check vados.allium
+        run: |
+          allium check vados.allium > allium.json || true
+          jq -r '.diagnostics[] | "\(.severity) line \(.location.line): \(.message)"' allium.json
+          jq -e '[.diagnostics[] | select(.severity == "error")] | length == 0' allium.json > /dev/null

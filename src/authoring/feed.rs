@@ -130,7 +130,7 @@ pub fn enable_feed(
     };
     details.selection.apply_to(&mut feed);
     // Plain `true` unless there's something to say, so page.json reads the
-    // way the README shows it.
+    // way the documentation shows it.
     config.feed = Some(if feed == FeedConfig::default() {
         FeedSetting::Enabled(true)
     } else {

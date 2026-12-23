@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/page.schema.json",
+  "title": "Accessibility",
+  "content": "content.md",
+  "summary": "What vados does for accessibility and readability, and what check warns about.",
+  "order": 6
+}
