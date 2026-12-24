@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0-rc.1 - 2026-12-23
+## 0.8.0 - 2026-12-24
 
 ### Upgrading
 
@@ -106,6 +106,11 @@
 - The Threads icon is the one from Simple Icons 16.41.0; the other Simple Icons and all brand colours are unchanged.
 - Updated dependencies: every compatible crate update, and jsonschema 0.67, sass 2.3.0 and playwright-core 1.66.1 for
   tests. Sass 2.3 compiles Bulma to the same bytes, so the embedded stylesheet is unchanged.
+
+## 0.8.0-rc.1 - 2026-12-23
+
+- Release candidate for 0.8.0, with the same code. 0.8.0 only corrects the AVIF build cost in these notes and
+  the documentation, after building two real sites with the release candidate.
 
 ## 0.7.0 - 2026-12-10
 
