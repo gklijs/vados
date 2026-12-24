@@ -171,7 +171,6 @@ pub enum PageCommand {
         #[arg(long = "include-unlisted")]
         include_unlisted: bool,
     },
-    /// Keeps a page out of search results and the sitemap.
     /// Tags a page with topics, keeping the tags it has. Each topic gets a
     /// page listing the pages tagged with it.
     AddTag {
@@ -193,6 +192,7 @@ pub enum PageCommand {
         #[arg(long = "tag", required = true)]
         tags: Vec<String>,
     },
+    /// Keeps a page out of search results and the sitemap.
     SetNoindex {
         #[arg(long)]
         source: String,

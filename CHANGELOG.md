@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.1 - 2026-12-24
+
+### Fixed
+
+- `check --output ... --weight`, and `generate --check-links` with a `pageWeightBudget`, no longer crash on a page
+  where a `<` in the text is followed within ten bytes by a character of several bytes, such as `é`, which is common
+  on pages in Dutch, French or German.
+- `vados page --help` describes `set-noindex` again; its description was shown for `add-tag` instead.
+
 ## 0.8.0 - 2026-12-24
 
 ### Upgrading

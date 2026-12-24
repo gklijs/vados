@@ -337,7 +337,11 @@ fn loads_of(html: &str) -> Vec<String> {
             rest = after.find("-->").map_or("", |end| &after[end + 3..]);
             continue;
         }
-        if rest.len() >= 10 && rest[..10].eq_ignore_ascii_case("</picture>") {
+        // `get`, as the 10th byte can be inside a character of the text.
+        if rest
+            .get(..10)
+            .is_some_and(|tag| tag.eq_ignore_ascii_case("</picture>"))
+        {
             picture = None;
             rest = &rest[10..];
             continue;
@@ -822,6 +826,13 @@ mod tests {
         );
         assert_eq!(weights[0].path, "/", "heaviest first");
         assert_eq!(weights.len(), 2);
+    }
+
+    #[test]
+    fn text_with_characters_of_several_bytes_after_a_less_than_sign_is_read() {
+        // The 10th byte after the first `<` is inside the `é`.
+        let html = "<p>3 < 1234567é</p><img src=\"/a.png\"></picture>é";
+        assert_eq!(loads_of(html), vec![String::from("/a.png")]);
     }
 
     #[test]
