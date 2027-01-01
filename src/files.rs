@@ -196,7 +196,42 @@ pub(crate) fn write_html(
     } else {
         format!("{}.html", path)
     };
-    write_raw(destination, &path, minifier::html::minify(html))
+    write_raw(destination, &path, minify_html(html))
+}
+
+/// Minifies a page, keeping self-closing tags valid. The minifier takes the quotes off `width` and
+/// `height`, also as the end of a name such as `stroke-width`. As the last attribute that leaves
+/// `height=12/>`, and to a browser the slash is then part of the value: an SVG shape with a height
+/// of "12/" isn't drawn. A space keeps the two apart.
+fn minify_html(html: &str) -> String {
+    let minified = minifier::html::minify(html);
+    let mut result = String::with_capacity(minified.len());
+    let mut rest = minified.as_str();
+    while let Some(slash) = rest.find("/>") {
+        let (before, after) = rest.split_at(slash);
+        result.push_str(before);
+        if ends_with_unquoted_size(before) {
+            result.push(' ');
+        }
+        result.push_str("/>");
+        rest = &after[2..];
+    }
+    result.push_str(rest);
+    result
+}
+
+/// Whether the text ends with a `width` or `height` the minifier took the quotes off.
+fn ends_with_unquoted_size(text: &str) -> bool {
+    let name = text.trim_end_matches(|c: char| c.is_ascii_alphanumeric() || "-_.".contains(c));
+    if name.len() == text.len() {
+        return false;
+    }
+    ["width=", "height="].iter().any(|size| {
+        name.strip_suffix(size)
+            .and_then(|start| start.chars().next_back())
+            // A `?width=12/` is the end of an unquoted link, where the slash does belong to the value.
+            .is_some_and(|c| !c.is_ascii_alphabetic() && !"?&".contains(c))
+    })
 }
 
 pub(crate) fn write_raw<C: AsRef<[u8]>>(
@@ -301,4 +336,33 @@ pub(crate) fn copy_static_files(
 
 pub(crate) fn get_all_directory_paths(source: &str) -> Result<Vec<String>, GenerateError> {
     directories(source, None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn minifying_keeps_the_slash_out_of_the_last_size() {
+        assert_eq!(
+            minify_html(r#"<svg><rect x="27" y="9" width="12" height="12"/></svg>"#),
+            r#"<svg><rect x="27" y="9" width=12 height=12 /></svg>"#
+        );
+        assert_eq!(
+            minify_html(r#"<svg><path d="M0 0" stroke-width="1.5"/><path d="M1 1"/></svg>"#),
+            r#"<svg><path d="M0 0" stroke-width=1.5 /><path d="M1 1"/></svg>"#
+        );
+    }
+
+    #[test]
+    fn minifying_leaves_other_slashes_alone() {
+        for html in [
+            r#"<img src="/a.png" width=12 alt="é"/>"#,
+            r#"<img alt="a" width=12>"#,
+            "<a href=/size?width=12/>small</a>",
+            "<br/>",
+        ] {
+            assert_eq!(minify_html(html), html);
+        }
+    }
 }

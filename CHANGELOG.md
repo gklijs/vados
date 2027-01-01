@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Inline SVG shapes whose last attribute is `width`, `height` or `stroke-width` are drawn again. Minifying turned
+  `height="12"/>` into `height=12/>`, which browsers read as a height of "12/".
+
 ## 0.8.1 - 2026-12-24
 
 ### Fixed

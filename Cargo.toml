@@ -1,7 +1,7 @@
 [package]
 name = "vados"
 version = "0.8.1"
-authors = ["Gerard Klijs <g.klijs@gmail.com>"]
+authors = ["Gerard Klijs-Nefkens <g.klijs@gmail.com>"]
 include = ["src/**/*", "templates/**/*", "assets/**/*", "Cargo.toml", "/README.md", "/CHANGELOG.md", "/LICENSE-MIT"]
 description = "A static site generator for Markdown blogs, personal sites and event calendars, styled with Bulma"
 repository = "https://github.com/gklijs/vados"
